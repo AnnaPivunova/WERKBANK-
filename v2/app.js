@@ -169,7 +169,10 @@ function App() {
 const shown = (k, S) => facetVals(k, S).filter(v => S[k] === v || !state(k, v, S).off);
 /* One priority list. When a facet drops out, the next one moves up into the 4 visible slots. */
 function FacetList(S) {
-  const all = MAIN_F.concat(MORE_F).map(f => [f[0], f[1], shown(f[0], S)]).filter(f => f[2].length);
+  const total = scopeRules(S).filter(r => fits(r, S)).length;
+  /* A filter that can't change the result here is no choice: hide it (Tier and Market stay as context). */
+  const useful = ([k, , vals]) => ['tier', 'mkt'].includes(k) || (S[k] && S[k] !== RESET[k]) || vals.some(v => countFor(k, v, S) !== total);
+  const all = MAIN_F.concat(MORE_F).map(f => [f[0], f[1], shown(f[0], S)]).filter(f => f[2].length && useful(f));
   return { main: all.slice(0, 4), more: all.slice(4) };
 }
 const pickF = (S, set, k) => x => set({ [k]: S[k] === x && !['tier', 'aud', 'mkt'].includes(k) ? null : x });
