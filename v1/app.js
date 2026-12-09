@@ -373,13 +373,42 @@ function LumaCard({ q, openBrief }) {
     h('dl', { className: 'pt-kv' }, h('dt', null, 'Hard rules'), h('dd', null, hard.length), h('dt', null, 'Guidelines'), h('dd', null, local.length + shared.length), h('dt', null, 'Images'), h('dd', null, imgs), h('dt', null, 'Not sent'), h('dd', null, 'Selection rules')),
     h('div', { style: { marginTop: 24 } }, h(A.Button, { variant: 'secondary', fullWidth: true, iconLeft: 'eye-open', onClick: openBrief }, 'Preview brief')));
 }
-function Shot({ S, go, openBrief }) {
+/* Detail view as a comparison matrix (idea from the "Compare guidelines" screen). ?detail=matrix opens it by default. */
+try { if (!document.getElementById('mx-css')) { const st = document.createElement('style'); st.id = 'mx-css'; st.textContent = '.mx-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px}.mx-tg{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}.mx-tg input{width:16px;height:16px;accent-color:var(--black,#181818)}.mx-wrap{overflow-x:auto;margin-top:24px}.mx{width:100%;border-collapse:collapse;font-size:14px}.mx th{background:var(--black,#181818);color:#fff;font-size:12px;line-height:16px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;text-align:center;padding:12px 8px;white-space:nowrap;vertical-align:bottom}.mx th small{display:block;font-size:10px;font-weight:400;letter-spacing:.04em;opacity:.8;margin-top:2px}.mx th.mx-g{text-align:left;padding-left:16px;min-width:280px}.mx td{border-top:1px solid var(--gray-100,#EEF2F6);text-align:center;padding:12px 8px;vertical-align:middle}.mx td.mx-g{text-align:left;padding-left:16px}.mx tbody tr{cursor:pointer}.mx tbody tr:hover td{background:var(--gray-bg,#F8FAFC)}.mx th.mx-cur{background:var(--gray-700,#364152)}.mx td.mx-cur,.mx tbody tr:hover td.mx-cur{background:var(--gray-100,#EEF2F6)}.mx-n{display:flex;align-items:center;gap:8px}.mx-n b{font-weight:600}.mx-lock{display:inline-flex;color:var(--black,#181818)}.mx-s{display:block;margin-top:4px;color:var(--gray-600,#4B5565);font-size:13px;line-height:18px}.mx-y{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--black,#181818)}.mx-no{color:var(--gray-400,#9AA4B2)}'; document.head.appendChild(st); } } catch (e) {}
+const DETAIL_MATRIX = (() => { try { return new URLSearchParams(location.search).get('detail') === 'matrix' || window.PT_DETAIL === 'matrix'; } catch (e) { return false; } })();
+const MX_VIEWS = [['plp', 'PLP lateral'], ['pdp', 'PDP lateral'], ['medial', 'Medial'], ['top', 'Top'], ['bottom', 'Bottom'], ['flt', 'Front 3/4'], ['blt', 'Back 3/4'], ['d1', 'Detail 1'], ['d2', 'Detail 2']];
+function Matrix({ q, go, set }) {
+  const cur = q.view;
+  const applies = (r, id) => r.views === 'all' || r.views.includes(id);
+  const rows = pool(q).filter(r => fits(r, q) && r.type !== 'sel' && !r.onlyIf && MX_VIEWS.some(([id]) => applies(r, id)))
+    .sort((a, b) => (a.type === 'hard' ? 0 : 1) - (b.type === 'hard' ? 0 : 1));
+  const topics = TOPICS.filter(t => rows.some(r => r.topic === t));
+  const tp = q.mxTopic && topics.includes(q.mxTopic) ? q.mxTopic : 'all';
+  const shown = rows.filter(r => tp === 'all' || r.topic === tp);
+  const txt = q.mxText !== false;
+  return h(F, null,
+    h('div', { className: 'mx-bar' },
+      h(A.Tabs, { size: 'small', tabs: [{ label: 'All topics', value: 'all', count: rows.length }].concat(topics.map(t => ({ label: t, value: t, count: rows.filter(r => r.topic === t).length }))), value: tp, onChange: x => set({ mxTopic: x }) }),
+      h('label', { className: 'mx-tg' }, h('input', { type: 'checkbox', checked: txt, onChange: e => set({ mxText: e.target.checked }) }), 'Show guideline text')),
+    h('div', { className: 'mx-wrap' }, h('table', { className: 'mx' },
+      h('thead', null, h('tr', null, h('th', { className: 'mx-g' }, 'Guideline'), MX_VIEWS.map(([id, n]) => h('th', { key: id, className: id === cur ? 'mx-cur' : undefined }, n, id === cur ? h('small', null, 'This shot') : null)))),
+      h('tbody', null, shown.map(r => h('tr', { key: r.id, onClick: () => go({ g: r.id, scr: 'detail', tab: 'overview' }) },
+        h('td', { className: 'mx-g' }, h('span', { className: 'mx-n' }, r.type === 'hard' ? h('span', { className: 'mx-lock', title: 'Hard rule' }, LOCK(14)) : null, h('b', null, r.t)),
+          txt ? h('span', { className: 'mx-s' }, r.s, ' · from ' + LV[r.lvl]) : null),
+        MX_VIEWS.map(([id]) => h('td', { key: id, className: id === cur ? 'mx-cur' : undefined }, applies(r, id) ? h('span', { className: 'mx-y', 'aria-label': 'Applies' }) : h('span', { className: 'mx-no', 'aria-label': 'Does not apply' }, '–')))))))),
+    h('p', { className: 'pt-meta', style: { marginTop: 16 } }, '● applies to this view   – does not apply. Hard rules (lock) are always sent. Click a row to open the guideline.'));
+}
+function Shot({ S, go, set, openBrief }) {
   const ct = CTYPES.find(t => t.id === S.ct) || CTYPES[0];
   const v = VIEWS.find(x => x.id === S.view);
-  return h(F, null,
-    h(Top, { crumbs: [{ label: S.pt, onClick: () => go({ scr: 'guides' }) }, { label: S.cat, onClick: () => go({ scr: 'level', ct: null }) }, { label: ct.med }, { label: ct.n, onClick: () => go({ scr: 'level' }) }, { label: v.n }], meta: scopeLine(S) }),
+  const dv = S.dv || (DETAIL_MATRIX ? 'matrix' : 'list');
+  const sw = MODE === 'main' ? h(A.Tabs, { size: 'small', tabs: [{ label: 'List', value: 'list' }, { label: 'Matrix', value: 'matrix' }], value: dv, onChange: x => set({ dv: x }) }) : null;
+  const crumbs = h(Top, { crumbs: [{ label: S.pt, onClick: () => go({ scr: 'guides' }) }, { label: S.cat, onClick: () => go({ scr: 'level', ct: null }) }, { label: ct.med }, { label: ct.n, onClick: () => go({ scr: 'level' }) }, { label: v.n }], meta: scopeLine(S) });
+  if (dv === 'matrix') return h(F, null, crumbs,
+    h(Card, { title: 'Compare across views', tip: 'Each row is a guideline, each column a view. A dot means it applies to that view. The highlighted column is the shot you picked.', right: h('div', { style: { display: 'flex', gap: 16, alignItems: 'center' } }, h(A.Button, { variant: 'secondary', size: 'small', iconLeft: 'eye-open', onClick: openBrief }, 'Preview brief'), sw) }, h(Matrix, { q: S, go, set })));
+  return h(F, null, crumbs,
     h('div', { className: 'pt-cols' },
-      h(Card, { title: 'What applies, in order', tip: 'Hard rules always win. A narrower rule replaces a wider one on the same topic.' }, h(Applied, { q: S, go })),
+      h(Card, { title: 'What applies, in order', tip: 'Hard rules always win. A narrower rule replaces a wider one on the same topic.', right: sw }, h(Applied, { q: S, go })),
       h('aside', { className: 'pt-aside' }, h(LumaCard, { q: S, openBrief }))));
 }
 
