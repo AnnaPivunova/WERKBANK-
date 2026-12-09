@@ -143,7 +143,7 @@ function App() {
   const hash = location.hash.slice(1);
   const FIXED = +window.PT_VARIANT || 0;
   const test = FIXED > 0 || /^test-v[123]$/.test(hash);
-  const init = { v: FIXED || (/v[123]$/.test(hash) ? +hash.slice(-1) : 1), scr: MODE === 'test' ? 'guides' : 'home', pt: 'Footwear', cat: null, ct: null, view: null, g: null, q: '', show: 'all', more: false, tier: 'Tier 3', aud: null, mkt: 'All markets', topic: null, div: null, season: null, made: null, feat: null, pcat: null, sl: null, dtype: null, tab: 'overview', rq: { pt: 'Footwear', cat: 'Football', ct: 'pow', view: 'pdp', tier: 'Tier 3', mkt: 'All markets' } };
+  const init = { v: FIXED || (/v[123]$/.test(hash) ? +hash.slice(-1) : 1), scr: window.PT_START || (MODE === 'test' ? 'guides' : 'home'), pt: 'Footwear', cat: null, ct: null, view: null, g: null, q: '', show: 'all', more: false, tier: 'Tier 3', aud: null, mkt: 'All markets', topic: null, div: null, season: null, made: null, feat: null, pcat: null, sl: null, dtype: null, tab: 'overview', rq: { pt: 'Footwear', cat: 'Football', ct: 'pow', view: 'pdp', tier: 'Tier 3', mkt: 'All markets' } };
   const [S, setS] = useState(init);
   const hist = useRef([]);
   const [brief, setBrief] = useState(false);
@@ -156,20 +156,20 @@ function App() {
   React.useEffect(() => {
     if (!window.PT_URLS) return;
     const slug = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const key = [S.scr, S.scr === 'detail' ? S.g : '', slug(S.pt), slug(S.cat), S.ct || '', S.scr === 'shot' ? S.view : ''].filter(Boolean).join('/');
+    const key = S.scr === 'compare' ? ['compare', S.cmDim || 'sport', slug(S.cmTopic)].filter(Boolean).join('/') : [S.scr, S.scr === 'detail' ? S.g : '', slug(S.pt), slug(S.cat), S.ct || '', S.scr === 'shot' ? S.view : ''].filter(Boolean).join('/');
     try { history.replaceState(null, '', location.pathname + '?s=' + key); } catch (e) {}
-  }, [S.scr, S.pt, S.cat, S.ct, S.view, S.g]);
+  }, [S.scr, S.pt, S.cat, S.ct, S.view, S.g, S.cmDim, S.cmTopic]);
 
   const nav = MODE === 'test'
     ? [{ title: 'Library', items: [{ label: 'Guidelines', value: 'guides', icon: 'list' }] }]
-    : [{ title: 'Library', items: [{ label: 'Home', value: 'home', icon: 'grid' }, { label: 'Guidelines', value: 'guides', icon: 'list' }, { label: 'Library health', value: 'health', icon: 'stats' }] },
+    : [{ title: 'Library', items: [{ label: 'Home', value: 'home', icon: 'grid' }, { label: 'Guidelines', value: 'guides', icon: 'list' }, { label: 'Compare', value: 'compare', icon: 'filter' }, { label: 'Library health', value: 'health', icon: 'stats' }] },
        { title: 'Work', items: [{ label: 'Test a request', value: 'test', icon: 'search' }, { label: 'Versions', value: 'versions', icon: 'history' }] }];
   const r = R.find(x => x.id === S.g);
   const ct = S.ct && CTYPES.find(t => t.id === S.ct);
   const v = S.view && VIEWS.find(x => x.id === S.view);
-  const title = { home: 'Home', guides: S.pt, level: (S.cat || '') + (ct ? ' · ' + ctl(ct) : ''), shot: (S.cat || '') + ' · ' + (v ? v.n : ''), detail: r ? r.t : '', search: 'Search', add: 'Add guidelines', health: 'Library health', test: 'Test a request', versions: 'Versions' }[S.scr];
+  const title = { home: 'Home', guides: S.pt, level: (S.cat || '') + (ct ? ' · ' + ctl(ct) : ''), shot: (S.cat || '') + ' · ' + (v ? v.n : ''), detail: r ? r.t : '', search: 'Search', add: 'Add guidelines', health: 'Library health', compare: 'Compare guidelines', test: 'Test a request', versions: 'Versions' }[S.scr];
   const badge = S.scr === 'detail' && r ? h(A.Badge, { size: 'small', type: r.type === 'hard' ? 'default' : 'neutral' }, TYPE[r.type]) : null;
-  const canBack = hist.current.length > 0 && !['home', 'health', 'test', 'versions'].includes(S.scr);
+  const canBack = hist.current.length > 0 && !['home', 'health', 'test', 'versions', 'compare'].includes(S.scr);
 
   return h('div', { className: 'pt-app' },
     h('div', { className: 'pt-side' }, h(A.SideMenuNav, { sections: nav, current: onG ? 'guides' : S.scr, collapsed: onG || S.scr === 'search' || S.scr === 'add', onCollapse: () => {}, user: { name: 'Digital owner' }, onNavigate: x => { hist.current = []; setS(Object.assign({}, S, { scr: x, cat: null, ct: null })); } })),
@@ -256,7 +256,7 @@ function TabsBar({ S, go, set }) {
 
 /* ---------- screens ---------- */
 function Screen(p) {
-  const f = { home: Home, guides: Guides, level: Level, shot: Shot, detail: Detail, search: SearchRes, add: Add, health: Health, test: TestReq, versions: Versions }[p.S.scr];
+  const f = { compare: Compare, home: Home, guides: Guides, level: Level, shot: Shot, detail: Detail, search: SearchRes, add: Add, health: Health, test: TestReq, versions: Versions }[p.S.scr];
   return h(f || Guides, p);
 }
 
@@ -397,6 +397,67 @@ function Matrix({ q, go, set }) {
           txt ? h('span', { className: 'mx-s' }, r.s, ' · from ' + LV[r.lvl]) : null),
         MX_VIEWS.map(([id]) => h('td', { key: id, className: id === cur ? 'mx-cur' : undefined }, applies(r, id) ? h('span', { className: 'mx-y', 'aria-label': 'Applies' }) : h('span', { className: 'mx-no', 'aria-label': 'Does not apply' }, '–')))))))),
     h('p', { className: 'pt-meta', style: { marginTop: 16 } }, '● applies to this view   – does not apply. Hard rules (lock) are always sent. Click a row to open the guideline.'));
+}
+
+/* ---------- Compare: one topic across a level (idea: Christopher's "Compare guidelines" screen) ----------
+   Content = the PDF rules in R only. Default = Footwear rules with no audience, division, season, sport or feature.
+   An "own rule" = a rule tied to one value of the dimension. Whether it replaces or adds to the default is not in the docs (precedence open, DEC-26). */
+try { if (!document.getElementById('cm-css')) { const st = document.createElement('style'); st.id = 'cm-css'; st.textContent = '.cm-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px;width:100%;border:0;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}.cm-row+.cm-row{border-top:1px solid var(--gray-100)}.cm-row:hover{background:var(--gray-bg)}.cm-row[aria-pressed="true"]{background:var(--gray-100);box-shadow:inset 3px 0 0 var(--blue-500)}.cm-rm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.cm-rn{font-size:16px;line-height:20px;font-weight:600}.cm-rt{font-size:14px;line-height:20px;color:var(--gray-700)}.cm-st{font-size:12px;color:var(--gray-600);display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap}.cm-dot{width:8px;height:8px;border-radius:50%;background:var(--blue-500)}.cm-dot.off{background:var(--gray-300)}.cm-ic{width:40px;height:40px;border-radius:50%;background:var(--gray-100);display:flex;align-items:center;justify-content:center;flex:none;color:var(--gray-700)}.cm-tools{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:16px}.cm-ctl{display:flex;align-items:center;gap:24px;flex-wrap:wrap}.cm-tg{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}.cm-tg input{width:16px;height:16px;accent-color:var(--black)}.cm-tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:16px}.cm-tbl th{background:var(--black);color:#fff;font-size:12px;letter-spacing:.04em;text-transform:uppercase;text-align:left;padding:12px 16px;white-space:nowrap}.cm-tbl td{padding:16px;border-bottom:1px solid var(--gray-100);vertical-align:top}.cm-def td{background:var(--gray-bg)}.cm-g{font-size:12px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.04em}.cm-n{font-family:var(--font-display);font-size:20px;line-height:24px;font-weight:700;text-transform:uppercase;margin:4px 0 6px}.cm-tag{display:inline-block;height:20px;padding:0 8px;border-radius:24px;font-size:11px;line-height:20px;font-weight:600;background:var(--gray-200);color:var(--gray-800)}.cm-tag.own{background:var(--blue-100);color:var(--blue-900)}.cm-also{display:block;margin-top:8px;font-size:12px;color:var(--gray-600)}.cm-rule{display:flex;gap:8px;align-items:flex-start}.cm-rule+.cm-rule{margin-top:12px}.cm-rule b{font-weight:600}.cm-s{display:block;color:var(--gray-600);margin-top:2px}.cm-src{color:var(--gray-600);white-space:nowrap}.cm-lk{display:inline-flex;margin-top:2px}.cm-msg{display:flex;align-items:center;gap:8px;padding:16px;color:var(--gray-700)}'; document.head.appendChild(st); } } catch (e) {}
+const CM_DIMS = {
+  sport: { label: 'Sport', many: 'sports', vals: SPORTS, of: r => r.lvl === 'fb' ? ['Football'] : r.sport ? [r.sport] : [] },
+  div: { label: 'Brand / division', many: 'divisions', vals: ['Sport', 'Sportswear', 'Originals', 'Y-3', 'adidas by Stella McCartney', 'Statement'], of: r => r.div || [] },
+  aud: { label: 'Audience', many: 'audiences', vals: ['Adult', 'Juniors', 'Kids', 'Infants'], of: r => r.aud || [] },
+  season: { label: 'Season', many: 'seasons', vals: ['SS27', 'FW26'], of: r => r.season ? [r.season] : [] }
+};
+const CM_POOL = R.filter(r => ['ecom', 'ftw', 'fb'].includes(r.lvl) && !r.local && !r.pts);
+const cmGeneric = r => r.lvl !== 'fb' && !r.sport && !r.div && !r.aud && !r.season && !r.feat && !r.onlyIf;
+const CM_ICON = { Lighting: 'star', Styling: 'sportsproduct', Crops: 'image', 'Post-production': 'image', Carousels: 'list', Details: 'search', Specs: 'text', Selection: 'filter', Casting: 'profile' };
+const cmSrc = r => r.src || (r.lvl === 'ecom' ? 'All e-com guide' : 'FTW style guide');
+function Compare({ S, set, go }) {
+  const dk = S.cmDim || 'sport', D = CM_DIMS[dk], txt = S.cmText !== false;
+  const topics = Array.from(new Set(CM_POOL.map(r => r.topic)));
+  const own = t => CM_POOL.filter(r => r.topic === t && D.of(r).length);
+  const vals = t => D.vals.filter(v => own(t).some(r => D.of(r).includes(v)));
+  const ranked = topics.slice().sort((a, b) => vals(b).length - vals(a).length);
+  const tp = S.cmTopic && topics.includes(S.cmTopic) ? S.cmTopic : ranked[0];
+  const defs = t => CM_POOL.filter(r => r.topic === t && cmGeneric(r));
+  const sum = t => { const d = defs(t); return d.length ? d.map(r => r.t === t ? r.s : r.t).join('. ') : 'No default for all of Footwear in the docs.'; };
+  const pick = t => () => set({ cmTopic: t });
+  const ov = vals(tp), rest = D.vals.filter(v => !ov.includes(v));
+  const RuleList = ({ rs }) => h('div', null, rs.map(r => h('div', { key: r.id, className: 'cm-rule' },
+    r.type === 'hard' ? h('span', { className: 'cm-lk', title: 'Hard rule: never replaced' }, LOCK(14)) : null,
+    h('div', null, h('button', { type: 'button', className: 'pt-link', style: { border: 0, background: 'none', padding: 0, font: 'inherit', textAlign: 'left', cursor: 'pointer' }, onClick: () => go({ g: r.id, scr: 'detail', tab: 'overview' }) }, h('b', null, r.t)), txt ? h('span', { className: 'cm-s' }, r.s) : null))));
+  const Src = ({ rs }) => h('div', null, rs.map(r => h('div', { key: r.id, className: 'cm-src', style: { marginBottom: 12 } }, cmSrc(r))));
+  const dRules = defs(tp);
+  return h(F, null,
+    h(Top, { crumbs: [{ label: 'All e-com' }, { label: 'Footwear' }], meta: 'Content from the FTW, on-model and APP guides' }),
+    h(Card, { title: 'Applies to all of Footwear', tip: 'Footwear rules with no audience, division, season, sport or feature. Rules for one value are listed in the matrix. Whether they replace or add to the default is still open (DEC-26).' },
+      h('div', { className: 'pt-meta', style: { margin: '8px 0 16px' } }, topics.length + ' topics · select one to compare it below'),
+      ranked.map(t => { const n = vals(t).length, hard = defs(t).some(r => r.type === 'hard');
+        return h('button', { key: t, type: 'button', className: 'cm-row', 'aria-pressed': t === tp ? 'true' : 'false', onClick: pick(t) },
+          h('span', { className: 'cm-ic' }, h(A.Icon, { name: CM_ICON[t] || 'list', size: 20 })),
+          h('span', { className: 'cm-rm' }, h('span', { className: 'cm-rn' }, t), h('span', { className: 'cm-rt' }, sum(t))),
+          h('span', { className: 'cm-st' }, hard ? h('span', { title: 'Has hard rules' }, LOCK(14)) : null, h('span', { className: n ? 'cm-dot' : 'cm-dot off' }), n ? n + ' ' + (n === 1 ? D.label.toLowerCase() : D.many) + ' with own rules' : 'Same for every ' + D.label.toLowerCase())); })),
+    h(Card, { title: 'Comparison matrix', tip: 'One topic at a time. First row: the Footwear default. Other rows: rules for one ' + D.label.toLowerCase() + ' only.' },
+      h('div', { className: 'cm-tools' },
+        h('div', { className: 'pt-meta' }, tp + ' across ' + D.many + ' · ' + (ov.length ? ov.length + ' of ' + D.vals.length + ' have own rules' : 'no own rules')),
+        h('div', { className: 'cm-ctl' },
+          h('label', { className: 'cm-tg' }, h('input', { type: 'checkbox', checked: txt, onChange: e => set({ cmText: e.target.checked }) }), 'Show rule text'),
+          h('div', { className: 'pt-sel', style: { width: 240 } }, h(A.Select, { label: 'Compare across', size: 'small', value: dk, onChange: x => set({ cmDim: x, cmTopic: null }), options: Object.keys(CM_DIMS).map(k => ({ value: k, label: CM_DIMS[k].label })) })))),
+      h(A.Tabs, { tabs: ranked.map(t => ({ label: t + (vals(t).length ? ' · ' + vals(t).length : ''), value: t })), value: tp, onChange: x => set({ cmTopic: x }) }),
+      h('table', { className: 'cm-tbl' },
+        h('thead', null, h('tr', null, h('th', { style: { width: '28%' } }, D.label), h('th', null, 'Rule'), h('th', { style: { width: 200 } }, 'Source'))),
+        h('tbody', null,
+          h('tr', { className: 'cm-def' },
+            h('td', null, h('div', { className: 'cm-g' }, 'Default'), h('div', { className: 'cm-n' }, 'All of Footwear'), h('span', { className: 'cm-tag' }, !rest.length ? 'Default' : ov.length ? 'All other ' + D.many : 'All ' + D.vals.length + ' ' + D.many),
+              ov.length && rest.length ? h('span', { className: 'cm-also' }, rest.join(', ')) : null),
+            h('td', null, dRules.length ? h(RuleList, { rs: dRules }) : h('span', { className: 'pt-meta' }, 'Not in the docs')),
+            h('td', null, h(Src, { rs: dRules }))),
+          ov.map(v => { const rs = own(tp).filter(r => D.of(r).includes(v));
+            return h('tr', { key: v },
+              h('td', null, h('div', { className: 'cm-g' }, D.label), h('div', { className: 'cm-n' }, v), h('span', { className: 'cm-tag own' }, 'Own rule')),
+              h('td', null, h(RuleList, { rs })), h('td', null, h(Src, { rs }))); }))),
+      ov.length ? null : h('div', { className: 'cm-msg' }, h(A.Icon, { name: 'info', size: 16 }), 'No ' + D.label.toLowerCase() + ' has its own ' + tp.toLowerCase() + ' rule in the docs. All follow the default.')));
 }
 function Shot({ S, go, set, openBrief }) {
   const ct = CTYPES.find(t => t.id === S.ct) || CTYPES[0];
