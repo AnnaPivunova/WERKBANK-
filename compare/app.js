@@ -418,7 +418,7 @@ const CM_VIEWS = [['plp', 'PLP lateral'], ['pdp', 'PDP lateral'], ['medial', 'Me
 const cmOn = (rs, id) => rs.some(r => r.views === 'all' ? !['onmodel', 'video'].includes(id) : (r.views || []).includes(id));
 const cmSrc = r => r.src || (r.lvl === 'ecom' ? 'All e-com guide' : r.lvl === 'fb' ? 'FTW guide, Football' : 'FTW style guide');
 function Compare({ S, set, go }) {
-  const dk = S.cmDim || 'aud', D = CM_DIMS[dk], txt = S.cmText !== false;
+  const dk = S.cmDim || 'aud', D = CM_DIMS[dk], txt = true;
   const topics = Array.from(new Set(CM_POOL.map(r => r.topic)));
   const own = t => CM_POOL.filter(r => r.topic === t && D.of(r).length);
   const vals = t => D.vals.filter(v => own(t).some(r => D.of(r).includes(v)));
@@ -456,7 +456,6 @@ function Compare({ S, set, go }) {
         h('div', null, h('h2', { className: 'pt-h2' }, 'Comparison matrix', h(Info, { tip: 'One topic at a time. First row: the Football default. Other rows: rules added for one ' + D.one + '. Same logic as the Guidelines filters.' })),
           h('div', { className: 'pt-meta', style: { marginTop: 8 } }, tp + ' across ' + D.many + ' · ' + (ov.length ? ov.length + ' of ' + D.vals.length + ' have own rules' : 'no own rules'))),
         h('div', { className: 'cm-ctl' },
-          h('label', { className: 'cm-tg' }, h('input', { type: 'checkbox', checked: txt, onChange: e => set({ cmText: e.target.checked }) }), 'Show rule text'),
           h('div', { className: 'pt-sel', style: { width: 240 } }, h(A.Select, { label: 'Compare across', size: 'small', value: dk, onChange: x => set({ cmDim: x }), options: Object.keys(CM_DIMS).map(k => ({ value: k, label: CM_DIMS[k].label })) })))),
       h('div', { role: 'tablist', className: 'aui-tabs cm-tabs', 'aria-label': 'Topic' }, ranked.map(t => { const n = vals(t).length;
         return h('button', { key: t, type: 'button', role: 'tab', className: 'aui-tab cm-tab' + (n ? '' : ' cm-muted'), 'aria-selected': t === tp ? 'true' : 'false', onClick: () => set({ cmTopic: t }) },
