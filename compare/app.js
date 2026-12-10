@@ -156,7 +156,7 @@ function App() {
   React.useEffect(() => {
     if (!window.PT_URLS) return;
     const slug = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const key = S.scr === 'compare' ? ['compare', S.cmDim || 'sport', slug(S.cmTopic)].filter(Boolean).join('/') : [S.scr, S.scr === 'detail' ? S.g : '', slug(S.pt), slug(S.cat), S.ct || '', S.scr === 'shot' ? S.view : ''].filter(Boolean).join('/');
+    const key = S.scr === 'compare' ? ['compare', S.cmDim || 'aud', slug(S.cmTopic)].filter(Boolean).join('/') : [S.scr, S.scr === 'detail' ? S.g : '', slug(S.pt), slug(S.cat), S.ct || '', S.scr === 'shot' ? S.view : ''].filter(Boolean).join('/');
     try { history.replaceState(null, '', location.pathname + '?s=' + key); } catch (e) {}
   }, [S.scr, S.pt, S.cat, S.ct, S.view, S.g, S.cmDim, S.cmTopic]);
 
@@ -402,62 +402,70 @@ function Matrix({ q, go, set }) {
 /* ---------- Compare: one topic across a level (idea: Christopher's "Compare guidelines" screen) ----------
    Content = the PDF rules in R only. Default = Footwear rules with no audience, division, season, sport or feature.
    An "own rule" = a rule tied to one value of the dimension. Whether it replaces or adds to the default is not in the docs (precedence open, DEC-26). */
-try { if (!document.getElementById('cm-css')) { const st = document.createElement('style'); st.id = 'cm-css'; st.textContent = '.cm-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px;width:100%;border:0;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}.cm-row+.cm-row{border-top:1px solid var(--gray-100)}.cm-row:hover{background:var(--gray-bg)}.cm-row[aria-pressed="true"]{background:var(--gray-100);box-shadow:inset 3px 0 0 var(--blue-500)}.cm-rm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.cm-rn{font-size:16px;line-height:20px;font-weight:600}.cm-rt{font-size:14px;line-height:20px;color:var(--gray-700)}.cm-st{font-size:12px;color:var(--gray-600);display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap}.cm-dot{width:8px;height:8px;border-radius:50%;background:var(--blue-500)}.cm-dot.off{background:var(--gray-300)}.cm-ic{width:40px;height:40px;border-radius:50%;background:var(--gray-100);display:flex;align-items:center;justify-content:center;flex:none;color:var(--gray-700)}.cm-tools{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:16px}.cm-ctl{display:flex;align-items:center;gap:24px;flex-wrap:wrap}.cm-tg{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}.cm-tg input{width:16px;height:16px;accent-color:var(--black)}.cm-tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:16px}.cm-tbl th{background:var(--black);color:#fff;font-size:12px;letter-spacing:.04em;text-transform:uppercase;text-align:left;padding:12px 16px;white-space:nowrap}.cm-tbl td{padding:16px;border-bottom:1px solid var(--gray-100);vertical-align:top}.cm-def td{background:var(--gray-bg)}.cm-g{font-size:12px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.04em}.cm-n{font-family:var(--font-display);font-size:20px;line-height:24px;font-weight:700;text-transform:uppercase;margin:4px 0 6px}.cm-tag{display:inline-block;height:20px;padding:0 8px;border-radius:24px;font-size:11px;line-height:20px;font-weight:600;background:var(--gray-200);color:var(--gray-800)}.cm-tag.own{background:var(--blue-100);color:var(--blue-900)}.cm-also{display:block;margin-top:8px;font-size:12px;color:var(--gray-600)}.cm-rule{display:flex;gap:8px;align-items:flex-start}.cm-rule+.cm-rule{margin-top:12px}.cm-rule b{font-weight:600}.cm-s{display:block;color:var(--gray-600);margin-top:2px}.cm-src{color:var(--gray-600);white-space:nowrap}.cm-lk{display:inline-flex;margin-top:2px}.cm-msg{display:flex;align-items:center;gap:8px;padding:16px;color:var(--gray-700)}'; document.head.appendChild(st); } } catch (e) {}
+try { if (!document.getElementById('cm-css')) { const st = document.createElement('style'); st.id = 'cm-css'; st.textContent = '.cm-ic.lk{background:var(--black);color:#fff}.cm-tabs{display:flex;gap:4px;border-bottom:1px solid var(--gray-200);margin:8px 0 24px;overflow-x:auto}.cm-tab{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.cm-muted{color:var(--gray-400)}.cm-nb{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--blue-500);color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:600}.cm-scroll{overflow-x:auto}.cm-tbl{min-width:min-content}.cm-tr{display:grid;column-gap:12px;align-items:start;padding:16px;border-bottom:1px dotted var(--gray-400)}.cm-th{background:var(--black);color:#fff;align-items:center;padding:14px 16px;border-bottom:0}.cm-th span{font-family:var(--font-display);font-size:16px;line-height:20px;text-transform:uppercase;letter-spacing:.04em}.cm-lab{display:flex;flex-direction:column;gap:6px;min-width:0}.cm-txt{font-size:14px;line-height:20px}.cm-a{border:0;background:none;padding:0;font:inherit;font-weight:600;text-align:left;cursor:pointer;color:var(--black)}.cm-a:hover{text-decoration:underline}.cm-img{width:88px;height:88px;background:var(--gray-100);color:var(--gray-500);display:flex;align-items:center;justify-content:center}.cm-x{width:88px;height:88px;background-color:var(--gray-100);background-image:linear-gradient(to top right,transparent calc(50% - 1px),var(--red-500) 50%,transparent calc(50% + 1px)),linear-gradient(to bottom right,transparent calc(50% - 1px),var(--red-500) 50%,transparent calc(50% + 1px))}.cm-x.sm{width:20px;height:20px}.cm-legend{display:flex;gap:24px;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--gray-600);align-items:center}.cm-legend span{display:inline-flex;align-items:center;gap:8px}.cm-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px;width:100%;border:0;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}.cm-row+.cm-row{border-top:1px solid var(--gray-100)}.cm-row:hover{background:var(--gray-bg)}.cm-row[aria-pressed="true"]{background:var(--gray-100);box-shadow:inset 3px 0 0 var(--blue-500)}.cm-rm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.cm-rn{font-size:16px;line-height:20px;font-weight:600}.cm-rt{font-size:14px;line-height:20px;color:var(--gray-700)}.cm-st{font-size:12px;color:var(--gray-600);display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap}.cm-dot{width:8px;height:8px;border-radius:50%;background:var(--blue-500)}.cm-dot.off{background:var(--gray-300)}.cm-ic{width:40px;height:40px;border-radius:50%;background:var(--gray-100);display:flex;align-items:center;justify-content:center;flex:none;color:var(--gray-700)}.cm-tools{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:16px}.cm-ctl{display:flex;align-items:center;gap:24px;flex-wrap:wrap}.cm-tg{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}.cm-tg input{width:16px;height:16px;accent-color:var(--black)}.cm-tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:16px}.cm-tbl th{background:var(--black);color:#fff;font-size:12px;letter-spacing:.04em;text-transform:uppercase;text-align:left;padding:12px 16px;white-space:nowrap}.cm-tbl td{padding:16px;border-bottom:1px solid var(--gray-100);vertical-align:top}.cm-def td{background:var(--gray-bg)}.cm-g{font-size:12px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.04em}.cm-n{font-family:var(--font-display);font-size:20px;line-height:24px;font-weight:700;text-transform:uppercase;margin:4px 0 6px}.cm-tag{align-self:flex-start;display:inline-block;height:20px;padding:0 8px;border-radius:24px;font-size:11px;line-height:20px;font-weight:600;background:var(--gray-200);color:var(--gray-800)}.cm-tag.own{background:var(--blue-100);color:var(--blue-900)}.cm-also{display:block;margin-top:8px;font-size:12px;color:var(--gray-600)}.cm-rule{display:flex;gap:8px;align-items:flex-start}.cm-rule+.cm-rule{margin-top:12px}.cm-rule b{font-weight:600}.cm-s{display:block;color:var(--gray-600);margin-top:2px}.cm-src{color:var(--gray-600);white-space:nowrap}.cm-lk{display:inline-flex;margin-top:2px}.cm-msg{display:flex;align-items:center;gap:8px;padding:16px;color:var(--gray-700)}'; document.head.appendChild(st); } } catch (e) {}
+const CM_SCOPE = { pt: 'Footwear', cat: 'Football' };
+const isBoots = r => /^Boots|\(boots /.test(r.t + ' ' + r.s) || r.id === 'bootkid';
 const CM_DIMS = {
-  sport: { label: 'Sport', many: 'sports', vals: SPORTS, of: r => r.lvl === 'fb' ? ['Football'] : r.sport ? [r.sport] : [] },
-  div: { label: 'Brand / division', many: 'divisions', vals: ['Sport', 'Sportswear', 'Originals', 'Y-3', 'adidas by Stella McCartney', 'Statement'], of: r => r.div || [] },
-  aud: { label: 'Audience', many: 'audiences', vals: ['Adult', 'Juniors', 'Kids', 'Infants'], of: r => r.aud || [] },
-  season: { label: 'Season', many: 'seasons', vals: ['SS27', 'FW26'], of: r => r.season ? [r.season] : [] }
+  sl: { label: 'Sales line', one: 'sales line', many: 'sales lines', vals: [], of: () => [], empty: 'No sales-line rules in the docs yet. Every sales line follows the Football default.' },
+  pcat: { label: 'Article type', one: 'article type', many: 'article types', vals: ['Boots (with tongue)'], of: r => isBoots(r) ? ['Boots (with tongue)'] : [] },
+  aud: { label: 'Audience', one: 'audience', many: 'audiences', vals: ['Adult', 'Juniors', 'Kids', 'Infants'], of: r => r.aud || [] },
+  season: { label: 'Season', one: 'season', many: 'seasons', vals: ['FW26', 'SS27'], of: r => r.season ? [r.season] : [] }
 };
-const CM_POOL = R.filter(r => ['ecom', 'ftw', 'fb'].includes(r.lvl) && !r.local && !r.pts);
-const cmGeneric = r => r.lvl !== 'fb' && !r.sport && !r.div && !r.aud && !r.season && !r.feat && !r.onlyIf;
+const CM_POOL = R.filter(r => inScope(r, CM_SCOPE) && !r.local);
+const cmGeneric = r => !r.aud && !r.season && !r.feat && !r.onlyIf && !isBoots(r) && (!r.div || r.div.includes('Sport'));
 const CM_ICON = { Lighting: 'star', Styling: 'sportsproduct', Crops: 'image', 'Post-production': 'image', Carousels: 'list', Details: 'search', Specs: 'text', Selection: 'filter', Casting: 'profile' };
-const cmSrc = r => r.src || (r.lvl === 'ecom' ? 'All e-com guide' : 'FTW style guide');
+const CM_VIEWS = [['plp', 'PLP lateral'], ['pdp', 'PDP lateral'], ['medial', 'Medial'], ['top', 'Top'], ['bottom', 'Bottom'], ['flt', 'Front 3/4'], ['blt', 'Back 3/4'], ['d1', 'Detail 1'], ['d2', 'Detail 2'], ['onmodel', 'On-model'], ['video', 'Video']];
+const cmOn = (rs, id) => rs.some(r => r.views === 'all' ? !['onmodel', 'video'].includes(id) : (r.views || []).includes(id));
+const cmSrc = r => r.src || (r.lvl === 'ecom' ? 'All e-com guide' : r.lvl === 'fb' ? 'FTW guide, Football' : 'FTW style guide');
 function Compare({ S, set, go }) {
-  const dk = S.cmDim || 'sport', D = CM_DIMS[dk], txt = S.cmText !== false;
+  const dk = S.cmDim || 'aud', D = CM_DIMS[dk], txt = S.cmText !== false;
   const topics = Array.from(new Set(CM_POOL.map(r => r.topic)));
   const own = t => CM_POOL.filter(r => r.topic === t && D.of(r).length);
   const vals = t => D.vals.filter(v => own(t).some(r => D.of(r).includes(v)));
+  const defs = t => CM_POOL.filter(r => r.topic === t && cmGeneric(r));
   const ranked = topics.slice().sort((a, b) => vals(b).length - vals(a).length);
   const tp = S.cmTopic && topics.includes(S.cmTopic) ? S.cmTopic : ranked[0];
-  const defs = t => CM_POOL.filter(r => r.topic === t && cmGeneric(r));
-  const sum = t => { const d = defs(t); return d.length ? d.map(r => r.t === t ? r.s : r.t).join('. ') : 'No default for all of Footwear in the docs.'; };
-  const pick = t => () => set({ cmTopic: t });
+  const hardAll = t => defs(t).length > 0 && defs(t).every(r => r.type === 'hard');
+  const sum = t => { const d = defs(t); return d.length ? d.map(r => r.t === t ? r.s : r.t).join('. ') : 'No Football default in the docs.'; };
+  const pick = t => () => { set({ cmTopic: t }); try { document.getElementById('cm-mx').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} };
   const ov = vals(tp), rest = D.vals.filter(v => !ov.includes(v));
-  const RuleList = ({ rs }) => h('div', null, rs.map(r => h('div', { key: r.id, className: 'cm-rule' },
-    r.type === 'hard' ? h('span', { className: 'cm-lk', title: 'Hard rule: never replaced' }, LOCK(14)) : null,
-    h('div', null, h('button', { type: 'button', className: 'pt-link', style: { border: 0, background: 'none', padding: 0, font: 'inherit', textAlign: 'left', cursor: 'pointer' }, onClick: () => go({ g: r.id, scr: 'detail', tab: 'overview' }) }, h('b', null, r.t)), txt ? h('span', { className: 'cm-s' }, r.s) : null))));
-  const Src = ({ rs }) => h('div', null, rs.map(r => h('div', { key: r.id, className: 'cm-src', style: { marginBottom: 12 } }, cmSrc(r))));
   const dRules = defs(tp);
+  const rowsAll = [dRules].concat(ov.map(v => own(tp).filter(r => D.of(r).includes(v))));
+  const slots = CM_VIEWS.filter(([id]) => rowsAll.some(rs => cmOn(rs, id)));
+  const tpl = 'minmax(200px,1fr) ' + (txt ? 'minmax(240px,1.4fr) ' : '') + 'repeat(' + slots.length + ', 88px)';
+  const RuleText = ({ rs }) => h('div', { className: 'cm-txt', role: 'cell' }, rs.length ? rs.map(r => h('div', { key: r.id, className: 'cm-rule' },
+    r.type === 'hard' ? h('span', { className: 'cm-lk', title: 'Locked: never replaced' }, LOCK(14)) : null,
+    h('div', null, h('button', { type: 'button', className: 'cm-a', onClick: () => go({ g: r.id, scr: 'detail', tab: 'overview' }) }, r.t), h('span', { className: 'cm-s' }, r.s + ' · ' + cmSrc(r))))) : h('span', { className: 'cm-s' }, 'Not in the docs'));
+  const Cells = ({ rs }) => slots.map(([id, n]) => h('div', { key: id, role: 'cell' }, cmOn(rs, id) ? h('div', { className: 'cm-img', role: 'img', 'aria-label': n + ' reference' }, h(A.Icon, { name: 'image', size: 20 })) : h('div', { className: 'cm-x', role: 'img', 'aria-label': 'Not used' })));
+  const Lab = ({ g, n, tag, own: o, also }) => h('div', { className: 'cm-lab', role: 'rowheader' }, h('span', { className: 'cm-g' }, g), h('span', { className: 'cm-n' }, n), h('span', { className: 'cm-tag' + (o ? ' own' : '') }, tag), also ? h('span', { className: 'cm-also' }, also) : null);
   return h(F, null,
-    h(Top, { crumbs: [{ label: 'All e-com' }, { label: 'Footwear' }], meta: 'Content from the FTW, on-model and APP guides' }),
-    h(Card, { title: 'Applies to all of Footwear', tip: 'Footwear rules with no audience, division, season, sport or feature. Rules for one value are listed in the matrix. Whether they replace or add to the default is still open (DEC-26).' },
+    h(Top, { crumbs: [{ label: 'All of adidas' }, { label: 'All e-com' }, { label: 'Football' }], meta: 'Content from the FTW and on-model guides' }),
+    h(Card, { title: 'Applies to all of Football', tip: 'The Football default. Rules for one ' + D.one + ' are compared below. Whether they replace or add to the default is still open (DEC-26).', right: h(A.Button, { variant: 'secondary', size: 'small', iconLeft: 'pencil', onClick: () => go({ scr: 'add' }) }, 'Edit') },
       h('div', { className: 'pt-meta', style: { margin: '8px 0 16px' } }, topics.length + ' topics · select one to compare it below'),
-      ranked.map(t => { const n = vals(t).length, hard = defs(t).some(r => r.type === 'hard');
+      ranked.map(t => { const n = vals(t).length, lk = hardAll(t);
         return h('button', { key: t, type: 'button', className: 'cm-row', 'aria-pressed': t === tp ? 'true' : 'false', onClick: pick(t) },
-          h('span', { className: 'cm-ic' }, h(A.Icon, { name: CM_ICON[t] || 'list', size: 20 })),
+          lk ? h('span', { className: 'cm-ic lk' }, LOCK(18)) : h('span', { className: 'cm-ic' }, h(A.Icon, { name: CM_ICON[t] || 'list', size: 20 })),
           h('span', { className: 'cm-rm' }, h('span', { className: 'cm-rn' }, t), h('span', { className: 'cm-rt' }, sum(t))),
-          h('span', { className: 'cm-st' }, hard ? h('span', { title: 'Has hard rules' }, LOCK(14)) : null, h('span', { className: n ? 'cm-dot' : 'cm-dot off' }), n ? n + ' ' + (n === 1 ? D.label.toLowerCase() : D.many) + ' with own rules' : 'Same for every ' + D.label.toLowerCase())); })),
-    h(Card, { title: 'Comparison matrix', tip: 'One topic at a time. First row: the Footwear default. Other rows: rules for one ' + D.label.toLowerCase() + ' only.' },
+          h('span', { className: 'cm-st' }, h('span', { className: n ? 'cm-dot' : 'cm-dot off' }), lk ? 'Locked' : n ? n + ' ' + (n === 1 ? D.one : D.many) + ' override' : 'Same everywhere')); })),
+    h('section', { className: 'pt-card', id: 'cm-mx' },
       h('div', { className: 'cm-tools' },
-        h('div', { className: 'pt-meta' }, tp + ' across ' + D.many + ' · ' + (ov.length ? ov.length + ' of ' + D.vals.length + ' have own rules' : 'no own rules')),
+        h('div', null, h('h2', { className: 'pt-h2' }, 'Comparison matrix', h(Info, { tip: 'One topic at a time. First row: the Football default. Other rows: rules for one ' + D.one + ' only.' })),
+          h('div', { className: 'pt-meta', style: { marginTop: 8 } }, tp + ' across ' + D.many + ' · ' + (ov.length ? ov.length + ' of ' + D.vals.length + ' have own rules' : 'no own rules'))),
         h('div', { className: 'cm-ctl' },
           h('label', { className: 'cm-tg' }, h('input', { type: 'checkbox', checked: txt, onChange: e => set({ cmText: e.target.checked }) }), 'Show rule text'),
-          h('div', { className: 'pt-sel', style: { width: 240 } }, h(A.Select, { label: 'Compare across', size: 'small', value: dk, onChange: x => set({ cmDim: x, cmTopic: null }), options: Object.keys(CM_DIMS).map(k => ({ value: k, label: CM_DIMS[k].label })) })))),
-      h(A.Tabs, { tabs: ranked.map(t => ({ label: t + (vals(t).length ? ' · ' + vals(t).length : ''), value: t })), value: tp, onChange: x => set({ cmTopic: x }) }),
-      h('table', { className: 'cm-tbl' },
-        h('thead', null, h('tr', null, h('th', { style: { width: '28%' } }, D.label), h('th', null, 'Rule'), h('th', { style: { width: 200 } }, 'Source'))),
-        h('tbody', null,
-          h('tr', { className: 'cm-def' },
-            h('td', null, h('div', { className: 'cm-g' }, 'Default'), h('div', { className: 'cm-n' }, 'All of Footwear'), h('span', { className: 'cm-tag' }, !rest.length ? 'Default' : ov.length ? 'All other ' + D.many : 'All ' + D.vals.length + ' ' + D.many),
-              ov.length && rest.length ? h('span', { className: 'cm-also' }, rest.join(', ')) : null),
-            h('td', null, dRules.length ? h(RuleList, { rs: dRules }) : h('span', { className: 'pt-meta' }, 'Not in the docs')),
-            h('td', null, h(Src, { rs: dRules }))),
-          ov.map(v => { const rs = own(tp).filter(r => D.of(r).includes(v));
-            return h('tr', { key: v },
-              h('td', null, h('div', { className: 'cm-g' }, D.label), h('div', { className: 'cm-n' }, v), h('span', { className: 'cm-tag own' }, 'Own rule')),
-              h('td', null, h(RuleList, { rs })), h('td', null, h(Src, { rs }))); }))),
-      ov.length ? null : h('div', { className: 'cm-msg' }, h(A.Icon, { name: 'info', size: 16 }), 'No ' + D.label.toLowerCase() + ' has its own ' + tp.toLowerCase() + ' rule in the docs. All follow the default.')));
+          h('div', { className: 'pt-sel', style: { width: 240 } }, h(A.Select, { label: 'Compare across', size: 'small', value: dk, onChange: x => set({ cmDim: x }), options: Object.keys(CM_DIMS).map(k => ({ value: k, label: CM_DIMS[k].label })) })))),
+      h('div', { role: 'tablist', className: 'aui-tabs cm-tabs', 'aria-label': 'Topic' }, ranked.map(t => { const n = vals(t).length;
+        return h('button', { key: t, type: 'button', role: 'tab', className: 'aui-tab cm-tab' + (n ? '' : ' cm-muted'), 'aria-selected': t === tp ? 'true' : 'false', onClick: () => set({ cmTopic: t }) },
+          hardAll(t) ? LOCK(14) : null, t, n ? h('span', { className: 'cm-nb' }, n) : null); })),
+      h('div', { className: 'cm-scroll' }, h('div', { className: 'cm-tbl', role: 'table', 'aria-label': tp + ' across ' + D.many },
+        h('div', { className: 'cm-tr cm-th', role: 'row', style: { gridTemplateColumns: tpl } }, h('span', { role: 'columnheader' }, D.label), txt ? h('span', { role: 'columnheader' }, 'Rule') : null, slots.map(([id, n]) => h('span', { key: id, role: 'columnheader' }, n))),
+        h('div', { className: 'cm-tr cm-def', role: 'row', style: { gridTemplateColumns: tpl } },
+          h(Lab, { g: 'Default', n: 'All of Football', tag: hardAll(tp) ? 'Locked' : !D.vals.length ? 'All ' + D.many : !rest.length ? 'Default' : ov.length ? 'All other ' + D.many : 'All ' + D.vals.length + ' ' + D.many, also: ov.length && rest.length ? rest.join(', ') : null }),
+          txt ? h(RuleText, { rs: dRules }) : null, h(Cells, { rs: dRules })),
+        ov.map(v => { const rs = own(tp).filter(r => D.of(r).includes(v));
+          return h('div', { key: v, className: 'cm-tr', role: 'row', style: { gridTemplateColumns: tpl } }, h(Lab, { g: D.label, n: v, tag: 'Overrides', own: true }), txt ? h(RuleText, { rs }) : null, h(Cells, { rs })); }),
+        ov.length ? null : h('div', { className: 'cm-msg' }, h(A.Icon, { name: 'info', size: 16 }), D.empty || ('No ' + D.one + ' has its own ' + tp.toLowerCase() + ' rule in the docs. All follow the Football default.')))),
+      h('div', { className: 'cm-legend' }, h('span', null, h('span', { className: 'cm-tag own' }, 'Overrides'), 'Rule for this ' + D.one + ' only'), h('span', null, h('span', { className: 'cm-x sm' }), 'Not used'), h('span', null, LOCK(14), 'Locked: never replaced'))));
 }
 function Shot({ S, go, set, openBrief }) {
   const ct = CTYPES.find(t => t.id === S.ct) || CTYPES[0];
