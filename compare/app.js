@@ -164,6 +164,7 @@ function App() {
     ? [{ title: 'Library', items: [{ label: 'Guidelines', value: 'guides', icon: 'list' }] }]
     : [{ title: 'Library', items: [{ label: 'Home', value: 'home', icon: 'grid' }, { label: 'Guidelines', value: 'guides', icon: 'list' }, { label: 'Compare', value: 'compare', icon: 'filter' }, { label: 'Library health', value: 'health', icon: 'stats' }] },
        { title: 'Work', items: [{ label: 'Test a request', value: 'test', icon: 'search' }, { label: 'Versions', value: 'versions', icon: 'history' }] }];
+  const HIDE = window.PT_HIDE || []; nav.forEach(sec => { sec.items = sec.items.filter(it => !HIDE.includes(it.value)); });
   const r = R.find(x => x.id === S.g);
   const ct = S.ct && CTYPES.find(t => t.id === S.ct);
   const v = S.view && VIEWS.find(x => x.id === S.view);
@@ -471,7 +472,7 @@ function Shot({ S, go, set, openBrief }) {
   const ct = CTYPES.find(t => t.id === S.ct) || CTYPES[0];
   const v = VIEWS.find(x => x.id === S.view);
   const dv = S.dv || (DETAIL_MATRIX ? 'matrix' : 'list');
-  const sw = MODE === 'main' ? h(A.Tabs, { size: 'small', tabs: [{ label: 'List', value: 'list' }, { label: 'Matrix', value: 'matrix' }], value: dv, onChange: x => set({ dv: x }) }) : null;
+  const sw = MODE === 'main' && !(window.PT_HIDE || []).includes('matrix') ? h(A.Tabs, { size: 'small', tabs: [{ label: 'List', value: 'list' }, { label: 'Matrix', value: 'matrix' }], value: dv, onChange: x => set({ dv: x }) }) : null;
   const crumbs = h(Top, { crumbs: [{ label: S.pt, onClick: () => go({ scr: 'guides' }) }, { label: S.cat, onClick: () => go({ scr: 'level', ct: null }) }, { label: ct.med }, { label: ct.n, onClick: () => go({ scr: 'level' }) }, { label: v.n }], meta: scopeLine(S) });
   if (dv === 'matrix') return h(F, null, crumbs,
     h(Card, { title: 'Compare across views', tip: 'Each row is a guideline, each column a view. A dot means it applies to that view. The highlighted column is the shot you picked.', right: h('div', { style: { display: 'flex', gap: 16, alignItems: 'center' } }, h(A.Button, { variant: 'secondary', size: 'small', iconLeft: 'eye-open', onClick: openBrief }, 'Preview brief'), sw) }, h(Matrix, { q: S, go, set })));
