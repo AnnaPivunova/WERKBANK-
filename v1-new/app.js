@@ -371,8 +371,10 @@ function MarketF({ S, set }) {
     S.addOpen ? h('div', { className: 'vf-pop', role: 'dialog', 'aria-label': 'Choose markets' },
       h('div', { className: 'vf-pin' }, SRCH(S.aq || '', 'Find a market', x => set({ aq: x }), 'Find a market')),
       h('div', { className: 'vf-plist' }, q ? (hits.length ? hits.map(c => box(c, REG_OF[c])) : h('div', { className: 'vf-gh vf-plain' }, 'No market called "' + S.aq + '"'))
-        : h(F, null, h('label', { className: 'vf-cb vf-glob' }, h('input', { type: 'radio', checked: !mk.length, onChange: () => set({ mkts: [] }) }), h('span', { className: 'vf-ot' }, 'Global'), h('span', { className: 'vf-os' }, 'what every market gets')),
-          h('div', { className: 'vf-gh' }, 'Recent'), recent.map(c => box(c, REG_OF[c])), h('div', { className: 'vf-gh' }, 'By region'), REGIONS.map(region))),
+        : h(F, null, h('div', { className: 'vf-gh' }, 'Recent'), recent.map(c => box(c, REG_OF[c] === c ? null : REG_OF[c])), h('div', { className: 'vf-gh' }, 'By region'),
+          h('div', { className: 'vf-rh' }, h('span', { className: 'vf-rt vf-one' + (!mk.length ? ' vf-picked' : '') }, !mk.length ? h(A.Icon, { name: 'check', size: 16 }) : h('span', { className: 'vf-sp' }), h('span', { className: 'vf-ot' }, 'Global'), h('span', { className: 'vf-os' }, 'every market')),
+            mk.length ? h('button', { type: 'button', className: 'vf-ra', onClick: () => set({ mkts: [] }) }, 'Select') : null),
+          REGIONS.filter(r => r[1].length > 1).map(region), REGIONS.filter(r => r[1].length === 1).map(region))),
       h('div', { className: 'vf-pf' }, h('span', { className: 'vf-os' }, mk.length ? mk.length + ' selected' : 'Global only'), mk.length ? h('button', { type: 'button', className: 'vf-clr', onClick: () => set({ mkts: [] }) }, 'Clear all') : null,
         h(A.Button, { size: 'small', onClick: () => set({ addOpen: false, aq: '' }) }, 'Done'))) : null);
 }
