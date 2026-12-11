@@ -71,6 +71,13 @@ const REGIONS = [['Europe', ['Austria', 'Belgium', 'Bulgaria', 'Croatia', 'Czech
 const REG_OF = {}; REGIONS.forEach(([rg, cs]) => cs.forEach(c => { REG_OF[c] = rg; }));
 const LAT = REGIONS[2][1];
 const DEF_MKT = 'Japan';
+/* Pillars and sales lines: taxonomy 6.2 (examples; metadata holds the full lists). */
+const PILLARS = { Football: ['Team', 'Goalkeeper', 'Fanwear', 'Licensed authentic', 'Licensed replica', 'Licensed trainingwear', 'Licensed lifestyle', 'Generic trainingwear'], Running: ['Race', 'Everyday', 'Tempo training', 'adidas Runners', 'Performance culture'],
+  'Training & Yoga': ['Power', 'Intensity', 'Motion', 'Optime', 'Techfit'], 'Padel & Tennis': ['Clay court', 'Hard court', 'All court', 'Padel'], Motorsport: ['Teamwear', 'Fanwear (seasonal)', 'Fanwear (race)'],
+  Outdoor: ['Hiking', 'Trail running', 'Agravic', 'Xperior', 'Xploric', 'Multi', 'Alpine skiing', 'Snowboarding'] };
+const SLINES = { Football: ['Predator', 'Tiro'], Running: ['Adizero', 'Adi365'], Skateboarding: ['adicolor', 'Gazelle', 'Hamburg', 'Originals Sport'] };
+const ownerOf = r => r.lvl === 'fb' ? 'Football digital owner' : r.lvl === 'app' ? 'Apparel digital owner' : 'Footwear digital owner';
+const srcOf = r => r.src ? r.src.replace(/ p\..*$/, '') : 'FTW guide';
 const PTYPES = [{ v: 'Footwear', icon: 'sportsproduct' }, { v: 'Apparel', icon: 'shoppingbag' }, { v: 'Accessories', icon: 'store' }];
 /* Facets: canvas board "Facets and dependencies". Sport is the tree level; division is a filter, never mixed with sport. */
 const SPORTS = ['Football', 'Running', 'Basketball', 'Outdoor', 'Motorsport', 'Padel & Tennis', 'Golf', 'Training & Yoga', 'Skateboarding'];
@@ -111,7 +118,7 @@ function clean(n, prev) {
   return n;
 }
 const RESET = { mkts: [DEF_MKT], grp: null, gen: null, fit: null, wear: null, who: null, tier: 'Tier 3', aud: null, mkt: 'All markets', topic: null, scope: null, div: null, season: 'SS27', made: null, feat: null, pcat: null, sl: null, dtype: null };
-const fits = (r, S) => (!S.grp || grpOf(r) === S.grp) && (!S.topic || r.topic === S.topic) && (!S.feat || !r.feat || r.feat === S.feat) && (!S.scope || (S.scope === 'Local') === !!r.local)
+const fits = (r, S) => (!S.stat || S.stat === 'Published') && (!S.grp || grpOf(r) === S.grp) && (!S.own || ownerOf(r) === S.own) && (!S.srcf || srcOf(r) === S.srcf) && (!S.topic || r.topic === S.topic) && (!S.feat || !r.feat || r.feat === S.feat) && (!S.scope || (S.scope === 'Local') === !!r.local)
   && (!r.aud || !S.aud || r.aud.includes(S.aud)) && (!r.season || !S.season || r.season === S.season) && (!r.div || !S.div || r.div.includes(S.div))
   && (!r.local || (S.mkts ? S.mkts.some(m => r.local.includes(m) || (r.local.includes('Latin America') && LAT.includes(m))) : (!['Japan', 'South Korea', 'Latin America'].includes(S.mkt) || r.local.includes(S.mkt))));
 const scopeLine = S => [S.tier || 'All tiers', S.aud || 'All consumers', S.mkt].concat(['scope', 'div', 'season', 'made', 'topic', 'feat', 'pcat', 'sl', 'dtype'].map(k => S[k]).filter(Boolean)).join(' · ');
@@ -125,7 +132,7 @@ const CTYPES = [{ id: 'pow', n: 'On white', icon: 'product', med: 'Imagery', pts
   { id: 'table', n: 'On-table', icon: 'store', med: 'Imagery', pts: ['Accessories'] }, { id: 'vid', n: 'On-model', icon: 'medialibrary', med: 'Video', pts: ['Footwear'] }];
 const ctFor = pt => CTYPES.filter(t => t.pts.includes(pt));
 const MEDIA = ['Imagery', 'Video'];
-const ctl = t => t.med + ' · ' + t.n;
+const ctl = t => (t.med === 'Imagery' ? 'Image' : t.med) + ' · ' + t.n;
 const TYPE = { hard: 'Creative guideline', guide: 'Creative guideline', sel: 'Rule' };
 /* Locked is its own flag (PRD: non-negotiable), not a type. A creative guideline or a rule can be locked. */
 const isLk = r => r.type === 'hard' || !!r.lock;
@@ -139,7 +146,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-c .vf-n{font-weight:400;font-size:12px;color:var(--gray-600)}',
 '.vf-tag{font-weight:400;font-size:11px;line-height:16px;padding:0 6px;border-radius:8px;background:#fff;color:var(--gray-700)}.vf-c:not(.vf-on) .vf-tag{background:var(--gray-100)}',
 '.vf-mk{padding-right:4px;cursor:default}.vf-x{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:12px;cursor:pointer;color:var(--gray-700)}.vf-x:hover{background:#fff}',
-'.vf-add{border-style:dashed;color:var(--blue-500)}.vf-add.vf-act{border:1px solid var(--blue-500)}',
+'.vf-add{border-color:transparent;color:var(--blue-500);padding:0 8px;font-weight:600}.vf-add:hover{border-color:transparent;background:var(--gray-bg)}.vf-add.vf-act{background:var(--blue-100)}',
 '.vf-pop{margin-top:8px;border:1px solid var(--gray-300);background:#fff;box-shadow:0 8px 24px rgba(18,25,38,.12);padding:4px 0 8px}',
 '.vf-pin{padding:8px 12px 4px}',
 '.vf-op{display:flex;align-items:center;width:100%;height:40px;padding:0 12px;border:0;background:none;font:inherit;font-size:14px;text-align:left;cursor:pointer}.vf-op:hover{background:var(--gray-bg)}.vf-os{margin-left:auto;font-size:12px;color:var(--gray-600)}',
@@ -148,7 +155,8 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-seg{display:inline-flex;border:1px solid var(--gray-400)}.vf-seg button{height:32px;padding:0 20px;border:0;background:#fff;font:inherit;font-size:14px;cursor:pointer}.vf-seg button.vf-on{background:var(--black);color:#fff}',
 '.vf-tree{display:flex;flex-direction:column}',
 '.vf-ti{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:0;background:none;font:inherit;font-size:15px;color:var(--gray-700);text-align:left;cursor:pointer}.vf-ti:hover{background:var(--gray-bg)}',
-'.vf-sp{width:16px;flex:none}.vf-ti.vf-bu{color:var(--black)}.vf-ti.vf-l2{padding-left:36px}',
+'.vf-ti[aria-expanded="true"]:not(.vf-bu){color:var(--black);font-weight:600}.vf-ti.vf-bu{color:var(--gray-700)}.vf-ti.vf-d1{padding-left:36px}.vf-ti.vf-ct{font-size:14px;min-height:36px}.vf-ti.vf-ct.vf-d1{padding-left:36px}.vf-ti.vf-ct.vf-d2{padding-left:60px}.vf-ti.vf-ct .vf-n{margin-left:auto;font-size:12px;color:var(--gray-600)}',
+'.vf-tm{font-size:12px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600);padding:12px 12px 4px}.vf-tm.vf-d1{padding-left:36px}.vf-tm.vf-d2{padding-left:60px}',
 '.vf-moreC{border-color:transparent;color:var(--blue-500);padding:0 8px}.vf-moreC:hover{border-color:transparent;text-decoration:none;background:var(--gray-bg)}',
 '.vf-ti[aria-current="true"]{background:var(--blue-100);box-shadow:inset 3px 0 0 var(--blue-500);color:var(--black);font-weight:600}',
 '.vf-cnt{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:var(--gray-100);color:var(--gray-700);font-size:12px;font-weight:400;text-align:center}',
@@ -338,7 +346,7 @@ function GSearch({ S, go, set }) {
   const q = (S.gq || '').trim().toLowerCase();
   const FIDX = [].concat(
     PTYPES.map(x => [x.v, 'Division', { pt: x.v, cat: null, ct: null, med: 'Image', scr: 'guides' }, 'go']),
-    SPORTS.map(c => [c, 'Sport', { cat: c, scr: 'level' }, 'go']),
+    SPORTS.map(c => [c, 'Sport', { cat: c, ct: (ctFor(S.pt)[0] || {}).id || null, med: 'Image', scr: 'level' }, 'go']),
     CTYPES.map(t => [t.n + (t.med === 'Video' ? ' video' : ''), 'Content type · ' + t.pts.join(', '), { pt: t.pts.includes(S.pt) ? S.pt : t.pts[0], ct: t.id, med: t.med === 'Video' ? 'Video' : 'Image', scr: S.cat ? 'level' : 'guides' }, 'go']),
     Object.keys(REG_OF).map(c => [c, 'Market', null, 'mkt']),
     ['SS27', 'FW26'].map(v => [v, 'Season', { season: v }]), ['Women', 'Men', 'Unisex'].map(v => [v, 'Gender', { gen: v }]),
@@ -366,13 +374,17 @@ function TreePanel({ S, go, set }) {
   const ctShown = cts.filter(t => (t.med === 'Video') === (med === 'Video'));
   const q = (S.sq || '').trim().toLowerCase();
   const bus = BUS.map(([b, ss]) => [b, ss.filter(x => CATS[S.pt].includes(x) && (!q || x.toLowerCase().includes(q) || b.toLowerCase().includes(q)))]).filter(x => x[1].length);
-  const sportBtn = (c, l2) => h('button', { key: c, type: 'button', className: 'vf-ti' + (l2 ? ' vf-l2' : ''), 'aria-current': c === S.cat ? 'true' : 'false', onClick: () => go({ cat: c, scr: 'level' }) }, l2 ? null : h('span', { className: 'vf-sp' }), c);
+  const sportBtn = (c, l2) => {
+    const sel = c === S.cat, d = l2 ? 1 : 0;
+    return h(F, { key: c },
+      h('button', { type: 'button', className: 'vf-ti vf-d' + d, 'aria-expanded': sel, 'aria-current': sel && !S.ct ? 'true' : 'false', onClick: () => go({ cat: c, ct: (cts[0] || {}).id || null, med: 'Image', scr: 'level' }) }, CHV(sel), h('span', null, c)),
+      sel ? MEDIA.filter(m => cts.some(t => t.med === m)).map(m => h(F, { key: m }, h('div', { className: 'vf-tm vf-d' + (d + 1) }, m === 'Imagery' ? 'Image' : 'Video'),
+        cts.filter(t => t.med === m).map(t => h('button', { key: t.id, type: 'button', className: 'vf-ti vf-ct vf-d' + (d + 1), 'aria-current': S.ct === t.id ? 'true' : 'false', onClick: () => go({ ct: t.id, med: m === 'Video' ? 'Video' : 'Image', scr: 'level' }) }, t.n, h('span', { className: 'vf-n' }, nIn(S, { ct: t.id })))))) : null);
+  };
   const om = isOM(S);
   return h('aside', { className: 'pt-panel vf-panel', 'aria-label': 'Browse and refine' },
     h('div', { className: 'vf-lbl' }, 'Division'),
     h(VChips, { items: PTYPES.map(x => x.v), cur: S.pt, onPick: x => go({ pt: x, cat: null, ct: null, med: 'Image', scr: 'guides' }) }),
-    hasVid ? h(F, null, h('div', { className: 'vf-lbl' }, 'Media'),
-      h(VChips, { items: ['Image', 'Video'], cur: med, onPick: m => go({ med: m, ct: m === 'Video' ? 'vid' : null, scr: S.cat ? 'level' : 'guides' }) })) : null,
     h('div', { className: 'vf-lbl' }, 'Sport'),
     h('div', { className: 'vf-tree', role: 'tree' }, bus.map(([b, ss]) => {
       if (ss.length === 1) return sportBtn(ss[0]);
@@ -380,9 +392,6 @@ function TreePanel({ S, go, set }) {
       return h(F, { key: b }, h('button', { type: 'button', className: 'vf-ti vf-bu', 'aria-expanded': !shut, onClick: () => set({ buShut: Object.assign({}, S.buShut, { [b]: !shut }) }) }, CHV(!shut), h('span', null, b)),
         shut ? null : ss.map(c => sportBtn(c, true)));
     })),
-    ctShown.length > 1 || med === 'Video' ? h(F, null, h('div', { className: 'vf-lbl' }, 'Content type'),
-      h(VChips, { items: ctShown.map(t => t.n), cur: ctShown.filter(t => t.id === S.ct).map(t => t.n), n: x => nIn(S, { ct: ctShown.find(t => t.n === x).id }),
-        onPick: x => { const t = ctShown.find(y => y.n === x); go({ ct: S.ct === t.id && med === 'Image' ? null : t.id, scr: S.cat ? 'level' : 'guides' }); } })) : null,
     h('div', { className: 'vf-rf' }, h('span', { className: 'vf-lbl', style: { margin: 0 } }, 'Refine'), h('button', { type: 'button', className: 'vf-clr', onClick: () => set(Object.assign({}, RESET, { closed: S.closed })) }, 'Clear all')),
     S.note ? h('div', { style: { margin: '8px 0' } }, h(A.InlineMessage, { type: 'info' }, S.note)) : null,
     h(MarketF, { S, set }),
@@ -393,13 +402,20 @@ function TreePanel({ S, go, set }) {
     om ? h(Facet, { S, set, k: 'wear', title: 'Wearer', all: 'All', vals: ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive'], tip: 'Who it is made for. On-model only.' }) : null,
     h(Facet, { S, set, k: 'grp', title: 'Core group', all: 'All groups', vals: GRP }),
     h(Facet, { S, set, k: 'tier', title: 'Tier', all: null, vals: ['Tier 3', 'Tier 2', 'Tier 1'] }),
-    h('button', { type: 'button', className: 'vf-more', 'aria-expanded': !!S.more, onClick: () => set({ more: !S.more }) }, h('span', null, 'More filters'), h('span', { className: 'vf-cnt' }, S.pt === 'Footwear' ? 4 : 3), CHV(S.more)),
-    S.more ? h('div', { className: 'vf-morebody' },
-      h(Facet, { S, set, k: 'pcat', title: 'Product type', all: 'All', vals: PCATS[S.pt] }),
-      S.pt !== 'Apparel' ? h(Facet, { S, set, k: 'feat', title: 'Technology and feature', all: 'All', vals: S.pt === 'Accessories' ? ['Reflective / glow'] : FEATS }) : null,
-      h(Facet, { S, set, k: 'made', title: 'Made with', all: 'All', vals: ['Camera', 'GenAI', '3D / CG'] }),
-      S.cat === 'Football' ? h(Facet, { S, set, k: 'sl', title: 'Sales line', all: 'All', vals: ['Predator'] }) : null,
-      S.pt !== 'Footwear' ? h(Facet, { S, set, k: 'who', title: 'People or pets', all: 'All', vals: ['People', 'Pets'] }) : null) : null);
+    (() => {
+      const mf = [
+        PILLARS[S.cat] ? h(Facet, { key: 'pil', S, set, k: 'pil', title: 'Pillar', all: 'All', vals: PILLARS[S.cat], tip: 'Examples from the taxonomy. The product metadata holds the full list.' }) : null,
+        SLINES[S.cat] ? h(Facet, { key: 'sl', S, set, k: 'sl', title: 'Sales line', all: 'All', vals: SLINES[S.cat] }) : null,
+        h(Facet, { key: 'pcat', S, set, k: 'pcat', title: 'Product type', all: 'All', vals: PCATS[S.pt] }),
+        S.pt !== 'Apparel' ? h(Facet, { key: 'feat', S, set, k: 'feat', title: 'Technology and feature', all: 'All', vals: S.pt === 'Accessories' ? ['Reflective / glow'] : FEATS }) : null,
+        h(Facet, { key: 'made', S, set, k: 'made', title: 'Made with', all: 'All', vals: ['Camera', 'GenAI', '3D / CG'] }),
+        h(Facet, { key: 'own', S, set, k: 'own', title: 'Owner', all: 'All', vals: ['Footwear digital owner', 'Football digital owner', 'Apparel digital owner'] }),
+        h(Facet, { key: 'srcf', S, set, k: 'srcf', title: 'Source guide', all: 'All', vals: ['FTW guide', 'FTW on-model guide', 'APP on-model guide'] }),
+        h(Facet, { key: 'stat', S, set, k: 'stat', title: 'Status', all: 'All', vals: ['Published', 'Draft'] }),
+        S.pt !== 'Footwear' ? h(Facet, { key: 'who', S, set, k: 'who', title: 'People or pets', all: 'All', vals: ['People', 'Pets'] }) : null].filter(Boolean);
+      return h(F, null, h('button', { type: 'button', className: 'vf-more', 'aria-expanded': !!S.more, onClick: () => set({ more: !S.more }) }, h('span', null, 'More filters'), h('span', { className: 'vf-cnt' }, mf.length), CHV(S.more)),
+        S.more ? h('div', { className: 'vf-morebody' }, mf) : null);
+    })());
 }
 function TreePanelOld({ S, go, set }) {
   return h('aside', { className: 'pt-panel', 'aria-label': 'Browse' },
@@ -514,7 +530,7 @@ function Applies({ S, set, go, lvls, title }) {
 
 function Level({ S, set, go }) {
   const ct = S.ct && CTYPES.find(t => t.id === S.ct);
-  const crumbs = [{ label: 'All e-com', onClick: () => go({ scr: 'guides', cat: null, ct: null }) }, { label: S.pt, onClick: () => go({ scr: 'guides', cat: null, ct: null }) }, { label: S.cat, onClick: ct ? () => go({ ct: null }) : undefined }].concat(ct ? [{ label: ct.med }, { label: ct.n }] : []);
+  const crumbs = [{ label: 'All e-com', onClick: () => go({ scr: 'guides', cat: null, ct: null }) }, { label: S.pt, onClick: () => go({ scr: 'guides', cat: null, ct: null }) }, { label: S.cat, onClick: ct ? () => go({ ct: null }) : undefined }].concat(ct ? [{ label: ct.med === 'Imagery' ? 'Image' : ct.med }, { label: ct.n }] : []);
   const views = !ct ? [] : ct.id === 'vid' ? VIEWS.filter(x => x.video) : ct.id === 'om' && S.pt === 'Footwear' ? VIEWS.filter(x => x.id === 'onmodel') : ct.id === 'pow' ? VIEWS.filter(x => !x.video && x.id !== 'onmodel') : [];
   const own = S.cat === 'Football' && S.pt === 'Footwear';
   return h(F, null,
