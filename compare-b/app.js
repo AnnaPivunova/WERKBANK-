@@ -50,7 +50,7 @@ const R = [
   { id: 'clublam', type: 'guide', lvl: 'app', pts: ['Apparel'], sport: 'Football', t: 'LAM A-clubs: cast talent who looks local or regional', s: 'Applies to all ages, genders and brands', views: 'all', imgs: [], topic: 'Casting', local: ['Latin America'], ver: 'v1', date: '14 Oct 2026', src: 'APP on-model guide p.186' }];
 const SPORTDIV = { Football: ['Football'], Running: ['Running'], Basketball: ['Specialty sports'], Motorsport: ['Specialty sports'], 'Padel & Tennis': ['Specialty sports'], Golf: ['Specialty sports'], 'Training & Yoga': ['Specialty sports'], Outdoor: ['Outdoor (Terrex)'], Skateboarding: ['Originals'] }; /* FTW guide: Football sits under Sport (p.8), skateboarding under Originals (p.48) */
 const HIST = {
-  tucked: [['v3', '28 Nov 2026', 'Football digital owner', 'Added a Don\'t image slot'], ['v2', '12 Nov 2026', 'Footwear digital owner', 'Changed from guideline to hard rule'], ['v1', '14 Oct 2026', 'Footwear digital owner', 'Created from the FTW guide']],
+  tucked: [['v3', '28 Nov 2026', 'Football digital owner', 'Added a Don\'t image slot'], ['v2', '12 Nov 2026', 'Footwear digital owner', 'Locked it'], ['v1', '14 Oct 2026', 'Footwear digital owner', 'Created from the FTW guide']],
   right: [['v2', '30 Nov 2026', 'Football digital owner', 'Applies to every tier'], ['v1', '2 Nov 2026', 'Football digital owner', 'Created']],
   cross: [['v2', '21 Nov 2026', 'Footwear digital owner', 'Added "not for slides and laceless boots"'], ['v1', '14 Oct 2026', 'Footwear digital owner', 'Created from the FTW guide']],
   post: [['v2', '3 Nov 2026', 'Footwear digital owner', 'Added shadow and retouching'], ['v1', '14 Oct 2026', 'Footwear digital owner', 'Created from the FTW guide']]};
@@ -110,7 +110,11 @@ const CTYPES = [{ id: 'pow', n: 'On white', icon: 'product', med: 'Imagery', pts
 const ctFor = pt => CTYPES.filter(t => t.pts.includes(pt));
 const MEDIA = ['Imagery', 'Video'];
 const ctl = t => t.med + ' · ' + t.n;
-const TYPE = { hard: 'Creative · locked', guide: 'Creative', sel: 'Decision' };
+const TYPE = { hard: 'Creative guideline', guide: 'Creative guideline', sel: 'Rule' };
+/* Locked is its own flag (PRD: non-negotiable), not a type. A creative guideline or a rule can be locked. */
+const isLk = r => r.type === 'hard' || !!r.lock;
+const LkTag = () => h('span', { className: 'pt-lk', title: 'Locked: no narrower guideline can change it' }, LOCK(12), 'Locked');
+try { if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = '.pt-lk{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;margin-left:8px;border-radius:10px;background:#121926;color:#fff;font-size:12px;font-weight:600;vertical-align:2px;white-space:nowrap}.pt-lk svg{flex:none}.pt-rt .pt-lk,.pt-lk{color:#fff!important}'; document.head.appendChild(st); } } catch (e) {}
 /* Real PDF images only where they match: Product on white, football boots. Everything else is a grey placeholder. */
 const NOTFB = ['refl', 'wpd'];
 const viewImg = () => null; // shot grid shows grey placeholders only
@@ -118,15 +122,14 @@ const pool = q => scopeRules(Object.assign({ pt: 'Footwear' }, q));
 const missing = R.filter(r => r.type !== 'sel' && (!r.imgs.length || r.imgs.some(i => !i[0])));
 
 /* ---------- small pieces ---------- */
-const Ic = ({ r }) => r.type === 'hard' ? h('span', { className: 'pt-ic hard', title: 'Locked: never replaced' }, LOCK())
-  : r.type === 'sel' ? h('span', { className: 'pt-ic sel', title: 'Decision' }, h(A.Icon, { name: 'gear', size: 20 }))
-  : h('span', { className: 'pt-ic', title: 'Creative' }, h(A.Icon, { name: 'text', size: 20 }));
+const Ic = ({ r }) => r.type === 'sel' ? h('span', { className: 'pt-ic', title: 'Rule: picks products, talent or shots' }, h(A.Icon, { name: 'filter', size: 20 }))
+  : h('span', { className: 'pt-ic', title: 'Creative guideline: how it should look' }, h(A.Icon, { name: 'image', size: 20 }));
 const roleCls = r => r === 'Do' ? 'pt-role pt-do' : r === "Don't" ? 'pt-role pt-dont' : 'pt-role';
 const Ph = ({ size = 20 }) => h('div', { className: 'pt-ph' }, h(A.Icon, { name: 'image', size, label: 'Image to add' }));
 const Thumbs = ({ r }) => h('div', { className: 'pt-th' }, r.imgs.map(([k, role], i) => h('figure', { key: i }, h(Ph), h('span', { className: roleCls(role) }, role))));
 const Row = ({ r, extra, go }) => h('button', { className: 'pt-r', onClick: () => go({ g: r.id, scr: 'detail', tab: 'overview' }) },
-  h(Ic, { r }), h('span', { className: 'pt-rt' }, h('b', null, r.t), h('span', null, r.s, extra ? ' · ' : '', extra ? h('strong', null, extra) : null)),
-  h(A.Badge, { size: 'small', type: 'neutral' }, 'from ' + LV[r.lvl]), h(Thumbs, { r }));
+  h(Ic, { r }), h('span', { className: 'pt-rt' }, h('b', null, r.t, isLk(r) ? h(LkTag) : null), h('span', null, r.s, extra ? ' · ' : '', extra ? h('strong', null, extra) : null)),
+  h(Thumbs, { r }));
 const Chips = ({ items, cur, onPick, multi, stat }) => h('div', { className: 'pt-chips' }, items.map(it => {
   const v = it.v || it, on = multi ? (cur || []).includes(v) : cur === v, st = stat ? stat(v) : null, off = st && st.off && !on;
   return h(A.Pill, { key: v, size: 'small', icon: it.icon || (on ? 'check' : undefined), selected: on, disabled: off || undefined, title: off ? v + ': ' + st.off : undefined, className: off ? 'pt-off' : undefined, onClick: () => { if (!off) onPick(v); } },
@@ -170,7 +173,7 @@ function App() {
   const ct = S.ct && CTYPES.find(t => t.id === S.ct);
   const v = S.view && VIEWS.find(x => x.id === S.view);
   const title = { home: 'Home', guides: S.pt, level: (S.cat || '') + (ct ? ' · ' + ctl(ct) : ''), shot: (S.cat || '') + ' · ' + (v ? v.n : ''), detail: r ? r.t : '', search: 'Search', add: 'Add guidelines', health: 'Library health', compare: 'Compare guidelines', overview: 'Football', test: 'Test a request', versions: 'Versions' }[S.scr];
-  const badge = S.scr === 'detail' && r ? h(A.Badge, { size: 'small', type: r.type === 'hard' ? 'default' : 'neutral' }, TYPE[r.type]) : null;
+  const badge = S.scr === 'detail' && r ? h(F, null, h(A.Badge, { size: 'small', type: 'neutral' }, TYPE[r.type]), isLk(r) ? h(LkTag) : null) : null;
   const canBack = hist.current.length > 0 && !['home', 'health', 'test', 'versions', 'compare', 'overview'].includes(S.scr);
 
   return h('div', { className: 'pt-app' },
@@ -268,7 +271,7 @@ function Home({ go }) {
   const bus = [{ n: 'Football', own: R.filter(x => x.lvl === 'fb').length, ready: true }, { n: 'Running', own: 0, ready: false }];
   return h(F, null,
     h('div', { className: 'pt-top' }, h('div', { className: 'pt-meta', style: { display: 'flex', gap: 8, alignItems: 'center' } }, h(A.Icon, { name: 'info', size: 16 }), h('span', null, h('b', { style: { color: 'var(--black)' } }, 'Your BUs'), ' · Football, Running · Footwear')), h(A.Badge, { size: 'small', type: 'neutral' }, 'Simulated')),
-    h(Tiles, { items: [['list', 'Guidelines', gl], ['lock', 'Locked rules', hd, 'Always sent. Never replaced by a narrower rule.'], ['image', 'Missing images', missing.length], ['check', 'Ready for Luma', 'Football']] }),
+    h(Tiles, { items: [['list', 'Guidelines', gl], ['lock', 'Locked', hd, 'Always sent. No narrower guideline can change them.'], ['image', 'Missing images', missing.length], ['check', 'Ready for Luma', 'Football']] }),
     h(Card, { title: 'Needs attention' },
       attn('image', missing.length + ' guidelines are missing images', 'Review', () => go({ scr: 'health' })),
       attn('sportsproduct', 'Running has no own guidelines yet', 'Add', () => go({ scr: 'add' }))),
@@ -315,7 +318,7 @@ function Applies({ S, set, go, lvls, title }) {
   const locM = mk ? loc.filter(x => x.local.includes(mk)) : loc;
 
   const tabs = h('div', { style: { marginTop: 16 } }, h(A.Tabs, { size: 'small', tabs: [{ label: 'Global · ' + glob.length, value: 'global' }, { label: 'Local · ' + loc.length, value: 'local' }], value: gl, onChange: x => set({ gl: x }) }));
-  const showSel = h('div', { className: 'pt-sel', style: { width: 200 } }, h(A.Select, { label: 'Show', size: 'small', value: S.show, onChange: x => set({ show: x }), options: [{ value: 'all', label: 'All rules' }, { value: 'hard', label: 'Locked rules' }, { value: 'guide', label: 'Creative' }, { value: 'sel', label: 'Decision' }] }));
+  const showSel = h('div', { className: 'pt-sel', style: { width: 200 } }, h(A.Select, { label: 'Show', size: 'small', value: S.show, onChange: x => set({ show: x }), options: [{ value: 'all', label: 'All' }, { value: 'hard', label: 'Locked only' }, { value: 'guide', label: 'Creative guidelines' }, { value: 'sel', label: 'Rules' }] }));
   /* A market is picked: one stack. Its local guidelines first, then every global one that applies on top. */
   if (mk) {
     const locL = list.filter(x => x.local && x.local.includes(mk));
@@ -327,9 +330,9 @@ function Applies({ S, set, go, lvls, title }) {
   if (gl === 'local') return h(Card, { title: title + ' · ' + all.length, tip: 'Global guidelines apply everywhere. Local guidelines are a market\'s own version.' }, tabs,
     h('div', { style: { marginTop: 16, display: 'flex', alignItems: 'center', gap: 12 } }, h('span', { className: 'pt-meta' }, 'Market'),
       h(Chips, { items: MK, cur: mk, onPick: x => set({ mkt: mk === x ? 'All markets' : x }), stat: x => ({ n: loc.filter(r => r.local.includes(x)).length, off: null }) })),
-    locM.length ? locM.map(x => h(Row, { key: x.id, r: x, go })) : h('div', { style: { marginTop: 16 } }, h(A.InlineMessage, { type: 'info' }, (mk ? 'No local guidelines for ' + mk + ' yet.' : 'Pick a market to see its local guidelines.') + ' A market can adapt a guideline for its own market. Locked rules can\'t be changed.')));
-  return h(Card, { title: title + ' · ' + all.length, tip: cnt('hard') + ' hard rules · ' + cnt('guide') + ' guidelines · ' + cnt('sel') + ' selection rules (not sent to Luma)',
-      right: h('div', { className: 'pt-sel', style: { width: 200 } }, h(A.Select, { label: 'Show', size: 'small', value: S.show, onChange: x => set({ show: x }), options: [{ value: 'all', label: 'All rules' }, { value: 'hard', label: 'Locked rules' }, { value: 'guide', label: 'Creative' }, { value: 'sel', label: 'Decision' }] })) },
+    locM.length ? locM.map(x => h(Row, { key: x.id, r: x, go })) : h('div', { style: { marginTop: 16 } }, h(A.InlineMessage, { type: 'info' }, (mk ? 'No local guidelines for ' + mk + ' yet.' : 'Pick a market to see its local guidelines.') + ' A market can adapt a guideline for its own market. Locked guidelines can\'t be changed.')));
+  return h(Card, { title: title + ' · ' + all.length, tip: (cnt('hard') + cnt('guide')) + ' creative guidelines · ' + cnt('sel') + ' rules (not sent to Luma) · ' + cnt('hard') + ' locked',
+      right: h('div', { className: 'pt-sel', style: { width: 200 } }, h(A.Select, { label: 'Show', size: 'small', value: S.show, onChange: x => set({ show: x }), options: [{ value: 'all', label: 'All' }, { value: 'hard', label: 'Locked only' }, { value: 'guide', label: 'Creative guidelines' }, { value: 'sel', label: 'Rules' }] })) },
     tabs,
     groups.length ? groups.map(([l, rs]) => h(F, { key: l }, h('div', { className: 'pt-grp' }, (l === lvls[lvls.length - 1] ? LV[l] + ' only' : 'From ' + LV[l]) + ' · ' + rs.length), rs.map(x => h(Row, { key: x.id, r: x, go }))))
       : h('div', { style: { marginTop: 16 } }, h(A.InlineMessage, { type: 'info' }, S.topic || S.feat ? 'No guidelines for this filter yet.' : 'Nothing of this type here.')));
@@ -365,7 +368,7 @@ function applyShot(q) {
   const notA = P.filter(r => (r.type === 'sel' && ap(r)) || (r.onlyIf && ap(r)) || (!ap(r) && r.topic === 'Carousels'));
   return { v, hard, local, shared, notA };
 }
-const why = r => r.type === 'sel' ? 'Decision: picks products, not sent to Luma' : r.onlyIf ? r.onlyIf : 'Not for this view';
+const why = r => r.type === 'sel' ? 'Rule: picks products, not sent to Luma' : r.onlyIf ? r.onlyIf : 'Not for this view';
 function Applied({ q, go, withVer }) {
   const { hard, local, shared, notA } = applyShot(q);
   const step = (n, t) => h('div', { className: 'pt-grp' }, h('span', { className: 'pt-step' }, n), t);
@@ -384,7 +387,7 @@ function LumaCard({ q, openBrief }) {
   const im = viewImg(v, q.ct);
   return h(Card, { title: 'What Luma gets' },
     h('div', { style: { height: 180, marginTop: 16 } }, im ? h('img', { src: IMG(im), alt: v.n, style: { width: '100%', height: 180, objectFit: 'cover', display: 'block' } }) : h(Ph, { size: 32 })),
-    h('dl', { className: 'pt-kv' }, h('dt', null, 'Locked rules'), h('dd', null, hard.length), h('dt', null, 'Guidelines'), h('dd', null, local.length + shared.length), h('dt', null, 'Images'), h('dd', null, imgs), h('dt', null, 'Not sent'), h('dd', null, 'Decision rules')),
+    h('dl', { className: 'pt-kv' }, h('dt', null, 'Locked'), h('dd', null, hard.length), h('dt', null, 'Guidelines'), h('dd', null, local.length + shared.length), h('dt', null, 'Images'), h('dd', null, imgs), h('dt', null, 'Not sent'), h('dd', null, 'Rules')),
     h('div', { style: { marginTop: 24 } }, h(A.Button, { variant: 'secondary', fullWidth: true, iconLeft: 'eye-open', onClick: openBrief }, 'Preview brief')));
 }
 /* Detail view as a comparison matrix (idea from the "Compare guidelines" screen). ?detail=matrix opens it by default. */
@@ -410,7 +413,7 @@ function Matrix({ q, go, set }) {
         h('td', { className: 'mx-g' }, h('span', { className: 'mx-n' }, r.type === 'hard' ? h('span', { className: 'mx-lock', title: 'Locked: never replaced' }, LOCK(14)) : null, h('b', null, r.t)),
           txt ? h('span', { className: 'mx-s' }, r.s, ' · from ' + LV[r.lvl]) : null),
         MX_VIEWS.map(([id]) => h('td', { key: id, className: id === cur ? 'mx-cur' : undefined }, applies(r, id) ? h('span', { className: 'mx-y', 'aria-label': 'Applies' }) : h('span', { className: 'mx-no', 'aria-label': 'Does not apply' }, '–')))))))),
-    h('p', { className: 'pt-meta', style: { marginTop: 16 } }, '● applies to this view   – does not apply. Locked rules are always sent. Click a row to open the guideline.'));
+    h('p', { className: 'pt-meta', style: { marginTop: 16 } }, '● applies to this view   – does not apply. Locked guidelines are always sent. Click a row to open the guideline.'));
 }
 
 /* ---------- Compare: one topic across a level (idea: Christopher's "Compare guidelines" screen) ----------
@@ -419,11 +422,11 @@ function Matrix({ q, go, set }) {
 try { if (!document.getElementById('cm-css')) { const st = document.createElement('style'); st.id = 'cm-css'; st.textContent = '.cm-ic.lk{background:var(--black);color:#fff}.cm-tabs{display:flex;gap:4px;border-bottom:1px solid var(--gray-200);margin:8px 0 24px;overflow-x:auto}.cm-tab{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.cm-muted{color:var(--gray-400)}.cm-nb{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--blue-500);color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:600}.cm-scroll{overflow-x:auto}.cm-tbl{min-width:min-content}.cm-tr{display:grid;column-gap:12px;align-items:start;padding:16px;border-bottom:1px dotted var(--gray-400)}.cm-th{background:var(--black);color:#fff;align-items:center;padding:14px 16px;border-bottom:0}.cm-th span{font-family:var(--font-display);font-size:16px;line-height:20px;text-transform:uppercase;letter-spacing:.04em}.cm-lab{display:flex;flex-direction:column;gap:6px;min-width:0}.cm-txt{font-size:14px;line-height:20px}.cm-a{border:0;background:none;padding:0;font:inherit;font-weight:600;text-align:left;cursor:pointer;color:var(--black)}.cm-a:hover{text-decoration:underline}.cm-img{width:88px;height:88px;background:var(--gray-100);color:var(--gray-500);display:flex;align-items:center;justify-content:center}.cm-x{width:88px;height:88px;display:flex;align-items:center;justify-content:center}.cm-x::after{content:"";width:12px;height:1px;background:var(--gray-400)}.cm-x.sm{width:20px;height:20px}.cm-legend{display:flex;gap:24px;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--gray-600);align-items:center}.cm-legend span{display:inline-flex;align-items:center;gap:8px}.cm-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px;width:100%;border:0;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}.cm-row+.cm-row{border-top:1px solid var(--gray-100)}.cm-row:hover{background:var(--gray-bg)}.cm-row[aria-pressed="true"]{background:var(--gray-100);box-shadow:inset 3px 0 0 var(--blue-500)}.cm-rm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.cm-rn{font-size:16px;line-height:20px;font-weight:600}.cm-rt{font-size:14px;line-height:20px;color:var(--gray-700)}.cm-st{font-size:12px;color:var(--gray-600);display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap}.cm-dot{width:8px;height:8px;border-radius:50%;background:var(--blue-500)}.cm-dot.off{background:var(--gray-300)}.cm-ic{width:40px;height:40px;border-radius:50%;background:var(--gray-100);display:flex;align-items:center;justify-content:center;flex:none;color:var(--gray-700)}.cm-tools{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:16px}.cm-ctl{display:flex;align-items:center;gap:24px;flex-wrap:wrap}.cm-tg{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}.cm-tg input{width:16px;height:16px;accent-color:var(--black)}.cm-tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:16px}.cm-tbl th{background:var(--black);color:#fff;font-size:12px;letter-spacing:.04em;text-transform:uppercase;text-align:left;padding:12px 16px;white-space:nowrap}.cm-tbl td{padding:16px;border-bottom:1px solid var(--gray-100);vertical-align:top}.cm-def td{background:var(--gray-bg)}.cm-g{font-size:12px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.04em}.cm-n{font-family:var(--font-display);font-size:20px;line-height:24px;font-weight:700;text-transform:uppercase;margin:4px 0 6px}.cm-tag{align-self:flex-start;display:inline-block;height:20px;padding:0 8px;border-radius:24px;font-size:11px;line-height:20px;font-weight:600;background:var(--gray-200);color:var(--gray-800)}.cm-tag.own{background:var(--blue-100);color:var(--blue-900)}.cm-also{display:block;margin-top:8px;font-size:12px;color:var(--gray-600)}.cm-rule{display:flex;flex-direction:column;gap:6px}.cm-rh{display:block}.cm-rh .cm-lk{margin-left:8px;vertical-align:-2px}.cm-rule+.cm-rule{margin-top:16px}.cm-tr.cm-in{border-bottom:1px solid var(--gray-100)}.cm-tr{background:#fff;padding-left:0!important}.cm-tr.cm-def{background:var(--gray-bg)}.cm-s1,.cm-s2{position:sticky;z-index:1;background:inherit;align-self:stretch}.cm-s1{left:0;padding-left:16px}.cm-s2{left:236px;box-shadow:12px 0 12px -12px rgba(18,25,38,.18);padding:0 16px 0 12px}.cm-tr.cm-th{background:var(--black)}.cm-tr{column-gap:0!important}.cm-tr>[role=cell]:not(.cm-s2){padding-left:12px}.cm-scroll .cm-msg{position:sticky;left:0;width:fit-content}.cm-th>span{font-size:13px!important;line-height:16px!important;letter-spacing:.02em!important;white-space:normal;align-self:center}.cm-th>span:not(.cm-s1):not(.cm-s2){padding-left:12px}.cm-nw{white-space:nowrap}.cm-rule b{font-weight:600}.cm-s{display:block;font-size:13px;line-height:18px;color:var(--gray-600)}.cm-src{color:var(--gray-600);white-space:nowrap}.cm-lk{display:inline-flex;color:var(--gray-700)}.cm-msg{display:flex;align-items:center;gap:8px;padding:16px;color:var(--gray-700)}'; document.head.appendChild(st); } } catch (e) {}
 const CM_SCOPE = { pt: 'Footwear', cat: 'Football' };
 const CM_DIMS = {
-  sl: { label: 'Sales line', one: 'sales line', many: 'sales lines', vals: [], of: () => [], empty: 'No sales-line rules in the docs yet. Every sales line follows the Football default.' },
+  sl: { label: 'Sales line', one: 'sales line', many: 'sales lines', vals: [], of: () => [], empty: 'No sales-line guidelines in the docs yet. Every sales line follows the Football default.' },
   pcat: { label: 'Product type', one: 'product type', many: 'product types', vals: PCATS.Footwear, of: r => r.pcat || [] },
   aud: { label: 'Consumer', one: 'consumer group', many: 'consumer groups', vals: ['Adult', 'Teen', 'Junior', 'Kids', 'Infant'], of: r => r.aud || [] },
   season: { label: 'Season', one: 'season', many: 'seasons', vals: ['FW26', 'SS27'], of: r => r.season ? [r.season] : [] },
-  mkt: { label: 'Market', one: 'market', many: 'markets', vals: ['Japan', 'South Korea', 'Latin America'], of: r => r.local || [], empty: 'No local rules for Football footwear in the docs. Every market gets the global rules.' }
+  mkt: { label: 'Market', one: 'market', many: 'markets', vals: ['Japan', 'South Korea', 'Latin America'], of: r => r.local || [], empty: 'No local guidelines for Football footwear in the docs. Every market gets the global guidelines.' }
 };
 const CM_POOL = R.filter(r => inScope(r, CM_SCOPE));
 const cmGeneric = r => !r.aud && !r.season && !r.feat && !r.onlyIf && !r.pcat && !r.local && (!r.div || r.div.includes('Football'));
@@ -458,27 +461,27 @@ function Compare({ S, set, go }) {
   const Lab = ({ g, n, tag, own: o, also }) => h('div', { className: 'cm-lab cm-s1', role: 'rowheader' }, h('span', { className: 'cm-g' }, g), h('span', { className: 'cm-n' }, n), h('span', { className: 'cm-tag' + (o ? ' own' : '') }, tag), also ? h('span', { className: 'cm-also' }, also) : null);
   return h(F, null,
     h(Top, { crumbs: [{ label: 'All of adidas' }, { label: 'All e-com' }, { label: 'Football' }], meta: 'Content from the FTW and on-model guides' }),
-    h(Card, { title: 'Applies to all of Football', tip: 'Rules that apply to every Football article. Rules for one ' + D.one + ' are added on top. A conflict is settled by precedence, which is still open (DEC-26).', right: h(A.Button, { variant: 'secondary', size: 'small', iconLeft: 'pencil', onClick: () => go({ scr: 'add' }) }, 'Edit') },
+    h(Card, { title: 'Applies to all of Football', tip: 'Guidelines that apply to every Football article. Guidelines for one ' + D.one + ' are added on top. A conflict is settled by precedence, which is still open (DEC-26).', right: h(A.Button, { variant: 'secondary', size: 'small', iconLeft: 'pencil', onClick: () => go({ scr: 'add' }) }, 'Edit') },
       h('div', { className: 'pt-meta', style: { margin: '8px 0 16px' } }, topics.length + ' topics · select one to compare it below'),
       ranked.map(t => { const n = vals(t).length, lk = hardAll(t);
         return h('button', { key: t, type: 'button', className: 'cm-row', 'aria-pressed': t === tp ? 'true' : 'false', onClick: pick(t) },
           lk ? h('span', { className: 'cm-ic lk' }, LOCK(18)) : h('span', { className: 'cm-ic' }, h(A.Icon, { name: CM_ICON[t] || 'list', size: 20 })),
           h('span', { className: 'cm-rm' }, h('span', { className: 'cm-rn' }, t), h('span', { className: 'cm-rt' }, sum(t))),
-          h('span', { className: 'cm-st' }, h('span', { className: n ? 'cm-dot' : 'cm-dot off' }), lk ? 'Locked' : n ? n + ' ' + (n === 1 ? D.one : D.many) + ' with own rules' : 'Same everywhere')); })),
+          h('span', { className: 'cm-st' }, h('span', { className: n ? 'cm-dot' : 'cm-dot off' }), lk ? 'Locked' : n ? n + ' ' + (n === 1 ? D.one : D.many) + ' with own guidelines' : 'Same everywhere')); })),
     h('section', { className: 'pt-card', id: 'cm-mx' },
       h('div', { className: 'cm-tools' },
-        h('div', null, h('h2', { className: 'pt-h2' }, 'Comparison matrix', h(Info, { tip: 'One topic at a time. First row: the Football default. Other rows: rules added for one ' + D.one + '. Same logic as the Guidelines filters.' })),
-          h('div', { className: 'pt-meta', style: { marginTop: 8 } }, tp + ' across ' + D.many + ' · ' + (ov.length ? ov.length + ' of ' + D.vals.length + ' have own rules' : 'no own rules'))),
+        h('div', null, h('h2', { className: 'pt-h2' }, 'Comparison matrix', h(Info, { tip: 'One topic at a time. First row: the Football default. Other rows: guidelines added for one ' + D.one + '. Same logic as the Guidelines filters.' })),
+          h('div', { className: 'pt-meta', style: { marginTop: 8 } }, tp + ' across ' + D.many + ' · ' + (ov.length ? ov.length + ' of ' + D.vals.length + ' have own guidelines' : 'no own guidelines'))),
         h('div', { className: 'cm-ctl' },
           h('div', { className: 'pt-sel', style: { width: 240 } }, h(A.Select, { label: 'Compare across', size: 'small', value: dk, onChange: x => set({ cmDim: x }), options: Object.keys(CM_DIMS).map(k => ({ value: k, label: CM_DIMS[k].label })) })))),
       h('div', { role: 'tablist', className: 'aui-tabs cm-tabs', 'aria-label': 'Topic' }, ranked.map(t => { const n = vals(t).length;
         return h('button', { key: t, type: 'button', role: 'tab', className: 'aui-tab cm-tab' + (n ? '' : ' cm-muted'), 'aria-selected': t === tp ? 'true' : 'false', onClick: () => set({ cmTopic: t }) },
           hardAll(t) ? LOCK(14) : null, t, n ? h('span', { className: 'cm-nb' }, n) : null); })),
       h('div', { className: 'cm-scroll' }, h('div', { className: 'cm-tbl', role: 'table', 'aria-label': tp + ' across ' + D.many },
-        h('div', { className: 'cm-tr cm-th', role: 'row', style: { gridTemplateColumns: tpl } }, h('span', { className: 'cm-s1', role: 'columnheader' }, D.label), h('span', { className: 'cm-s2', role: 'columnheader' }, 'Rule'), slots.map(([id, n]) => h('span', { key: id, role: 'columnheader' }, n))),
+        h('div', { className: 'cm-tr cm-th', role: 'row', style: { gridTemplateColumns: tpl } }, h('span', { className: 'cm-s1', role: 'columnheader' }, D.label), h('span', { className: 'cm-s2', role: 'columnheader' }, 'Guideline'), slots.map(([id, n]) => h('span', { key: id, role: 'columnheader' }, n))),
         h(Group, { def: true, rs: dRules, lab: { g: 'Default', n: 'All of Football', tag: hardAll(tp) ? 'Locked' : !D.vals.length ? 'All ' + D.many : !rest.length ? 'Default' : ov.length ? 'All other ' + D.many : 'All ' + D.vals.length + ' ' + D.many, also: ov.length && rest.length ? rest.join(', ') : null } }),
         groups.map(([vs, rs]) => h(Group, { key: vs.join(), rs, lab: { g: D.label, n: vs.join(', '), tag: 'Also applies', own: true } })),
-        ov.length ? null : h('div', { className: 'cm-msg' }, h(A.Icon, { name: 'info', size: 16 }), D.empty || ('No ' + D.one + ' has its own ' + tp.toLowerCase() + ' rule in the docs. All follow the Football default.')))),
+        ov.length ? null : h('div', { className: 'cm-msg' }, h(A.Icon, { name: 'info', size: 16 }), D.empty || ('No ' + D.one + ' has its own ' + tp.toLowerCase() + ' guideline in the docs. All follow the Football default.')))),
       h('div', { className: 'cm-legend' }, h('span', null, h('span', { className: 'cm-tag own' }, 'Also applies'), 'Added to the Football default for this ' + D.one), h('span', null, h('span', { className: 'cm-x sm' }), 'Not used'), h('span', null, LOCK(14), 'Locked: never replaced'))));
 }
 function CmMatrix({ tp, dk, go }) {
@@ -508,10 +511,10 @@ function CmMatrix({ tp, dk, go }) {
   const Lab = ({ g, n, tag, own: o, also }) => h('div', { className: 'cm-lab cm-s1', role: 'rowheader' }, h('span', { className: 'cm-g' }, g), h('span', { className: 'cm-n' }, n), h('span', { className: 'cm-tag' + (o ? ' own' : '') }, tag), also ? h('span', { className: 'cm-also' }, also) : null);
   return h('div', { className: 'ov-mx' },
       h('div', { className: 'cm-scroll' }, h('div', { className: 'cm-tbl', role: 'table', 'aria-label': tp + ' across ' + D.many },
-        h('div', { className: 'cm-tr cm-th', role: 'row', style: { gridTemplateColumns: tpl } }, h('span', { className: 'cm-s1', role: 'columnheader' }, D.label), h('span', { className: 'cm-s2', role: 'columnheader' }, 'Rule'), slots.map(([id, n]) => h('span', { key: id, role: 'columnheader' }, n))),
+        h('div', { className: 'cm-tr cm-th', role: 'row', style: { gridTemplateColumns: tpl } }, h('span', { className: 'cm-s1', role: 'columnheader' }, D.label), h('span', { className: 'cm-s2', role: 'columnheader' }, 'Guideline'), slots.map(([id, n]) => h('span', { key: id, role: 'columnheader' }, n))),
         h(Group, { def: true, rs: dRules, lab: { g: 'Default', n: 'All of Football', tag: hardAll(tp) ? 'Locked' : !D.vals.length ? 'All ' + D.many : !rest.length ? 'Default' : ov.length ? 'All other ' + D.many : 'All ' + D.vals.length + ' ' + D.many, also: ov.length && rest.length ? rest.join(', ') : null } }),
         groups.map(([vs, rs]) => h(Group, { key: vs.join(), rs, lab: { g: D.label, n: vs.join(', '), tag: 'Also applies', own: true } })),
-        ov.length ? null : h('div', { className: 'cm-msg' }, h(A.Icon, { name: 'info', size: 16 }), D.empty || ('No ' + D.one + ' has its own ' + tp.toLowerCase() + ' rule in the docs. All follow the Football default.')))),
+        ov.length ? null : h('div', { className: 'cm-msg' }, h(A.Icon, { name: 'info', size: 16 }), D.empty || ('No ' + D.one + ' has its own ' + tp.toLowerCase() + ' guideline in the docs. All follow the Football default.')))),
       h('div', { className: 'cm-legend' }, h('span', null, h('span', { className: 'cm-tag own' }, 'Also applies'), 'Added to the Football default for this ' + D.one), h('span', null, h('span', { className: 'cm-x sm' }), 'Not used'), h('span', null, LOCK(14), 'Locked: never replaced')));
 }
 /* ---------- Overview (redesign of Christopher's "Guidelines overview"): one level, topics split into
@@ -528,6 +531,7 @@ function Overview({ S, set, go }) {
   const kind = t => CM_POOL.filter(r => r.topic === t).every(r => r.type === 'sel') ? 'rule' : 'creative';
   const from = t => { const l = Array.from(new Set(defs(t).map(r => r.lvl))); return ['ecom', 'ftw', 'fb'].filter(x => l.includes(x)); };
   const locked = t => defs(t).some(r => r.type === 'hard');
+  const lockTxt = t => { const a = defs(t), n = a.filter(r => r.type === 'hard').length; return n === a.length ? 'Locked' : n + ' of ' + a.length + ' locked'; };
   const sum = t => { const d = defs(t); return d.length ? d.map(r => r.t === t ? r.s : r.t).join(' · ') : 'No Football default in the docs'; };
   const Row = ({ t }) => { const n = vals(t), isOpen = open === t, id = 'ov-' + ovSlug(t);
     return h('div', { className: 'ov-row' },
@@ -536,8 +540,8 @@ function Overview({ S, set, go }) {
         h('span', { className: 'ov-t' }, h('b', null, t), h('span', null, sum(t))),
         h('span', { className: 'ov-from' }, from(t).length ? from(t).map(l => l === 'fb'
           ? h('span', { key: l, className: 'ov-chip ov-own' }, 'Football only')
-          : h('span', { key: l, className: 'ov-chip ov-in', title: 'Inherited: set once for ' + LV[l] + ', applies here too' }, '↑ From ' + LV[l])) : h('span', { className: 'ov-var none' }, '—'),
-          locked(t) ? h('span', { className: 'ov-chip ov-lk', title: 'Locked: no narrower rule can change it' }, LOCK(12), 'Locked') : null),
+          : h('span', { key: l, className: 'ov-chip ov-in', title: 'Inherited: set once for ' + LV[l] + ', applies here too' }, '↑ From ' + LV[l])) : h('span', { className: 'ov-var none' }, 'Only per ' + D.one),
+          locked(t) ? h('span', { className: 'ov-chip ov-lk', title: 'Locked: no narrower guideline can change it' }, LOCK(12), lockTxt(t)) : null),
         h('span', { className: 'ov-var' + (n.length ? '' : ' none') }, n.length ? 'Differs for ' + n.join(', ') : 'Same for every ' + D.one),
         h('span', { className: 'ov-chev', 'aria-hidden': 'true' }, h(A.Icon, { name: 'chevron-down', size: 20 }))),
       isOpen ? h('div', { className: 'ov-body', id }, h(CmMatrix, { tp: t, dk, go })) : null); };
@@ -567,7 +571,7 @@ function Shot({ S, go, set, openBrief }) {
     h(Card, { title: 'Compare across views', tip: 'Each row is a guideline, each column a view. A dot means it applies to that view. The highlighted column is the shot you picked.', right: h('div', { style: { display: 'flex', gap: 16, alignItems: 'center' } }, h(A.Button, { variant: 'secondary', size: 'small', iconLeft: 'eye-open', onClick: openBrief }, 'Preview brief'), sw) }, h(Matrix, { q: S, go, set })));
   return h(F, null, crumbs,
     h('div', { className: 'pt-cols' },
-      h(Card, { title: 'What applies, in order', tip: 'Locked rules always win. A narrower rule replaces a wider one on the same topic.', right: sw }, h(Applied, { q: S, go })),
+      h(Card, { title: 'What applies, in order', tip: 'Locked guidelines always win. Otherwise a narrower guideline replaces a wider one on the same topic.', right: sw }, h(Applied, { q: S, go })),
       h('aside', { className: 'pt-aside' }, h(LumaCard, { q: S, openBrief }))));
 }
 
@@ -586,9 +590,9 @@ function Detail({ S, set, go }) {
       h(Card, { title: 'Images', tip: 'Images are the guideline. Text supports them.' },
         r.imgs.length ? h('div', { className: 'pt-big' }, r.imgs.map(([k, role], i) => h('figure', { key: i }, h('div', { className: 'pt-imgw' }, h(Ph, { size: 32 }), h('span', { className: roleCls(role) }, role)), h('figcaption', null, role + ' · image to add'))))
           : h('div', { style: { marginTop: 16 } }, h(A.InlineMessage, { type: 'default' }, 'Text only. No reference images.')),
-        h('div', { className: 'pt-lbl', style: { marginTop: 32 } }, 'Rule text'), h('p', { style: { margin: 0, fontSize: 16, lineHeight: '22px' } }, r.s)),
+        h('div', { className: 'pt-lbl', style: { marginTop: 32 } }, 'Description'), h('p', { style: { margin: 0, fontSize: 16, lineHeight: '22px' } }, r.s)),
       h(Card, { title: 'Applies to' },
-        h('dl', { className: 'pt-kv' }, h('dt', null, 'Type'), h('dd', null, TYPE[r.type] + (r.type === 'hard' ? ', always sent' : r.type === 'sel' ? ', not sent to Luma' : '')),
+        h('dl', { className: 'pt-kv' }, h('dt', null, 'Type'), h('dd', null, TYPE[r.type] + (r.type === 'sel' ? ', used before generation, not sent to Luma' : ', sent to the image tool')), h('dt', null, 'Locked'), h('dd', null, isLk(r) ? 'Yes, no narrower guideline can change it' : 'No, a narrower guideline can adapt it'),
           h('dt', null, 'Level'), h('dd', null, LV[r.lvl] + (r.lvl !== 'fb' ? ' and below' : '')),
           h('dt', null, 'Markets'), h('dd', null, r.local ? r.local.join(', ') + ' · local' : 'All markets · global'),
           h('dt', null, 'Consumer'), h('dd', null, r.aud ? r.aud.join(', ') : 'All consumers'),
@@ -606,13 +610,13 @@ function SearchRes({ S, go }) {
   const vh = rx ? VIEWS.filter(x => rx.test(x.n)) : [];
   const grp = (t, l) => l.length ? h(F, { key: t }, h('div', { className: 'pt-grp' }, t + ' · ' + l.length), l.map(x => h(Row, { key: x.id, r: x, go, extra: 'applies to ' + (x.views === 'all' ? 'all views' : x.views.length + (x.views.length === 1 ? ' view' : ' views')) }))) : null;
   return h(Card, { title: 'Results for “' + q + '” · ' + (hit.length + vh.length), tip: 'Grouped by type, then by level' },
-    grp('Locked rules', hit.filter(x => x.type === 'hard')), ['ecom', 'ftw', 'fb'].map(l => grp('Guidelines from ' + LV[l], hit.filter(x => x.type === 'guide' && x.lvl === l))), grp('Decision rules · not sent to Luma', hit.filter(x => x.type === 'sel')),
+    grp('Locked', hit.filter(x => x.type === 'hard')), ['ecom', 'ftw', 'fb'].map(l => grp('Guidelines from ' + LV[l], hit.filter(x => x.type === 'guide' && x.lvl === l))), grp('Rules · not sent to Luma', hit.filter(x => x.type === 'sel')),
     vh.length ? h(F, null, h('div', { className: 'pt-grp' }, 'Views · ' + vh.length), h('div', { className: 'pt-grid' }, vh.map(x => h('button', { key: x.id, className: 'pt-tile', onClick: () => go({ scr: 'shot', pt: 'Footwear', cat: 'Football', ct: 'pow', view: x.id }) }, h('div', { className: 'pt-img' }, viewImg(x, 'pow') ? h('img', { src: IMG(viewImg(x, 'pow')), alt: '' }) : h(Ph, { size: 24 })), h('span', null, 'Football · ' + x.n))))) : null,
     !hit.length && !vh.length ? h('div', { style: { marginTop: 24 } }, h(A.EmptyState, { icon: 'search', title: 'No match', description: 'Try laces, lighting, details or waterproof.' })) : null);
 }
 
 function Add() {
-  const [pick, setPick] = useState({ pt: 'Footwear', div: [], cat: ['Football'], ct: [], vw: [], aud: [], mk: ['All markets'], season: [], feat: [], tp: [], ty: 'Creative', lk: 'No', made: [] });
+  const [pick, setPick] = useState({ pt: 'Footwear', div: [], cat: ['Football'], ct: [], vw: [], aud: [], mk: ['All markets'], season: [], feat: [], tp: [], ty: 'Creative guideline', lk: 'No', made: [] });
   const tog = (k, x) => setPick(Object.assign({}, pick, { [k]: pick[k].includes(x) ? pick[k].filter(y => y !== x) : pick[k].concat(x) }));
   const one = (k, x) => setPick(Object.assign({}, pick, { [k]: x }));
   const f = (label, need, kids, hint) => h('div', { style: { marginTop: 24 } }, h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12, fontSize: 14, fontWeight: 500 } }, label, need ? h('span', { style: { color: 'var(--red-500)' }, 'aria-label': 'required' }, '*') : h('span', { className: 'pt-meta', style: { fontWeight: 400 } }, 'Optional'), hint ? h(Info, { tip: hint }) : null), kids);
@@ -630,7 +634,7 @@ function Add() {
       pick.pt !== 'Apparel' ? f('Only for products with', false, h(Chips, { items: pick.pt === 'Footwear' ? FEATS : ['Reflective / glow'], cur: pick.feat, multi: true, onPick: x => tog('feat', x) }), 'Special features') : null),
     h(Card, { title: 'What to add' },
       f('Topics', true, h(Chips, { items: TOPICS.concat(om ? TOPICS_OM : []), cur: pick.tp, multi: true, onPick: x => tog('tp', x) }), 'Pick one or more. Casting, posing, hair & make-up and facial expression show for on-model set-ups.'),
-      f('Type', true, h(Chips, { items: ['Creative', 'Decision', 'Reference'], cur: pick.ty, onPick: x => one('ty', x) })),
+      f('Type', true, h(Chips, { items: ['Creative guideline', 'Rule', 'Reference'], cur: pick.ty, onPick: x => one('ty', x) })),
       f('Lock', false, h(Chips, { items: ['No', 'Yes'], cur: pick.lk || 'No', onPick: x => one('lk', x) }), 'Yes stops narrower guidelines from replacing it'),
       f('Made with', false, h(Chips, { items: ['Photo', 'GenAI', '3D / CG'], cur: pick.made, multi: true, onPick: x => tog('made', x) }), 'Empty means all'),
       f('Reference images', true, h('div', { className: 'pt-big', style: { marginTop: 0 } }, ['Do', "Don't"].map(x => h('button', { key: x, className: 'pt-upl', type: 'button' }, h(A.Icon, { name: 'upload', size: 20 }), 'Add a ' + x + ' image'))), 'Images are the guideline. Add at least one Do image.'),
