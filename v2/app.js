@@ -282,19 +282,20 @@ function Home({ go }) {
 }
 
 /* Sports: only what differs from the division. The tree navigates; this card shows what is different. */
-try { if (!document.getElementById('sd-css')) { const st = document.createElement('style'); st.id = 'sd-css'; st.textContent = '.sd-row{display:grid;grid-template-columns:200px 1fr auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--gray-100)}.sd-name{border:0;background:none;padding:0;font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer;color:var(--black)}.sd-name:hover{text-decoration:underline}.sd-tp{display:flex;flex-wrap:wrap;gap:6px}.sd-chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:var(--blue-100);color:var(--blue-900);font-size:12px;font-weight:600;white-space:nowrap}.sd-n{font-size:13px;color:var(--gray-600);white-space:nowrap}.sd-same{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:16px;font-size:14px;color:var(--gray-700)}.sd-link{border:0;background:none;padding:0;font:inherit;font-size:14px;color:var(--black);text-decoration:underline;cursor:pointer}'; document.head.appendChild(st); } } catch (e) {}
+try { if (!document.getElementById('sd-css')) { const st = document.createElement('style'); st.id = 'sd-css'; st.textContent = '.sd-row{display:grid;grid-template-columns:200px 1fr auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--gray-100)}.sd-name{border:0;background:none;padding:0;font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer;color:var(--black)}.sd-name:hover{text-decoration:underline}.sd-tp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sd-chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:var(--blue-100);color:var(--blue-900);font-size:12px;font-weight:600;white-space:nowrap}.sd-n{font-size:13px;color:var(--gray-600);white-space:nowrap}.sd-same{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:16px;font-size:14px;color:var(--gray-700)}.sd-link{border:0;background:none;padding:0;font:inherit;font-size:14px;color:var(--black);text-decoration:underline;cursor:pointer}'; document.head.appendChild(st); } } catch (e) {}
 const sportOwn = (pt, c) => scopeRules({ pt, cat: c }).filter(r => r.sport === c || (r.lvl === 'fb' && c === 'Football'));
 function SportDiff({ S, go }) {
   const open = c => go({ cat: c, ct: null, scr: 'level' });
   const diff = CATS[S.pt].filter(c => sportOwn(S.pt, c).length), same = CATS[S.pt].filter(c => !sportOwn(S.pt, c).length);
-  return h(Card, { title: 'Where sports differ from ' + S.pt, tip: 'Only sports with their own guidelines are listed. All others use the ' + S.pt + ' guidelines below. Use the tree to browse every sport.' },
+  return h(Card, { title: 'Sports in ' + S.pt, tip: 'Every sport gets the ' + S.pt + ' guidelines below. Some sports also add their own.' },
+    h('div', { className: 'pt-meta', style: { margin: '4px 0 8px' } }, 'Every sport gets the ' + S.pt + ' guidelines below. ' + (diff.length ? diff.length + (diff.length === 1 ? ' sport adds its own on top.' : ' sports add their own on top.') : '')),
     diff.length ? diff.map(c => { const rs = sportOwn(S.pt, c), tps = Array.from(new Set(rs.map(r => r.topic)));
       return h('div', { key: c, className: 'sd-row' },
         h('button', { type: 'button', className: 'sd-name', onClick: () => open(c) }, c),
-        h('div', { className: 'sd-tp' }, tps.map(t => h('span', { key: t, className: 'sd-chip' }, t))),
-        h('span', { className: 'sd-n' }, rs.length + ' own guideline' + (rs.length === 1 ? '' : 's'))); })
+        h('div', { className: 'sd-tp' }, h('span', { className: 'sd-n', style: { marginRight: 4 } }, 'Adds its own rules for'), tps.map(t => h('span', { key: t, className: 'sd-chip' }, t))),
+        h(A.Button, { variant: 'secondary', size: 'small', onClick: () => open(c) }, 'Open · ' + rs.length + ' own rule' + (rs.length === 1 ? '' : 's'))); })
       : h('div', { className: 'pt-meta', style: { marginTop: 8 } }, 'No sport has its own guidelines yet.'),
-    same.length ? h('div', { className: 'sd-same' }, h('span', null, 'Same as ' + S.pt + ':'), same.map((c, i) => h(F, { key: c }, h('button', { type: 'button', className: 'sd-link', onClick: () => open(c) }, c), i < same.length - 1 ? h('span', { 'aria-hidden': 'true' }, '·') : null))) : null);
+    same.length ? h('div', { className: 'sd-same' }, h('span', null, 'Only the ' + S.pt + ' guidelines:'), same.map((c, i) => h(F, { key: c }, h('button', { type: 'button', className: 'sd-link', onClick: () => open(c) }, c), i < same.length - 1 ? h('span', { 'aria-hidden': 'true' }, '·') : null))) : null);
 }
 function Guides({ S, go, set }) {
   return h(F, null,
