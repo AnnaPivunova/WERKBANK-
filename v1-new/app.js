@@ -180,7 +180,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-tg{border:0;background:none;padding:4px;margin-right:-4px;display:inline-flex;cursor:pointer;color:var(--gray-700)}',
 '.vf-plist{max-height:360px;overflow:auto}',
 '.vf-cb{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 16px;font-size:14px;cursor:pointer}.vf-cb:hover{background:var(--gray-bg)}.vf-cb input{width:18px;height:18px;margin:0;accent-color:var(--black);flex:none}',
-'.vf-picked{font-weight:600}.vf-sec{position:relative}.vf-sec .vf-pop{position:absolute;left:0;width:360px;z-index:40}.vf-sp{width:16px;flex:none}.vf-one{cursor:default}.vf-rh.vf-on1{background:var(--blue-100)}',
+'.vf-banner{margin:16px 0 8px}.vf-picked{font-weight:600}.vf-sec{position:relative}.vf-sec .vf-pop{position:absolute;left:0;width:360px;z-index:40}.vf-sp{width:16px;flex:none}.vf-one{cursor:default}.vf-rh.vf-on1{background:var(--blue-100)}',
 '.vf-rh{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 16px}.vf-rh:hover{background:var(--gray-bg)}',
 '.vf-rt{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;font-size:14px;text-align:left;cursor:pointer;min-height:40px}.vf-rt .vf-os{margin-left:4px}',
 '.vf-ra{flex:none;border:0;background:none;padding:0;font:inherit;font-size:13px;color:var(--blue-500);cursor:pointer}',
@@ -540,16 +540,19 @@ function Applies({ S, set, go, lvls, title }) {
   const locM = mk ? loc.filter(inMk) : loc;
 
   const tabs = h('div', { style: { marginTop: 16 } }, h(A.Tabs, { size: 'small', tabs: [{ label: 'Global · ' + glob.length, value: 'global' }, { label: 'Local · ' + loc.length, value: 'local' }], value: gl, onChange: x => set({ gl: x }) }));
-  const showSel = h('div', { className: 'pt-sel', style: { width: 200 } }, h(A.Select, { label: 'Show', size: 'small', value: S.show, onChange: x => set({ show: x }), options: [{ value: 'all', label: 'All' }, { value: 'guide', label: 'Creative guidelines' }, { value: 'sel', label: 'Rules' }] }));
+  const showSel = h('div', { className: 'pt-sel', style: { width: 200 } }, h(A.Select, { label: S.mkts ? undefined : 'Show', 'aria-label': 'Show', size: 'small', value: S.show, onChange: x => set({ show: x }), options: [{ value: 'all', label: S.mkts ? 'Guidelines and rules' : 'All' }, { value: 'guide', label: 'Creative guidelines' }, { value: 'sel', label: 'Rules' }] }));
+  const nC = mkA ? mkA.length : 0;
+  const where = !mkA ? 'globally' : nC === 1 ? 'in ' + mkA[0] : 'in ' + nC + ' markets';
+  const whereTip = nC > 1 ? mkParts(mkA).join(', ') + '. ' : '';
   /* A market is picked: one stack. Its local guidelines first, then every global one that applies on top. */
   if (mk) {
     const locL = list.filter(inMk);
-    return h(Card, { title: 'Applies in ' + mk + ' · ' + (locL.length + list.filter(x => !x.local).length), tip: 'Local guidelines for ' + mk + ' first, then the global guidelines that apply on top', right: showSel },
-      locL.length ? h(F, null, h('div', { className: 'pt-grp' }, h(A.Badge, { size: 'small', type: 'info' }, 'Local'), mk + ' · ' + locL.length), locL.map(x => h(Row, { key: x.id, r: x, go })))
-        : h('div', { className: 'pt-meta', style: { marginTop: 4 } }, 'No local guidelines for ' + mk + ' yet. Global guidelines apply.'),
+    return h(Card, { title: (S.mkts ? 'Applies ' + where : 'Applies in ' + mk) + ' · ' + (locL.length + list.filter(x => !x.local).length), tip: whereTip + 'Local guidelines first, then the global guidelines that apply on top.', right: showSel },
+      locL.length ? h(F, null, h('div', { className: 'pt-grp' }, h(A.Badge, { size: 'small', type: 'info' }, 'Local'), (nC > 1 ? 'Local' : mk) + ' · ' + locL.length), locL.map(x => h(Row, { key: x.id, r: x, go })))
+        : h('div', { className: 'vf-banner' }, h(A.InlineMessage, { type: 'info' }, (nC === 1 ? 'No local guidelines for ' + mkA[0] + ' yet.' : 'No local guidelines for these ' + nC + ' markets yet.') + ' Global guidelines apply.')),
       groups.map(([l, rs]) => h(F, { key: l }, h('div', { className: 'pt-grp' }, locL.length ? h(A.Badge, { size: 'small', type: 'neutral' }, 'Global') : null, (l === lvls[lvls.length - 1] ? LV[l] + ' only' : 'From ' + LV[l]) + ' · ' + rs.length), rs.map(x => h(Row, { key: x.id, r: x, go })))));
   }
-  if (S.mkts) return h(Card, { title: title + ' · ' + glob.length, tip: 'Global guidelines: what every market gets. Pick a market in Refine to add its own.', right: showSel },
+  if (S.mkts) return h(Card, { title: 'Applies globally · ' + glob.length, tip: 'Global guidelines: what every market gets. Pick a market in Refine to add its own.', right: showSel },
     groups.length ? groups.map(([l, rs]) => h(F, { key: l }, h('div', { className: 'pt-grp' }, (l === lvls[lvls.length - 1] ? LV[l] + ' only' : 'From ' + LV[l]) + ' · ' + rs.length), rs.map(x => h(Row, { key: x.id, r: x, go }))))
       : h('div', { style: { marginTop: 16 } }, h(A.InlineMessage, { type: 'info' }, 'No guidelines for this filter yet.')));
   if (gl === 'local') return h(Card, { title: title + ' · ' + all.length, tip: 'Global guidelines apply everywhere. Local guidelines are a market\'s own version.' }, tabs,
