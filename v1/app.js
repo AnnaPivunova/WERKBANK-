@@ -123,8 +123,8 @@ const pool = q => scopeRules(Object.assign({ pt: 'Footwear' }, q));
 const missing = R.filter(r => r.type !== 'sel' && (!r.imgs.length || r.imgs.some(i => !i[0])));
 
 /* ---------- small pieces ---------- */
-const Ic = ({ r }) => r.type === 'sel' ? h('span', { className: 'pt-ic', title: 'Rule: picks products, talent or shots' }, h(A.Icon, { name: 'filter', size: 20 }))
-  : h('span', { className: 'pt-ic', title: 'Creative guideline: how it should look' }, h(A.Icon, { name: 'image', size: 20 }));
+const Ic = ({ r }) => r.type === 'sel' ? h('span', { className: 'pt-ic sel', title: 'Rule: picks products, talent or shots' }, h(A.Icon, { name: 'gear', size: 20 }))
+  : h('span', { className: 'pt-ic', title: 'Creative guideline: how it should look' }, h(A.Icon, { name: 'text', size: 20 }));
 const roleCls = r => r === 'Do' ? 'pt-role pt-do' : r === "Don't" ? 'pt-role pt-dont' : 'pt-role';
 const Ph = ({ size = 20 }) => h('div', { className: 'pt-ph' }, h(A.Icon, { name: 'image', size, label: 'Image to add' }));
 const Thumbs = ({ r }) => h('div', { className: 'pt-th' }, r.imgs.map(([k, role], i) => h('figure', { key: i }, h(Ph), h('span', { className: roleCls(role) }, role))));
