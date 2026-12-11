@@ -115,7 +115,7 @@ const TYPE = { hard: 'Creative guideline', guide: 'Creative guideline', sel: 'Ru
 /* Locked is its own flag (PRD: non-negotiable), not a type. A creative guideline or a rule can be locked. */
 const isLk = r => r.type === 'hard' || !!r.lock;
 const LkTag = () => h('span', { className: 'pt-lk', title: 'Locked: fixed globally. No market, sport or consumer group can change it.' }, LOCK(12), 'Locked');
-try { if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = '.pt-lk{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;margin-left:8px;border-radius:10px;background:#121926;color:#fff;font-size:12px;font-weight:600;vertical-align:2px;white-space:nowrap}.pt-lk svg{flex:none}.pt-rt .pt-lk,.pt-lk{color:#fff!important}'; document.head.appendChild(st); } } catch (e) {}
+try { if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = '.pt-lk{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;margin-left:8px;border-radius:10px;background:#121926;color:#fff;font-size:12px;font-weight:600;vertical-align:2px;white-space:nowrap}.pt-lk svg{flex:none}.pt-ic.sel{background:#fff!important;color:#121926!important;box-shadow:inset 0 0 0 1.5px #121926}.pt-rt .pt-lk,.pt-lk{color:#fff!important}'; document.head.appendChild(st); } } catch (e) {}
 /* Real PDF images only where they match: Product on white, football boots. Everything else is a grey placeholder. */
 const NOTFB = ['refl', 'wpd'];
 const viewImg = () => null; // shot grid shows grey placeholders only
@@ -130,7 +130,7 @@ const Ph = ({ size = 20 }) => h('div', { className: 'pt-ph' }, h(A.Icon, { name:
 const Thumbs = ({ r }) => h('div', { className: 'pt-th' }, r.imgs.map(([k, role], i) => h('figure', { key: i }, h(Ph), h('span', { className: roleCls(role) }, role))));
 const Row = ({ r, extra, go }) => h('button', { className: 'pt-r', onClick: () => go({ g: r.id, scr: 'detail', tab: 'overview' }) },
   h(Ic, { r }), h('span', { className: 'pt-rt' }, h('b', null, r.t, isLk(r) ? h(LkTag) : null), h('span', null, r.s, extra ? ' · ' : '', extra ? h('strong', null, extra) : null)),
-  h(Thumbs, { r }));
+  h(A.Badge, { size: 'small', type: 'neutral' }, 'from ' + LV[r.lvl]), h(Thumbs, { r }));
 const Chips = ({ items, cur, onPick, multi, stat }) => h('div', { className: 'pt-chips' }, items.map(it => {
   const v = it.v || it, on = multi ? (cur || []).includes(v) : cur === v, st = stat ? stat(v) : null, off = st && st.off && !on;
   return h(A.Pill, { key: v, size: 'small', icon: it.icon || (on ? 'check' : undefined), selected: on, disabled: off || undefined, title: off ? v + ': ' + st.off : undefined, className: off ? 'pt-off' : undefined, onClick: () => { if (!off) onPick(v); } },
@@ -308,7 +308,7 @@ function Guides({ S, go, set }) {
 
 function Applies({ S, set, go, lvls, title }) {
   const all = R.filter(x => lvls.includes(x.lvl) && inScope(x, S) && fits(x, S));
-  const list = all.filter(x => S.show === 'all' || (S.show === 'sel' ? x.type === 'sel' : x.type !== 'sel'));
+  const list = all.filter(x => S.show === 'sel' ? x.type === 'sel' : S.show === 'guide' ? x.type !== 'sel' : true);
   const cnt = t => all.filter(x => x.type === t).length;
   const groups = lvls.slice().reverse().map(l => [l, list.filter(x => x.lvl === l && !x.local)]).filter(x => x[1].length);
   const loc = all.filter(x => x.local), glob = all.filter(x => !x.local);
