@@ -300,7 +300,6 @@ function SportDiff({ S, go }) {
 function Guides({ S, go, set }) {
   return h(F, null,
     h(Top, { crumbs: [{ label: 'All e-com' }, { label: S.pt }] }),
-    h(SportDiff, { S, go }),
     h(Applies, { S, set, go, lvls: lvlsFor(Object.assign({}, S, { cat: null })), title: 'Applies to all of ' + S.pt }));
 }
 
