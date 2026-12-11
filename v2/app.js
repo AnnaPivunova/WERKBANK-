@@ -114,8 +114,8 @@ const ctl = t => t.med + ' · ' + t.n;
 const TYPE = { hard: 'Creative guideline', guide: 'Creative guideline', sel: 'Rule' };
 /* Locked is its own flag (PRD: non-negotiable), not a type. A creative guideline or a rule can be locked. */
 const isLk = r => r.type === 'hard' || !!r.lock;
-const LkTag = () => h('span', { className: 'pt-lk', title: 'Locked: fixed globally. No market, sport or consumer group can change it.' }, LOCK(12), 'Locked');
-try { if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = '.pt-lk{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;margin-left:8px;border-radius:10px;background:#121926;color:#fff;font-size:12px;font-weight:600;vertical-align:2px;white-space:nowrap}.pt-lk svg{flex:none}.pt-ic.sel{background:#fff!important;color:#121926!important;box-shadow:inset 0 0 0 1.5px #121926}.pt-rt .pt-lk,.pt-lk{color:#fff!important}'; document.head.appendChild(st); } } catch (e) {}
+const LkTag = () => h('span', { className: 'pt-lk', role: 'img', 'aria-label': 'Locked', title: 'Locked: fixed globally. No market, sport or consumer group can change it.' }, LOCK(14));
+try { if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = '.pt-lk{display:inline-flex;align-items:center;margin-left:6px;color:var(--gray-700);vertical-align:-1px}.pt-lk svg{flex:none}.pt-ic,.pt-ic.sel,.pt-ic.hard{background:var(--gray-100)!important;color:var(--gray-700)!important;box-shadow:none!important}.pt-r .pt-th{min-width:120px;justify-content:flex-end}.pt-r>.pt-th{margin-left:16px}'; document.head.appendChild(st); } } catch (e) {}
 /* Real PDF images only where they match: Product on white, football boots. Everything else is a grey placeholder. */
 const NOTFB = ['refl', 'wpd'];
 const viewImg = () => null; // shot grid shows grey placeholders only
