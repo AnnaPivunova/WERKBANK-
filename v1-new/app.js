@@ -172,6 +172,15 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-morebody{margin-top:8px}',
 '.vf-gs{position:relative;width:440px}.vf-gs .vf-srch{margin:0;height:36px}.vf-gpop{position:absolute;top:40px;left:0;right:0;z-index:30;margin:0;max-height:480px;overflow:auto}',
 '.vf-ot{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:12px}.vf-os{flex:none}.vf-all{color:var(--blue-500);border-top:1px solid var(--gray-100);margin-top:4px}',
+'.vf-sh .vf-st{border:0;background:none;padding:0;font:inherit;font-size:15px;font-weight:600;color:var(--black);cursor:pointer;text-align:left}',
+'.vf-sp2{margin-left:auto}.vf-val{margin-left:auto}.vf-clr1{border:0;background:none;padding:0 4px;font:inherit;font-size:13px;color:var(--blue-500);cursor:pointer}',
+'.vf-tg{border:0;background:none;padding:4px;margin-right:-4px;display:inline-flex;cursor:pointer;color:var(--gray-700)}',
+'.vf-plist{max-height:360px;overflow:auto}',
+'.vf-cb{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;font-size:14px;cursor:pointer}.vf-cb:hover{background:var(--gray-bg)}.vf-cb input{width:18px;height:18px;margin:0;accent-color:var(--black);flex:none}',
+'.vf-rh{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:0 12px;border:0;background:none;font:inherit;font-size:14px;text-align:left;cursor:pointer}.vf-rh:hover{background:var(--gray-bg)}',
+'.vf-rb .vf-cb{padding-left:36px}.vf-ra{display:flex;gap:16px;padding:4px 12px 4px 36px}.vf-ra button{border:0;background:none;padding:0;font:inherit;font-size:13px;color:var(--blue-500);cursor:pointer}',
+'.vf-pf{display:flex;align-items:center;gap:12px;padding:12px 12px 4px;border-top:1px solid var(--gray-100);margin-top:4px}.vf-pf .vf-clr{margin-left:auto}.vf-pf .vf-os{margin-left:0}',
+'.vf-plain{text-transform:none;letter-spacing:0}',
 '@media (prefers-reduced-motion:reduce){.vf-chv{transition:none}}'].join(''); document.head.appendChild(st); } } catch (e) {}
 try { if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = '.pt-lk{display:inline-flex;align-items:center;margin-left:6px;color:var(--gray-700);vertical-align:-1px}.pt-lk svg{flex:none}.pt-ic,.pt-ic.sel,.pt-ic.hard{background:var(--gray-100)!important;color:var(--gray-700)!important;box-shadow:none!important}.pt-r .pt-th{min-width:120px;justify-content:flex-end}.pt-r>.pt-th{margin-left:16px}'; document.head.appendChild(st); } } catch (e) {}
 /* Real PDF images only where they match: Product on white, football boots. Everything else is a grey placeholder. */
@@ -303,12 +312,15 @@ function VChips({ items, cur, onPick, n, tag, max, open, onMore }) {
       on ? h(A.Icon, { name: 'check', size: 14 }) : null, h('span', null, v), tag && tag[v] ? h('span', { className: 'vf-tag' }, tag[v]) : null, n ? h('span', { className: 'vf-n' }, n(v)) : null);
   }), hidden > 0 ? h('button', { type: 'button', className: 'vf-c vf-moreC', onClick: onMore }, '+' + hidden + ' more') : open && max && items.length > max ? h('button', { type: 'button', className: 'vf-c vf-moreC', onClick: onMore }, 'Show less') : null);
 }
-function Sec({ S, set, k, title, value, tip, children }) {
+function Sec({ S, set, k, title, value, tip, onClear, children }) {
   const open = !S.closed[k];
+  const tog = () => set({ closed: Object.assign({}, S.closed, { [k]: open }) });
   return h('section', { className: 'vf-sec' },
-    h('button', { type: 'button', className: 'vf-sh', 'aria-expanded': open, onClick: () => set({ closed: Object.assign({}, S.closed, { [k]: open }) }) },
-      h('span', { className: 'vf-st' }, title), tip ? h('span', { onClick: e => e.stopPropagation() }, h(Info, { tip })) : null,
-      !open && value ? h('span', { className: 'vf-val' }, value) : null, CHV(open)),
+    h('div', { className: 'vf-sh' },
+      h('button', { type: 'button', className: 'vf-st', 'aria-expanded': open, onClick: tog }, title), tip ? h(Info, { tip }) : null,
+      !open && value ? h('span', { className: 'vf-val' }, value) : h('span', { className: 'vf-sp2' }),
+      onClear ? h('button', { type: 'button', className: 'vf-clr1', onClick: onClear }, 'Clear') : null,
+      h('button', { type: 'button', className: 'vf-tg', 'aria-label': (open ? 'Close ' : 'Open ') + title, 'aria-expanded': open, onClick: tog }, CHV(open))),
     open ? h('div', { className: 'vf-body' }, children) : null);
 }
 /* Facet with values: only values with guidelines here; the current pick always stays. */
@@ -317,36 +329,54 @@ function Facet({ S, set, k, title, all, vals, tip, tag }) {
   const keep = vals.filter(v => S[k] === v || cnt(v) > 0);
   if (!keep.length) return null;
   const items = all ? [all].concat(keep) : keep;
-  return h(Sec, { S, set, k, title, tip, value: S[k] || all },
+  return h(Sec, { S, set, k, title, tip, value: S[k] || all, onClear: S[k] ? () => set({ [k]: null }) : null },
     h(VChips, { items, cur: S[k] || all, tag, max: 6, open: (S.exp || {})[k], onMore: () => set({ exp: Object.assign({}, S.exp, { [k]: !(S.exp || {})[k] }) }), n: v => v === all ? nIn(S, { [k]: null }) : cnt(v), onPick: v => set({ [k]: v === all || v === S[k] ? null : v }) }));
 }
 function MarketF({ S, set }) {
   const mk = S.mkts || [];
   const q = (S.aq || '').trim().toLowerCase();
-  const pick = c => set({ mkts: mk.includes(c) ? mk : mk.concat([c]), addOpen: false, aq: '' });
-  const recent = [DEF_MKT, 'South Korea', 'Brazil'].filter(c => !mk.includes(c));
-  const hits = q ? Object.keys(REG_OF).filter(c => c.toLowerCase().includes(q) && !mk.includes(c)).slice(0, 8) : [];
-  const regHits = q ? REGIONS.filter(([rg]) => rg.toLowerCase().includes(q) && REGIONS.find(x => x[0] === rg)[1].length > 1) : [];
-  const opt = (c, sub, onClick) => h('button', { key: c, type: 'button', className: 'vf-op', onClick }, h('span', null, c), h('span', { className: 'vf-os' }, sub));
-  return h(Sec, { S, set, k: 'mkt', title: 'Market', tip: 'Global: what every market gets. A market adds its own guidelines on top. Starts on your default market, ' + DEF_MKT + '.', value: mk.length ? mk.join(', ') : 'Global' },
+  const tog = c => set({ mkts: mk.includes(c) ? mk.filter(x => x !== c) : mk.concat([c]) });
+  const recent = [DEF_MKT, 'South Korea', 'Brazil'];
+  const box = (c, sub) => h('label', { key: c, className: 'vf-cb' }, h('input', { type: 'checkbox', checked: mk.includes(c), onChange: () => tog(c) }), h('span', { className: 'vf-ot' }, c), sub ? h('span', { className: 'vf-os' }, sub) : null);
+  const openR = S.openReg || {};
+  const region = ([rg, cs]) => {
+    const n = cs.filter(c => mk.includes(c)).length, open = !!openR[rg];
+    if (cs.length === 1) return box(cs[0]);
+    return h('div', { key: rg, className: 'vf-reg' },
+      h('button', { type: 'button', className: 'vf-rh', 'aria-expanded': open, onClick: () => set({ openReg: Object.assign({}, openR, { [rg]: !open }) }) }, CHV(open), h('span', { className: 'vf-ot' }, rg), h('span', { className: 'vf-os' }, n ? n + ' of ' + cs.length : cs.length + ' markets')),
+      open ? h('div', { className: 'vf-rb' },
+        h('div', { className: 'vf-ra' }, h('button', { type: 'button', onClick: () => set({ mkts: mk.concat(cs.filter(c => !mk.includes(c))) }) }, 'Select all'), n ? h('button', { type: 'button', onClick: () => set({ mkts: mk.filter(c => !cs.includes(c)) }) }, 'Clear') : null),
+        cs.map(c => box(c))) : null);
+  };
+  const hits = q ? Object.keys(REG_OF).filter(c => c.toLowerCase().includes(q)).slice(0, 10) : [];
+  return h(Sec, { S, set, k: 'mkt', title: 'Market', tip: 'Global: what every market gets. A market adds its own guidelines on top. Starts on your default market, ' + DEF_MKT + '.', value: mk.length ? mk.join(', ') : 'Global', onClear: mk.length ? () => set({ mkts: [] }) : null },
     h('div', { className: 'vf-chips' },
       h('button', { type: 'button', className: 'vf-c' + (mk.length ? '' : ' vf-on'), 'aria-pressed': !mk.length, onClick: () => set({ mkts: [] }) }, mk.length ? null : h(A.Icon, { name: 'check', size: 14 }), h('span', null, 'Global'), h('span', { className: 'vf-n' }, nIn(S, { mkts: [] }))),
-      mk.map(c => h('span', { key: c, className: 'vf-c vf-on vf-mk', title: c === DEF_MKT ? c + ' is your default market' : undefined }, h(A.Icon, { name: 'check', size: 14 }), h('span', null, c), h('span', { className: 'vf-n' }, nIn(S, { mkts: [c] })),
-        h('button', { type: 'button', className: 'vf-x', 'aria-label': 'Remove ' + c, onClick: () => set({ mkts: mk.filter(x => x !== c) }) }, h(A.Icon, { name: 'close', size: 12 })))),
+      (() => {
+        /* A full region becomes one chip. Max 4 market chips, then "+N more". */
+        const full = REGIONS.filter(([rg, cs]) => cs.length > 1 && cs.every(c => mk.includes(c)));
+        const inFull = c => full.some(([, cs]) => cs.includes(c));
+        const items = full.map(([rg, cs]) => ({ k: rg, label: rg + ' · ' + cs.length, rm: () => set({ mkts: mk.filter(c => !cs.includes(c)) }), n: nIn(S, { mkts: cs }) }))
+          .concat(mk.filter(c => !inFull(c)).map(c => ({ k: c, label: c, rm: () => tog(c), n: nIn(S, { mkts: [c] }), def: c === DEF_MKT })));
+        const showAll = (S.exp || {}).mkt, vis = showAll || items.length <= 4 ? items : items.slice(0, 3);
+        return h(F, null, vis.map(x => h('span', { key: x.k, className: 'vf-c vf-on vf-mk', title: x.def ? x.k + ' is your default market' : undefined }, h(A.Icon, { name: 'check', size: 14 }), h('span', null, x.label), h('span', { className: 'vf-n' }, x.n),
+            h('button', { type: 'button', className: 'vf-x', 'aria-label': 'Remove ' + x.k, onClick: x.rm }, h(A.Icon, { name: 'close', size: 12 })))),
+          items.length > 4 ? h('button', { type: 'button', className: 'vf-c vf-moreC', onClick: () => set({ exp: Object.assign({}, S.exp, { mkt: !showAll }) }) }, showAll ? 'Show less' : '+' + (items.length - 3) + ' more') : null);
+      })(),
       h('button', { type: 'button', className: 'vf-c vf-add' + (S.addOpen ? ' vf-act' : ''), 'aria-expanded': !!S.addOpen, onClick: () => set({ addOpen: !S.addOpen, aq: '' }) }, h(A.Icon, { name: 'plus', size: 14 }), h('span', null, 'Add market'))),
     S.addOpen ? h('div', { className: 'vf-pop', role: 'dialog', 'aria-label': 'Add market' },
       h('div', { className: 'vf-pin' }, SRCH(S.aq || '', 'Find a market', x => set({ aq: x }), 'Find a market')),
-      q ? h(F, null, hits.map(c => opt(c, REG_OF[c], () => pick(c))), regHits.map(([rg, cs]) => opt(rg, cs.length + ' markets', () => set({ mkts: mk.concat(cs.filter(c => !mk.includes(c))), addOpen: false, aq: '' }))),
-          hits.length || regHits.length ? null : h('div', { className: 'vf-gh' }, 'No market called "' + S.aq + '"'))
-        : h(F, null, h('div', { className: 'vf-gh' }, 'Recent'), recent.map(c => opt(c, REG_OF[c], () => pick(c))),
-          h('div', { className: 'vf-gh' }, 'Regions'), REGIONS.filter(x => x[1].length > 1).map(([rg, cs]) => opt(rg, cs.length + ' markets', () => set({ mkts: mk.concat(cs.filter(c => !mk.includes(c))), addOpen: false, aq: '' }))))) : null);
+      h('div', { className: 'vf-plist' }, q ? (hits.length ? hits.map(c => box(c, REG_OF[c])) : h('div', { className: 'vf-gh vf-plain' }, 'No market called "' + S.aq + '"'))
+        : h(F, null, h('div', { className: 'vf-gh' }, 'Recent'), recent.map(c => box(c, REG_OF[c])), h('div', { className: 'vf-gh' }, 'By region'), REGIONS.map(region))),
+      h('div', { className: 'vf-pf' }, h('span', { className: 'vf-os' }, mk.length ? mk.length + ' selected' : 'Global only'), mk.length ? h('button', { type: 'button', className: 'vf-clr', onClick: () => set({ mkts: [] }) }, 'Clear all') : null,
+        h(A.Button, { size: 'small', onClick: () => set({ addOpen: false, aq: '' }) }, 'Done'))) : null);
 }
 /* One search for everything: filter values, guidelines and rules. */
 function GSearch({ S, go, set }) {
   const q = (S.gq || '').trim().toLowerCase();
   const FIDX = [].concat(
     PTYPES.map(x => [x.v, 'Division', { pt: x.v, cat: null, ct: null, med: 'Image', scr: 'guides' }, 'go']),
-    SPORTS.map(c => [c, 'Sport', { cat: c, ct: (ctFor(S.pt)[0] || {}).id || null, med: 'Image', scr: 'level' }, 'go']),
+    SPORTS.map(c => [c, 'Sport', { cat: c, scr: 'level' }, 'go']),
     CTYPES.map(t => [t.n + (t.med === 'Video' ? ' video' : ''), 'Content type · ' + t.pts.join(', '), { pt: t.pts.includes(S.pt) ? S.pt : t.pts[0], ct: t.id, med: t.med === 'Video' ? 'Video' : 'Image', scr: S.cat ? 'level' : 'guides' }, 'go']),
     Object.keys(REG_OF).map(c => [c, 'Market', null, 'mkt']),
     ['SS27', 'FW26'].map(v => [v, 'Season', { season: v }]), ['Women', 'Men', 'Unisex'].map(v => [v, 'Gender', { gen: v }]),
@@ -392,7 +422,7 @@ function TreePanel({ S, go, set }) {
       return h(F, { key: b }, h('button', { type: 'button', className: 'vf-ti vf-bu', 'aria-expanded': !shut, onClick: () => set({ buShut: Object.assign({}, S.buShut, { [b]: !shut }) }) }, CHV(!shut), h('span', null, b)),
         shut ? null : ss.map(c => sportBtn(c, true)));
     })),
-    h('div', { className: 'vf-rf' }, h('span', { className: 'vf-lbl', style: { margin: 0 } }, 'Refine'), h('button', { type: 'button', className: 'vf-clr', onClick: () => set(Object.assign({}, RESET, { closed: S.closed })) }, 'Clear all')),
+    h('div', { className: 'vf-rf' }, h('span', { className: 'vf-lbl', style: { margin: 0 } }, 'Refine'), h('button', { type: 'button', className: 'vf-clr', onClick: () => set(Object.assign({}, RESET, { closed: S.closed, addOpen: false })) }, 'Reset filters')),
     S.note ? h('div', { style: { margin: '8px 0' } }, h(A.InlineMessage, { type: 'info' }, S.note)) : null,
     h(MarketF, { S, set }),
     h(Facet, { S, set, k: 'season', title: 'Season', all: 'All seasons', vals: ['SS27', 'FW26'], tip: 'Starts on the current season, SS27. Seasons with no guidelines are hidden.' }),
