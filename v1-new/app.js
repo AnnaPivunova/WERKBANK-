@@ -184,7 +184,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-rh{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 16px}.vf-rh:hover{background:var(--gray-bg)}',
 '.vf-rt{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;font-size:14px;text-align:left;cursor:pointer;min-height:40px}.vf-rt .vf-os{margin-left:4px}',
 '.vf-ra{flex:none;border:0;background:none;padding:0;font:inherit;font-size:13px;color:var(--blue-500);cursor:pointer}',
-'.vf-rb .vf-cb{padding-left:40px}',
+'.vf-rb .vf-cb{padding-left:46px}.vf-rl{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:40px;cursor:pointer;font-size:14px}.vf-rl input{width:18px;height:18px;margin:0;accent-color:var(--black);flex:none}.vf-rc{font-size:12px;color:var(--gray-600)}',
 '.vf-pf{display:flex;align-items:center;gap:16px;padding:12px 16px 4px;border-top:1px solid var(--gray-100);margin-top:4px}.vf-pf .vf-clr{margin-left:auto}.vf-pf .vf-os{margin-left:0}',
 '.vf-plain{text-transform:none;letter-spacing:0}',
 '.vf-field{display:flex;align-items:center;gap:8px;width:100%;height:40px;padding:0 12px;border:1px solid var(--gray-400);background:#fff;font:inherit;font-size:14px;color:var(--black);cursor:pointer;text-align:left}.vf-field:hover{border-color:var(--gray-600)}.vf-field.vf-act{border-color:var(--blue-500);box-shadow:0 0 0 1px var(--blue-500)}.vf-field .vf-n{margin-left:auto;font-size:12px;color:var(--gray-600)}',
@@ -350,12 +350,13 @@ function MarketF({ S, set }) {
   const box = (c, sub) => h('label', { key: c, className: 'vf-cb' }, h('input', { type: 'checkbox', checked: mk.includes(c), onChange: () => tog(c) }), h('span', { className: 'vf-ot' }, c), sub ? h('span', { className: 'vf-os' }, sub) : null);
   const openR = S.openReg || {};
   const region = ([rg, cs]) => {
-    const n = cs.filter(c => mk.includes(c)).length, open = !!openR[rg];
+    const n = cs.filter(c => mk.includes(c)).length, open = !!openR[rg], all = n === cs.length;
+    const toggleAll = () => set({ mkts: all ? mk.filter(c => !cs.includes(c)) : mk.concat(cs.filter(c => !mk.includes(c))) });
     return h('div', { key: rg, className: 'vf-reg' },
       h('div', { className: 'vf-rh' },
-        cs.length > 1 ? h('button', { type: 'button', className: 'vf-rt', 'aria-expanded': open, onClick: () => set({ openReg: Object.assign({}, openR, { [rg]: !open }) }) }, CHV(open), h('span', { className: 'vf-ot' }, rg), h('span', { className: 'vf-os' }, n ? n + ' of ' + cs.length : cs.length))
-          : h('span', { className: 'vf-rt vf-one' + (n ? ' vf-picked' : '') }, n ? h(A.Icon, { name: 'check', size: 16 }) : h('span', { className: 'vf-sp' }), h('span', { className: 'vf-ot' }, cs[0] === rg ? rg : rg + ' · ' + cs[0])),
-        h('button', { type: 'button', className: 'vf-ra', onClick: () => set({ mkts: n === cs.length ? mk.filter(c => !cs.includes(c)) : mk.concat(cs.filter(c => !mk.includes(c))) }) }, n === cs.length ? 'Clear' : cs.length > 1 ? 'Select all' : 'Select')),
+        h('label', { className: 'vf-rl' }, h('input', { type: 'checkbox', checked: all, ref: el => { if (el) el.indeterminate = n > 0 && !all; }, onChange: toggleAll, 'aria-label': (all ? 'Clear ' : 'Select all of ') + rg }),
+          h('span', { className: 'vf-ot' }, cs[0] === rg || cs.length > 1 ? rg : rg + ' · ' + cs[0]), cs.length > 1 ? h('span', { className: 'vf-rc' }, n && !all ? n + ' of ' + cs.length : cs.length) : null),
+        cs.length > 1 ? h('button', { type: 'button', className: 'vf-tg', 'aria-expanded': open, 'aria-label': (open ? 'Close ' : 'Open ') + rg, onClick: () => set({ openReg: Object.assign({}, openR, { [rg]: !open }) }) }, CHV(open)) : null),
       open && cs.length > 1 ? h('div', { className: 'vf-rb' }, cs.map(c => box(c))) : null);
   };
   const hits = q ? Object.keys(REG_OF).filter(c => c.toLowerCase().includes(q)).slice(0, 10) : [];
@@ -372,8 +373,7 @@ function MarketF({ S, set }) {
       h('div', { className: 'vf-pin' }, SRCH(S.aq || '', 'Find a market', x => set({ aq: x }), 'Find a market')),
       h('div', { className: 'vf-plist' }, q ? (hits.length ? hits.map(c => box(c, REG_OF[c])) : h('div', { className: 'vf-gh vf-plain' }, 'No market called "' + S.aq + '"'))
         : h(F, null, h('div', { className: 'vf-gh' }, 'Recent'), recent.map(c => box(c, REG_OF[c] === c ? null : REG_OF[c])), h('div', { className: 'vf-gh' }, 'By region'),
-          h('div', { className: 'vf-rh' }, h('span', { className: 'vf-rt vf-one' + (!mk.length ? ' vf-picked' : '') }, !mk.length ? h(A.Icon, { name: 'check', size: 16 }) : h('span', { className: 'vf-sp' }), h('span', { className: 'vf-ot' }, 'Global'), h('span', { className: 'vf-os' }, 'every market')),
-            mk.length ? h('button', { type: 'button', className: 'vf-ra', onClick: () => set({ mkts: [] }) }, 'Select') : null),
+          h('div', { className: 'vf-rh' }, h('label', { className: 'vf-rl' }, h('input', { type: 'checkbox', checked: !mk.length, onChange: () => set({ mkts: [] }) }), h('span', { className: 'vf-ot' }, 'Global'), h('span', { className: 'vf-rc' }, 'every market'))),
           REGIONS.filter(r => r[1].length > 1).map(region), REGIONS.filter(r => r[1].length === 1).map(region))),
       h('div', { className: 'vf-pf' }, h('span', { className: 'vf-os' }, mk.length ? mk.length + ' selected' : 'Global only'), mk.length ? h('button', { type: 'button', className: 'vf-clr', onClick: () => set({ mkts: [] }) }, 'Clear all') : null,
         h(A.Button, { size: 'small', onClick: () => set({ addOpen: false, aq: '' }) }, 'Done'))) : null);
