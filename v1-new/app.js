@@ -71,6 +71,9 @@ const REGIONS = [['Europe', ['Austria', 'Belgium', 'Bulgaria', 'Croatia', 'Czech
 const REG_OF = {}; REGIONS.forEach(([rg, cs]) => cs.forEach(c => { REG_OF[c] = rg; }));
 const LAT = REGIONS[2][1];
 const DEF_MKT = 'Japan';
+const mkParts = mk => { const full = REGIONS.filter(([rg, cs]) => cs.length > 1 && cs.every(c => mk.includes(c)));
+  return full.map(x => x[0]).concat(mk.filter(c => !full.some(([, cs]) => cs.includes(c)))); };
+const mkLabel = mk => { const p = mkParts(mk); return !p.length ? 'Global' : p.length <= 2 ? p.join(' and ') : p.slice(0, 2).join(', ') + ' +' + (p.length - 2); };
 /* Pillars and sales lines: taxonomy 6.2 (examples; metadata holds the full lists). */
 const PILLARS = { Football: ['Team', 'Goalkeeper', 'Fanwear', 'Licensed authentic', 'Licensed replica', 'Licensed trainingwear', 'Licensed lifestyle', 'Generic trainingwear'], Running: ['Race', 'Everyday', 'Tempo training', 'adidas Runners', 'Performance culture'],
   'Training & Yoga': ['Power', 'Intensity', 'Motion', 'Optime', 'Techfit'], 'Padel & Tennis': ['Clay court', 'Hard court', 'All court', 'Padel'], Motorsport: ['Teamwear', 'Fanwear (seasonal)', 'Fanwear (race)'],
@@ -113,7 +116,7 @@ const CLEARABLE = ['aud', 'topic', 'feat', 'sl', 'dtype'];
 function clean(n, prev) {
   const gone = [];
   CLEARABLE.forEach(k => { const why = n[k] && DEP(k, n[k], n); if (why) { gone.push(n[k] + ' (' + why.toLowerCase() + ')'); n[k] = null; } });
-  if (n.mkts) n.mkt = n.mkts.length ? n.mkts.join(', ') : 'All markets';
+  if (n.mkts) n.mkt = n.mkts.length ? mkLabel(n.mkts) : 'All markets';
   n.note = gone.length ? 'Removed ' + gone.join(', ') : (prev && prev.note && n.scr === prev.scr && n.ct === prev.ct ? prev.note : null);
   return n;
 }
@@ -148,9 +151,9 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-mk{padding-right:4px;cursor:default}.vf-x{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:12px;cursor:pointer;color:var(--gray-700)}.vf-x:hover{background:#fff}',
 '.vf-add{border-color:transparent;color:var(--blue-500);padding:0 8px;font-weight:600}.vf-add:hover{border-color:transparent;background:var(--gray-bg)}.vf-add.vf-act{background:var(--blue-100)}',
 '.vf-pop{margin-top:8px;border:1px solid var(--gray-300);background:#fff;box-shadow:0 8px 24px rgba(18,25,38,.12);padding:4px 0 8px}',
-'.vf-pin{padding:8px 12px 4px}',
-'.vf-op{display:flex;align-items:center;width:100%;height:40px;padding:0 12px;border:0;background:none;font:inherit;font-size:14px;text-align:left;cursor:pointer}.vf-op:hover{background:var(--gray-bg)}.vf-os{margin-left:auto;font-size:12px;color:var(--gray-600)}',
-'.vf-gh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600);padding:12px 12px 4px}',
+'.vf-pin{padding:12px 16px 4px}',
+'.vf-op{display:flex;align-items:center;width:100%;height:40px;padding:0 16px;border:0;background:none;font:inherit;font-size:14px;text-align:left;cursor:pointer}.vf-op:hover{background:var(--gray-bg)}.vf-os{margin-left:auto;font-size:12px;color:var(--gray-600)}',
+'.vf-gh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600);padding:16px 16px 4px}',
 '.vf-srch{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--gray-300);background:#fff;color:var(--gray-600);margin-bottom:8px}.vf-srch input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:14px;color:var(--black);background:none}.vf-srch:focus-within{border-color:var(--blue-500);box-shadow:0 0 0 1px var(--blue-500)}',
 '.vf-seg{display:inline-flex;border:1px solid var(--gray-400)}.vf-seg button{height:32px;padding:0 20px;border:0;background:#fff;font:inherit;font-size:14px;cursor:pointer}.vf-seg button.vf-on{background:var(--black);color:#fff}',
 '.vf-tree{display:flex;flex-direction:column}',
@@ -176,14 +179,18 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-sp2{margin-left:auto}.vf-val{margin-left:auto}.vf-clr1{border:0;background:none;padding:0 4px;font:inherit;font-size:13px;color:var(--blue-500);cursor:pointer}',
 '.vf-tg{border:0;background:none;padding:4px;margin-right:-4px;display:inline-flex;cursor:pointer;color:var(--gray-700)}',
 '.vf-plist{max-height:360px;overflow:auto}',
-'.vf-cb{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;font-size:14px;cursor:pointer}.vf-cb:hover{background:var(--gray-bg)}.vf-cb input{width:18px;height:18px;margin:0;accent-color:var(--black);flex:none}',
-'.vf-rh{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px}.vf-rh:hover{background:var(--gray-bg)}',
+'.vf-cb{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 16px;font-size:14px;cursor:pointer}.vf-cb:hover{background:var(--gray-bg)}.vf-cb input{width:18px;height:18px;margin:0;accent-color:var(--black);flex:none}',
+'.vf-picked{font-weight:600}.vf-sec{position:relative}.vf-sec .vf-pop{position:absolute;left:0;width:360px;z-index:40}.vf-sp{width:16px;flex:none}.vf-one{cursor:default}.vf-rh.vf-on1{background:var(--blue-100)}',
+'.vf-rh{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 16px}.vf-rh:hover{background:var(--gray-bg)}',
 '.vf-rt{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;font-size:14px;text-align:left;cursor:pointer;min-height:40px}.vf-rt .vf-os{margin-left:4px}',
 '.vf-ra{flex:none;border:0;background:none;padding:0;font:inherit;font-size:13px;color:var(--blue-500);cursor:pointer}',
-'.vf-rb .vf-cb{padding-left:36px}',
-'.vf-pf{display:flex;align-items:center;gap:12px;padding:12px 12px 4px;border-top:1px solid var(--gray-100);margin-top:4px}.vf-pf .vf-clr{margin-left:auto}.vf-pf .vf-os{margin-left:0}',
+'.vf-rb .vf-cb{padding-left:40px}',
+'.vf-pf{display:flex;align-items:center;gap:16px;padding:12px 16px 4px;border-top:1px solid var(--gray-100);margin-top:4px}.vf-pf .vf-clr{margin-left:auto}.vf-pf .vf-os{margin-left:0}',
 '.vf-plain{text-transform:none;letter-spacing:0}',
-'.vf-from{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--gray-600);white-space:nowrap;flex:none;margin-left:16px}',
+'.vf-field{display:flex;align-items:center;gap:8px;width:100%;height:40px;padding:0 12px;border:1px solid var(--gray-400);background:#fff;font:inherit;font-size:14px;color:var(--black);cursor:pointer;text-align:left}.vf-field:hover{border-color:var(--gray-600)}.vf-field.vf-act{border-color:var(--blue-500);box-shadow:0 0 0 1px var(--blue-500)}.vf-field .vf-n{margin-left:auto;font-size:12px;color:var(--gray-600)}',
+'.vf-glob{border-bottom:1px solid var(--gray-100)}.vf-glob input{accent-color:var(--black)}',
+'.vf-from{width:128px;flex:none;margin-left:24px;font-size:13px;color:var(--gray-600);white-space:nowrap}',
+'.pt-top nav,.pt-top ol,.pt-top li,.pt-top a,.pt-top button{white-space:nowrap}.pt-top>.pt-meta{text-align:right;min-width:0}',
 '@media (prefers-reduced-motion:reduce){.vf-chv{transition:none}}'].join(''); document.head.appendChild(st); } } catch (e) {}
 try { if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = '.pt-lk{display:inline-flex;align-items:center;margin-left:6px;color:var(--gray-700);vertical-align:-1px}.pt-lk svg{flex:none}.pt-ic,.pt-ic.sel,.pt-ic.hard{background:var(--gray-100)!important;color:var(--gray-700)!important;box-shadow:none!important}.pt-r .pt-th{min-width:120px;justify-content:flex-end}.pt-r>.pt-th{margin-left:16px}'; document.head.appendChild(st); } } catch (e) {}
 /* Real PDF images only where they match: Product on white, football boots. Everything else is a grey placeholder. */
@@ -200,7 +207,7 @@ const Ph = ({ size = 20 }) => h('div', { className: 'pt-ph' }, h(A.Icon, { name:
 const Thumbs = ({ r }) => h('div', { className: 'pt-th' }, r.imgs.map(([k, role], i) => h('figure', { key: i }, h(Ph), h('span', { className: roleCls(role) }, role))));
 const Row = ({ r, extra, go }) => h('button', { className: 'pt-r', onClick: () => go({ g: r.id, scr: 'detail', tab: 'overview' }) },
   h(Ic, { r }), h('span', { className: 'pt-rt' }, h('b', null, r.t, isLk(r) ? h(LkTag) : null), h('span', null, r.s, extra ? ' · ' : '', extra ? h('strong', null, extra) : null)),
-  h('span', { className: 'vf-from', title: 'Inherited from ' + LV[r.lvl] }, h(A.Icon, { name: 'arrow-up', size: 14 }), LV[r.lvl]), h(Thumbs, { r }));
+  h('span', { className: 'vf-from' }, 'from ' + LV[r.lvl]), h(Thumbs, { r }));
 const Chips = ({ items, cur, onPick, multi, stat }) => h('div', { className: 'pt-chips' }, items.map(it => {
   const v = it.v || it, on = multi ? (cur || []).includes(v) : cur === v, st = stat ? stat(v) : null, off = st && st.off && !on;
   return h(A.Pill, { key: v, size: 'small', icon: it.icon || (on ? 'check' : undefined), selected: on, disabled: off || undefined, title: off ? v + ': ' + st.off : undefined, className: off ? 'pt-off' : undefined, onClick: () => { if (!off) onPick(v); } },
@@ -344,35 +351,28 @@ function MarketF({ S, set }) {
   const openR = S.openReg || {};
   const region = ([rg, cs]) => {
     const n = cs.filter(c => mk.includes(c)).length, open = !!openR[rg];
-    if (cs.length === 1) return box(cs[0]);
     return h('div', { key: rg, className: 'vf-reg' },
       h('div', { className: 'vf-rh' },
-        h('button', { type: 'button', className: 'vf-rt', 'aria-expanded': open, onClick: () => set({ openReg: Object.assign({}, openR, { [rg]: !open }) }) }, CHV(open), h('span', { className: 'vf-ot' }, rg), h('span', { className: 'vf-os' }, n ? n + ' of ' + cs.length : cs.length)),
-        h('button', { type: 'button', className: 'vf-ra', onClick: () => set({ mkts: n === cs.length ? mk.filter(c => !cs.includes(c)) : mk.concat(cs.filter(c => !mk.includes(c))) }) }, n === cs.length ? 'Clear' : 'Select all')),
-      open ? h('div', { className: 'vf-rb' }, cs.map(c => box(c))) : null);
+        cs.length > 1 ? h('button', { type: 'button', className: 'vf-rt', 'aria-expanded': open, onClick: () => set({ openReg: Object.assign({}, openR, { [rg]: !open }) }) }, CHV(open), h('span', { className: 'vf-ot' }, rg), h('span', { className: 'vf-os' }, n ? n + ' of ' + cs.length : cs.length))
+          : h('span', { className: 'vf-rt vf-one' + (n ? ' vf-picked' : '') }, n ? h(A.Icon, { name: 'check', size: 16 }) : h('span', { className: 'vf-sp' }), h('span', { className: 'vf-ot' }, cs[0] === rg ? rg : rg + ' · ' + cs[0])),
+        h('button', { type: 'button', className: 'vf-ra', onClick: () => set({ mkts: n === cs.length ? mk.filter(c => !cs.includes(c)) : mk.concat(cs.filter(c => !mk.includes(c))) }) }, n === cs.length ? 'Clear' : cs.length > 1 ? 'Select all' : 'Select')),
+      open && cs.length > 1 ? h('div', { className: 'vf-rb' }, cs.map(c => box(c))) : null);
   };
   const hits = q ? Object.keys(REG_OF).filter(c => c.toLowerCase().includes(q)).slice(0, 10) : [];
-  return h(Sec, { S, set, k: 'mkt', title: 'Market', tip: 'Global: what every market gets. A market adds its own guidelines on top. Starts on your default market, ' + DEF_MKT + '.', value: mk.length ? mk.join(', ') : 'Global', onClear: mk.length ? () => set({ mkts: [] }) : null },
-    (() => {
-      /* Global and the taxonomy regions are one list of options. A region picks all its countries; "Pick countries" picks one by one. */
-      const opts = [['Global', []]].concat(REGIONS);
-      const st = ([rg, cs]) => rg === 'Global' ? (mk.length ? 'off' : 'on') : cs.every(c => mk.includes(c)) ? 'on' : cs.some(c => mk.includes(c)) ? 'part' : 'off';
-      const click = ([rg, cs]) => rg === 'Global' ? set({ mkts: [] }) : st([rg, cs]) === 'on' ? set({ mkts: mk.filter(c => !cs.includes(c)) }) : set({ mkts: mk.concat(cs.filter(c => !mk.includes(c))) });
-      const showAll = (S.exp || {}).mkt;
-      const picked = opts.filter(o => st(o) !== 'off');
-      const vis = showAll ? opts : opts.filter((o, i) => i < 5 || st(o) !== 'off');
-      const hidden = opts.length - vis.length;
-      return h('div', { className: 'vf-chips' }, vis.map(o => {
-        const s2 = st(o), n = o[1].filter(c => mk.includes(c)).length;
-        return h('button', { key: o[0], type: 'button', className: 'vf-c' + (s2 !== 'off' ? ' vf-on' : ''), 'aria-pressed': s2 === 'on' ? 'true' : s2 === 'part' ? 'mixed' : 'false', onClick: () => click(o), title: o[0] === DEF_MKT ? 'Your default market' : undefined },
-          s2 === 'on' ? h(A.Icon, { name: 'check', size: 14 }) : null, h('span', null, o[0]), s2 === 'part' ? h('span', { className: 'vf-n' }, n + ' of ' + o[1].length) : h('span', { className: 'vf-n' }, nIn(S, { mkts: o[1] })));
-      }), hidden > 0 ? h('button', { type: 'button', className: 'vf-c vf-moreC', onClick: () => set({ exp: Object.assign({}, S.exp, { mkt: true }) }) }, '+' + hidden + ' more') : showAll ? h('button', { type: 'button', className: 'vf-c vf-moreC', onClick: () => set({ exp: Object.assign({}, S.exp, { mkt: false }) }) }, 'Show less') : null,
-        h('button', { type: 'button', className: 'vf-c vf-add' + (S.addOpen ? ' vf-act' : ''), 'aria-expanded': !!S.addOpen, onClick: () => set({ addOpen: !S.addOpen, aq: '' }) }, h('span', null, 'Pick countries')));
-    })(),
-    S.addOpen ? h('div', { className: 'vf-pop', role: 'dialog', 'aria-label': 'Add market' },
+  return h(Sec, { S, set, k: 'mkt', title: 'Market', tip: 'Global: what every market gets. A market adds its own guidelines on top. Starts on your default market, ' + DEF_MKT + '.', value: mkLabel(mk), onClear: mk.length ? () => set({ mkts: [] }) : null },
+    h('button', { type: 'button', className: 'vf-field' + (S.addOpen ? ' vf-act' : ''), 'aria-expanded': !!S.addOpen, 'aria-haspopup': 'dialog', onClick: () => set({ addOpen: !S.addOpen, aq: '' }) },
+      h('span', { className: 'vf-ot' }, mkLabel(mk)), h('span', { className: 'vf-n' }, nIn(S, {})), h(A.Icon, { name: S.addOpen ? 'chevron-up' : 'chevron-down', size: 16 })),
+    mk.length ? (() => {
+      const parts = mkParts(mk), showAll = (S.exp || {}).mkt, vis = showAll || parts.length <= 3 ? parts : parts.slice(0, 2);
+      const rm = x => { const rg = REGIONS.find(r => r[0] === x && r[1].length > 1); set({ mkts: rg ? mk.filter(c => !rg[1].includes(c)) : mk.filter(c => c !== x) }); };
+      return h('div', { className: 'vf-chips', style: { marginTop: 8 } }, vis.map(x => h('span', { key: x, className: 'vf-c vf-on vf-mk' }, h('span', null, x), h('button', { type: 'button', className: 'vf-x', 'aria-label': 'Remove ' + x, onClick: () => rm(x) }, h(A.Icon, { name: 'close', size: 12 })))),
+        parts.length > 3 ? h('button', { type: 'button', className: 'vf-c vf-moreC', onClick: () => set({ exp: Object.assign({}, S.exp, { mkt: !showAll }) }) }, showAll ? 'Show less' : '+' + (parts.length - 2) + ' more') : null);
+    })() : null,
+    S.addOpen ? h('div', { className: 'vf-pop', role: 'dialog', 'aria-label': 'Choose markets' },
       h('div', { className: 'vf-pin' }, SRCH(S.aq || '', 'Find a market', x => set({ aq: x }), 'Find a market')),
       h('div', { className: 'vf-plist' }, q ? (hits.length ? hits.map(c => box(c, REG_OF[c])) : h('div', { className: 'vf-gh vf-plain' }, 'No market called "' + S.aq + '"'))
-        : h(F, null, h('div', { className: 'vf-gh' }, 'Recent'), recent.map(c => box(c, REG_OF[c])), h('div', { className: 'vf-gh' }, 'By region'), REGIONS.map(region))),
+        : h(F, null, h('label', { className: 'vf-cb vf-glob' }, h('input', { type: 'radio', checked: !mk.length, onChange: () => set({ mkts: [] }) }), h('span', { className: 'vf-ot' }, 'Global'), h('span', { className: 'vf-os' }, 'what every market gets')),
+          h('div', { className: 'vf-gh' }, 'Recent'), recent.map(c => box(c, REG_OF[c])), h('div', { className: 'vf-gh' }, 'By region'), REGIONS.map(region))),
       h('div', { className: 'vf-pf' }, h('span', { className: 'vf-os' }, mk.length ? mk.length + ' selected' : 'Global only'), mk.length ? h('button', { type: 'button', className: 'vf-clr', onClick: () => set({ mkts: [] }) }, 'Clear all') : null,
         h(A.Button, { size: 'small', onClick: () => set({ addOpen: false, aq: '' }) }, 'Done'))) : null);
 }
@@ -535,7 +535,7 @@ function Applies({ S, set, go, lvls, title }) {
   const gl = S.gl || 'global';
   const MK = ['Japan', 'South Korea', 'Latin America'];
   const mkA = S.mkts ? (S.mkts.length ? S.mkts : null) : (MK.includes(S.mkt) ? [S.mkt] : null);
-  const mk = mkA ? mkA.join(', ') : null;
+  const mk = mkA ? (S.mkts ? mkLabel(mkA) : mkA.join(', ')) : null;
   const inMk = x => x.local && mkA && mkA.some(m => x.local.includes(m) || (x.local.includes('Latin America') && LAT.includes(m)));
   const locM = mk ? loc.filter(inMk) : loc;
 
