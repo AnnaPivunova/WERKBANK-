@@ -215,8 +215,9 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-sjh{display:flex;align-items:center;gap:12px;padding:0 8px 12px;border-bottom:1px solid var(--gray-200);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.vf-sjh svg{width:40px;flex:none;color:var(--gray-700)}.vf-sjh .vf-n{font-weight:400;color:var(--gray-600);letter-spacing:0;text-transform:none}',
 '.vf-ol{display:flex;align-items:center;gap:16px;width:100%}.vf-optn{margin-left:auto;color:var(--gray-600);font-size:12px}.aui-select-value .vf-optn{display:none}',
 '.vf-tsel .aui-menu-item:not([aria-selected=true])::before,.pt-sel .aui-menu-item:not([aria-selected=true])::before{content:"";width:16px;flex:none}.vf-tsel .aui-menu-check,.pt-sel .aui-menu-check{flex:none;order:-1;width:16px!important;min-width:16px;height:16px;margin:0!important}.vf-tsel .aui-menu-item,.pt-sel .aui-menu-item{gap:12px!important}',
-'.aui-msg-info{background:var(--gray-bg)!important;color:var(--gray-900)!important;border-color:transparent!important}.aui-msg-info .aui-icon{color:var(--gray-600)!important;fill:var(--gray-600)!important}',
+'.aui-msg-info{background:var(--blue-100)!important;color:var(--gray-900)!important;border-color:transparent!important;font-weight:400!important}.aui-msg-info .aui-icon{color:var(--blue-500)!important;fill:var(--blue-500)!important}.aui-msg-info b{font-weight:600}',
 '.vf-fbar{gap:16px 24px!important;align-items:flex-end!important;padding:16px 32px 20px!important}.vf-bsel{display:flex;flex-direction:column;gap:2px;min-width:0}.vf-blbl{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600);padding-left:8px}.vf-bsel .vf-tsel{margin-left:0}.vf-bhint{font-size:13px;line-height:32px;color:var(--gray-600);padding-left:8px}.vf-bact{display:flex;align-items:center;gap:24px;height:24px;flex-basis:100%;padding-left:8px}.vf-bmore{width:auto!important;padding:0!important;border:0!important}.vf-fbar .vf-tsel .aui-menu{left:0!important;right:auto!important}',
+'.pt-fbar .pt-sel .aui-control{height:32px!important;border:1px solid var(--gray-300)!important;background:var(--white)!important;padding:0 12px!important}.pt-fbar .pt-sel .aui-control:hover{background:var(--gray-100)!important}.pt-fbar .pt-sel .aui-control:focus-within,.pt-fbar .pt-sel .aui-control:has([aria-expanded=true]){box-shadow:var(--focus-ring)!important;background:var(--white)!important}.pt-fbar .pt-sel .aui-select-value{flex:1!important}.pt-fbar .pt-sel .aui-menu{left:0!important;right:auto!important}',
 '.vf-hint{font-size:13px;line-height:18px;color:var(--gray-600)}',
 '.vf-tsel{margin-left:auto;width:220px;text-transform:none;letter-spacing:0;font-weight:400}.vf-one{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;color:var(--gray-600)}.vf-sjh{min-height:40px}',
 '.vf-tph{display:flex;align-items:center;gap:8px;margin:20px 0 0;padding:0 8px 4px 60px;font-size:14px;line-height:20px;font-weight:600;color:var(--gray-700)}.vf-dt{font-size:11px;font-weight:400;padding:0 6px;border-radius:8px;background:var(--gray-100);color:var(--gray-700)}',
@@ -234,7 +235,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-tsel .aui-menu,.pt-sel .aui-menu{left:auto!important;right:0!important;min-width:100%;width:max-content;max-height:320px}.vf-tsel .aui-menu-item,.pt-sel .aui-menu-item{font-size:13px!important;min-height:36px!important;padding:0 12px!important;border-bottom-color:var(--gray-200)!important;gap:16px!important}.vf-tsel .aui-menu-item:hover,.pt-sel .aui-menu-item:hover{background:var(--gray-100)!important}.vf-tsel .aui-menu-item[aria-selected=true],.pt-sel .aui-menu-item[aria-selected=true]{background:var(--blue-100)!important}',
 '.vf-tsel{width:auto!important;margin-left:auto}.pt-sel{width:auto!important}',
 '.vf-sjh{padding-bottom:16px!important;padding-right:0!important;border-bottom-color:var(--gray-100)!important}.vf-sjh+.pt-r{margin-top:8px}',
-'.vf-banner [class*="aui-inline"],.vf-banner [class*="aui-message"],.vf-banner>div{background:var(--gray-bg)!important;border-color:transparent!important;color:var(--gray-900)!important}.vf-banner svg{color:var(--gray-600)!important;fill:var(--gray-600)!important}.vf-banner b,.vf-banner strong{font-weight:600!important;color:var(--gray-900)!important}.vf-banner *{color:var(--gray-900)}',
+'.vf-banner [class*="aui-inline"],.vf-banner [class*="aui-message"],.vf-banner>div{background:var(--blue-100)!important;border-color:transparent!important;color:var(--gray-900)!important}.vf-banner svg{color:var(--blue-500)!important;fill:var(--blue-500)!important}.vf-banner b,.vf-banner strong{font-weight:600!important;color:var(--gray-900)!important}.vf-banner *{color:var(--gray-900)}',
 '.pt-detail .pt-rt>span,.pt-rt>span{font-size:13px!important;line-height:18px!important}',
 '.pt-card>p{font-size:14px!important;line-height:22px!important}.aui-tab{font-size:14px!important}',
 '@media (prefers-reduced-motion:reduce){.vf-chv{transition:none}}'].join(''); document.head.appendChild(st); } } catch (e) {}
@@ -527,8 +528,7 @@ function TreePanelOld({ S, go, set }) {
 function FilterBar({ S, go, set }) {
   /* V2: same facets and logic as V1, as one bar of quiet dropdowns. Counts only inside the open menu. */
   const n = q => { const T = Object.assign({}, S, q); return scopeRules(T).filter(r => fits(r, T)).length; };
-  const dd = (key, label, options, value, onChange, disabled) => h('div', { key, className: 'vf-bsel' }, h('span', { className: 'vf-blbl' }, label),
-    h('div', { className: 'pt-sel vf-tsel' }, h(A.Select, { 'aria-label': label, size: 'small', options, value: value == null ? '' : value, onChange, disabled })));
+  const dd = (key, label, options, value, onChange, disabled) => h('div', { key, className: 'pt-sel vf-bfield', style: { width: 170 } }, h(A.Select, { label, size: 'small', options, value: value == null ? '' : value, onChange, disabled }));
   const fac = (k, label, all, vals) => dd(k, label, (all ? [{ value: '', label: optL(all, n({ [k]: null })) }] : []).concat(vals.filter(v => S[k] === v || n({ [k]: v }) > 0).map(v => ({ value: v, label: optL(v, n({ [k]: v })) }))), S[k] || (all ? '' : vals[0]), v => set({ [k]: v || null }));
   const om = S.ct === 'om' || S.ct === 'vid';
   const tb = S.tpcBy || {}, curT = S.subj ? (tb[S.subj] || 'all') : '';
@@ -544,7 +544,7 @@ function FilterBar({ S, go, set }) {
     fac('aud', 'Age group', 'All', ['Adult', 'Teen', 'Junior', 'Kids', 'Infant']),
     dd('subj', 'Subject', [{ value: '', label: optL('All', nIn(S, { subj: null })) }].concat(SUBJ.map(x => x[0]).filter(x => S.subj === x || nIn(S, { subj: x }) > 0).map(x => ({ value: x, label: optL(x, nIn(S, { subj: x })) }))), S.subj || '', x => set({ subj: x || null })),
     S.subj ? dd('tpc', 'Topic', [{ value: 'all', label: optL('All', pool0.length) }].concat(STOPICS[S.subj].concat(['Tech specs']).map(t => [t, pool0.filter(r => stOf(r)[1] === t).length]).filter(x => x[1]).map(([t, c]) => ({ value: t, label: optL(t, c) }))), curT, x => set({ tpcBy: Object.assign({}, tb, { [S.subj]: x }) }))
-      : h('div', { key: 'tpc', className: 'vf-bsel' }, h('span', { className: 'vf-blbl' }, 'Topic'), h('span', { className: 'vf-bhint' }, 'Pick a subject first')),
+      : dd('tpc', 'Topic', [{ value: '', label: 'Pick a subject first' }], '', () => {}, true),
     fac('chan', 'Channel', 'All', ['eCom', 'Wholesale']),
     S.chan === 'Wholesale' ? null : fac('tier', 'Tier', null, ['Tier 3', 'Tier 2', 'Tier 1'])];
   const more = [
@@ -561,10 +561,10 @@ function FilterBar({ S, go, set }) {
     fac('srcf', 'Source guide', 'All', ['FTW guide', 'FTW on-model guide', 'APP on-model guide']),
     fac('stat', 'Status', 'All', ['Published', 'Draft']),
     S.pt !== 'Footwear' ? fac('who', 'People or pets', 'All', ['People', 'Pets']) : null].filter(Boolean);
-  return h('div', { className: 'pt-fbar vf-fbar', role: 'group', 'aria-label': 'Filters' },
+  return h('div', { className: 'pt-fbar', role: 'group', 'aria-label': 'Filters' },
     main, S.more ? more : null,
-    h('div', { className: 'vf-bact' }, h('button', { type: 'button', className: 'vf-more vf-bmore', 'aria-expanded': !!S.more, onClick: () => set({ more: !S.more }) }, h('span', null, S.more ? 'Fewer filters' : 'More filters'), h('span', { className: 'vf-cnt' }, more.length), CHV(S.more)),
-      h('button', { type: 'button', className: 'vf-clr', onClick: () => set(Object.assign({}, RESET, { closed: S.closed })) }, 'Reset filters')));
+    h(A.Button, { variant: 'tertiary', size: 'small', iconRight: S.more ? 'chevron-up' : 'chevron-down', onClick: () => set({ more: !S.more }) }, (S.more ? 'Fewer filters' : 'More filters') + ' · ' + more.length),
+    h(A.Button, { variant: 'tertiary', size: 'small', onClick: () => set(Object.assign({}, RESET, { closed: S.closed })) }, 'Reset filters'));
 }
 function TabsBar({ S, go, set }) {
   return h('div', { className: 'pt-tabsbar' },
