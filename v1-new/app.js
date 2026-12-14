@@ -218,6 +218,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.aui-msg-info{background:var(--blue-100)!important;color:var(--gray-900)!important;border-color:transparent!important;font-weight:400!important}.aui-msg-info .aui-icon{color:var(--blue-500)!important;fill:var(--blue-500)!important}.aui-msg-info b,.aui-msg-info strong{font-weight:400!important}',
 '.vf-fbar{gap:16px 24px!important;align-items:flex-end!important;padding:16px 32px 20px!important}.vf-bsel{display:flex;flex-direction:column;gap:2px;min-width:0}.vf-blbl{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600);padding-left:8px}.vf-bsel .vf-tsel{margin-left:0}.vf-bhint{font-size:13px;line-height:32px;color:var(--gray-600);padding-left:8px}.vf-bact{display:flex;align-items:center;gap:24px;height:24px;flex-basis:100%;padding-left:8px}.vf-bmore{width:auto!important;padding:0!important;border:0!important}.vf-fbar .vf-tsel .aui-menu{left:0!important;right:auto!important}',
 '.pt-fbar .pt-sel .aui-control{height:32px!important;border:1px solid var(--gray-300)!important;background:var(--white)!important;padding:0 12px!important}.pt-fbar .pt-sel .aui-control:hover{background:var(--gray-100)!important}.pt-fbar .pt-sel .aui-control:focus-within,.pt-fbar .pt-sel .aui-control:has([aria-expanded=true]){box-shadow:var(--focus-ring)!important;background:var(--white)!important}.pt-fbar .pt-sel .aui-select-value{flex:1!important}.pt-fbar .pt-sel .aui-menu{left:0!important;right:auto!important}',
+'.vf-bact2{display:flex;align-items:center;gap:8px;margin-left:auto;height:32px}.vf-bact2 .aui-button,.vf-bact2 button{margin:0}.vf-bact2>:last-child{margin-right:-8px}',
 '.vf-hint{font-size:13px;line-height:18px;color:var(--gray-600)}',
 '.vf-tsel{margin-left:auto;width:220px;text-transform:none;letter-spacing:0;font-weight:400}.vf-one{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;color:var(--gray-600)}.vf-sjh{min-height:40px}',
 '.vf-tph{display:flex;align-items:center;gap:8px;margin:20px 0 0;padding:0 8px 4px 60px;font-size:14px;line-height:20px;font-weight:600;color:var(--gray-700)}.vf-dt{font-size:11px;font-weight:400;padding:0 6px;border-radius:8px;background:var(--gray-100);color:var(--gray-700)}',
@@ -563,8 +564,9 @@ function FilterBar({ S, go, set }) {
     S.pt !== 'Footwear' ? fac('who', 'People or pets', 'All', ['People', 'Pets']) : null].filter(Boolean);
   return h('div', { className: 'pt-fbar', role: 'group', 'aria-label': 'Filters' },
     main, S.more ? more : null,
-    h(A.Button, { variant: 'tertiary', size: 'small', iconRight: S.more ? 'chevron-up' : 'chevron-down', onClick: () => set({ more: !S.more }) }, (S.more ? 'Fewer filters' : 'More filters') + ' · ' + more.length),
-    h(A.Button, { variant: 'tertiary', size: 'small', onClick: () => set(Object.assign({}, RESET, { closed: S.closed })) }, 'Reset filters'));
+    h('div', { className: 'vf-bact2' },
+      h(A.Button, { variant: 'tertiary', size: 'small', iconRight: S.more ? 'chevron-up' : 'chevron-down', onClick: () => set({ more: !S.more }) }, (S.more ? 'Fewer filters' : 'More filters') + ' · ' + more.length),
+      h(A.Button, { variant: 'tertiary', size: 'small', onClick: () => set(Object.assign({}, RESET, { closed: S.closed })) }, 'Reset filters')));
 }
 function TabsBar({ S, go, set }) {
   return h('div', { className: 'pt-tabsbar' },
