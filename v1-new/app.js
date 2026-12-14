@@ -581,7 +581,7 @@ function Applies({ S, set, go, lvls, title }) {
     const hasLoc = rows.some(inMk);
     const bySubj = SUBJ.map(([sj, ic]) => [sj, ic, rows.filter(x => stOf(x)[0] === sj)]).filter(x => x[2].length);
     return h(Card, { title: 'Applies ' + where + ' · ' + rows.length, tip: whereTip + 'Grouped by subject. Pick a topic in each subject header. Each row says where it comes from. A market version replaces one global guideline in that market.', right: showSel },
-      mk && !hasLoc ? EmptyNote((nC === 1 ? 'No local guidelines for ' + mkA[0] : 'No local guidelines for these ' + nC + ' markets') + '. Global guidelines apply.') : null,
+      mk && !hasLoc ? h('div', { className: 'vf-banner' }, h(A.InlineMessage, { type: 'info' }, h('b', null, (nC === 1 ? 'No local guidelines for ' + mkA[0] : 'No local guidelines for these ' + nC + ' markets') + '.'), ' Global guidelines apply.')) : null,
       bySubj.length ? bySubj.map(([sj, ic, rs]) => {
         const tps = (STOPICS[sj].concat(['Tech specs'])).map(t => [t, rs.filter(x => stOf(x)[1] === t)]).filter(x => x[1].length);
         const tb = S.tpcBy || {}, cur = tps.some(x => x[0] === tb[sj]) ? tb[sj] : 'all';
