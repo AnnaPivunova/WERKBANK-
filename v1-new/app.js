@@ -212,6 +212,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-empty{display:flex;align-items:center;gap:8px;padding:12px 0;font-size:14px;color:var(--gray-700)}.vf-empty svg{color:var(--gray-600);flex:none}',
 '.vf-sj{margin-top:40px}.vf-banner+.vf-sj,.vf-empty+.vf-sj{margin-top:24px}',
 '.vf-sjh{display:flex;align-items:center;gap:12px;padding:0 8px 12px;border-bottom:1px solid var(--gray-200);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.vf-sjh svg{width:40px;flex:none;color:var(--gray-700)}.vf-sjh .vf-n{font-weight:400;color:var(--gray-600);letter-spacing:0;text-transform:none}',
+'.vf-hint{font-size:13px;line-height:18px;color:var(--gray-600)}',
 '.vf-tsel{margin-left:auto;width:220px;text-transform:none;letter-spacing:0;font-weight:400}.vf-one{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;color:var(--gray-600)}.vf-sjh{min-height:40px}',
 '.vf-tph{display:flex;align-items:center;gap:8px;margin:20px 0 0;padding:0 8px 4px 60px;font-size:14px;line-height:20px;font-weight:600;color:var(--gray-700)}.vf-dt{font-size:11px;font-weight:400;padding:0 6px;border-radius:8px;background:var(--gray-100);color:var(--gray-700)}',
 '.pt-rt{gap:2px!important}.pt-rt b{font-size:14px!important;line-height:20px!important;font-weight:600!important}.pt-rt>span{font-size:13px!important;line-height:18px!important}.pt-r{min-height:64px!important}',
@@ -473,7 +474,15 @@ function TreePanel({ S, go, set }) {
     om ? h(Facet, { S, set, k: 'wear', title: 'Wearer', all: 'All', vals: ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive'], tip: 'Who it is made for. On-model only.' }) : null,
     h(Sec, { S, set, k: 'subj', title: 'Subject', tip: 'What a guideline is about: Shot, Product, Outfit, Talent or Scene.', value: S.subj || 'All', onClear: S.subj ? () => set({ subj: null, tpc: null }) : null },
       h(VChips, { items: ['All'].concat(SUBJ.map(x => x[0]).filter(x => S.subj === x || nIn(S, { subj: x, tpc: null }) > 0)), cur: S.subj || 'All', n: v => nIn(S, { subj: v === 'All' ? null : v, tpc: null }), onPick: v => set({ subj: v === 'All' || v === S.subj ? null : v, tpc: null }) })),
-    /* Topic moved into the list: one dropdown per subject header. */
+    /* Topic: same state as the dropdown in each subject header (S.tpcBy). Shows once a subject is picked. */
+    (() => {
+      const tb = S.tpcBy || {}, cur = S.subj ? (tb[S.subj] || 'all') : null;
+      const pool0 = scopeRules(S).filter(r => fits(r, S));
+      const tops = S.subj ? STOPICS[S.subj].concat(['Tech specs']).map(t => [t, pool0.filter(r => stOf(r)[1] === t).length]).filter(x => x[1] || x[0] === cur) : [];
+      return h(Sec, { S, set, k: 'tpcSec', title: 'Topic', tip: 'Topics belong to one subject. Pick a subject first. Same choice as the topic dropdown in the list.', value: !S.subj ? '–' : cur === 'all' ? 'All' : cur, onClear: S.subj && cur !== 'all' ? () => set({ tpcBy: Object.assign({}, tb, { [S.subj]: 'all' }) }) : null },
+        !S.subj ? h('div', { className: 'vf-hint' }, 'Pick a subject to see its topics.')
+          : h(VChips, { items: ['All'].concat(tops.map(x => x[0])), cur: cur === 'all' ? 'All' : cur, n: v => v === 'All' ? pool0.length : (tops.find(x => x[0] === v) || [0, 0])[1], onPick: v => set({ tpcBy: Object.assign({}, tb, { [S.subj]: v === 'All' || v === cur ? 'all' : v }) }) }));
+    })(),
     h(Facet, { S, set, k: 'chan', title: 'Channel', all: 'All', vals: ['eCom', 'Wholesale'], always: true, tip: 'Channel sits above tier. Wholesale tiers: to confirm (taxonomy 5.7).' }),
     S.chan === 'Wholesale' ? null : h(Facet, { S, set, k: 'tier', title: 'Tier', all: null, vals: ['Tier 3', 'Tier 2', 'Tier 1'] }),
     (() => {
