@@ -216,6 +216,15 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-tph{display:flex;align-items:center;gap:8px;margin:20px 0 0;padding:0 8px 4px 60px;font-size:14px;line-height:20px;font-weight:600;color:var(--gray-700)}.vf-dt{font-size:11px;font-weight:400;padding:0 6px;border-radius:8px;background:var(--gray-100);color:var(--gray-700)}',
 '.pt-rt{gap:2px!important}.pt-rt b{font-size:14px!important;line-height:20px!important;font-weight:600!important}.pt-rt>span{font-size:13px!important;line-height:18px!important}.pt-r{min-height:64px!important}',
 '.vf-sj .pt-r{border:0!important;border-bottom:1px solid var(--gray-100)!important}.vf-sj .pt-r:last-child,.vf-sj .pt-r:has(+.vf-tph){border-bottom:0!important}.vf-sj .vf-tph+.pt-r{padding-top:8px}',
+'/* Type scale: page title 28 caps · card title 18/600 · caps label 12/600 · item 14/600 · control 14/400 · meta 13/400 */',
+'.pt-h2{font-size:18px!important;line-height:24px!important;font-weight:600!important}',
+'.vf-lbl,.pt-lbl{font-size:12px!important;line-height:16px!important;font-weight:600!important;letter-spacing:.06em!important;color:var(--gray-600)!important}',
+'.vf-sjh{font-size:12px!important;line-height:16px!important;letter-spacing:.06em!important;color:var(--gray-900)}.vf-sjh .vf-n{font-size:13px}',
+'.vf-st,.vf-more,.vf-more *{font-size:14px!important;color:var(--black)!important}.vf-ti{font-size:14px!important}',
+'.vf-tsel .aui-control,.pt-sel .aui-control{min-height:32px!important;height:32px!important}.vf-tsel .aui-select-value,.pt-sel .aui-select-value{font-size:13px!important}',
+'.vf-banner [class*="aui-inline"],.vf-banner [class*="aui-message"],.vf-banner>div{background:var(--gray-bg)!important;border-color:transparent!important;color:var(--gray-900)!important}.vf-banner svg{color:var(--gray-600)!important;fill:var(--gray-600)!important}.vf-banner b,.vf-banner strong{font-weight:600!important;color:var(--gray-900)!important}.vf-banner *{color:var(--gray-900)}',
+'.pt-detail .pt-rt>span,.pt-rt>span{font-size:13px!important;line-height:18px!important}',
+'.pt-card>p{font-size:14px!important;line-height:22px!important}.aui-tab{font-size:14px!important}',
 '@media (prefers-reduced-motion:reduce){.vf-chv{transition:none}}'].join(''); document.head.appendChild(st); } } catch (e) {}
 try { if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = '.pt-lk{display:inline-flex;align-items:center;margin-left:6px;color:var(--gray-700);vertical-align:-1px}.pt-lk svg{flex:none}.pt-ic,.pt-ic.sel,.pt-ic.hard{background:var(--gray-100)!important;color:var(--gray-700)!important;box-shadow:none!important}.pt-r .pt-th{min-width:120px;justify-content:flex-end}.pt-r>.pt-th{margin-left:16px}'; document.head.appendChild(st); } } catch (e) {}
 /* Real PDF images only where they match: Product on white, football boots. Everything else is a grey placeholder. */
