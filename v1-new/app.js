@@ -62,6 +62,17 @@ const GRP = ['Views and carousel', 'Framing and crops', 'Lighting', 'Product tre
 const GRP_T = { Specs: 'Tech specs', 'Post-production': 'Post-production', Lighting: 'Lighting', Styling: 'Styling', Details: 'Views and carousel', Carousels: 'Views and carousel', Crops: 'Framing and crops', Casting: 'Talent' };
 const GRP_ID = { tucked: 'Product treatment', cross: 'Product treatment', skate: 'Product treatment', ball: 'Styling', rival: 'Talent' };
 const grpOf = r => GRP_ID[r.id] || GRP_T[r.topic] || 'Styling';
+/* Subject › Topic: taxonomy §2.2 and §3. Icons from the ADMIN UI kit. */
+const SUBJ = [['Shot', 'image'], ['Product', 'sportsproduct'], ['Outfit', 'shoppingbag'], ['Talent', 'profile'], ['Scene', 'singlelocation']];
+const STOPICS = { Shot: ['Composition', 'Lighting', 'Mood & aesthetic', 'Post-production', 'Additional people', 'Motion and edit', 'Shot selection', 'Set rules'],
+  Product: ['Product treatment', 'Fit and drape', 'Branding visibility', 'Feature demonstration'], Outfit: ['Styling', 'Article pairing', 'Multi-person pairing'],
+  Talent: ['Pose', 'Expression and gaze', 'Hair and make-up', 'Grooming and jewellery', 'Talent selection'], Scene: ['Background and set', 'Props', 'Effects and weather', 'Scene selection', 'Prop selection'] };
+const DEC_T = ['Shot selection', 'Set rules', 'Article pairing', 'Multi-person pairing', 'Talent selection', 'Scene selection', 'Prop selection'];
+const ST_T = { Crops: ['Shot', 'Composition'], Carousels: ['Shot', 'Composition'], Details: ['Shot', 'Shot selection'], Lighting: ['Shot', 'Lighting'], 'Post-production': ['Shot', 'Post-production'], Specs: ['Shot', 'Tech specs'], Styling: ['Outfit', 'Styling'], Casting: ['Talent', 'Talent selection'] };
+const ST_ID = { tucked: ['Product', 'Product treatment'], cross: ['Product', 'Product treatment'], skate: ['Product', 'Product treatment'], ball: ['Outfit', 'Article pairing'], rival: ['Talent', 'Talent selection'], wp: ['Product', 'Feature demonstration'], ss27led: ['Product', 'Feature demonstration'] };
+const stOf = r => ST_ID[r.id] || ST_T[r.topic] || ['Outfit', 'Styling'];
+const SIC = Object.fromEntries(SUBJ);
+const EmptyNote = (t, key) => h('div', { key, className: 'vf-empty' }, h(A.Icon, { name: 'info', size: 16 }), h('span', null, t));
 /* Sport tree: business unit › sport (taxonomy 4). One title on screen: Sport. */
 const BUS = [['Football', ['Football']], ['Running', ['Running']], ['Specialty sports', ['Basketball', 'Motorsport', 'Padel & Tennis', 'Golf', 'Training & Yoga']], ['Outdoor (Terrex)', ['Outdoor']], ['Originals', ['Skateboarding']]];
 /* Markets: Audience Builder lists. Regions: taxonomy 6.5 (which country sits where: to confirm). */
@@ -127,7 +138,7 @@ function clean(n, prev) {
   return n;
 }
 const RESET = { mkts: [DEF_MKT], grp: null, gen: null, fit: null, wear: null, who: null, tier: 'Tier 3', aud: null, mkt: 'All markets', topic: null, scope: null, div: null, season: 'SS27', made: null, feat: null, pcat: null, sl: null, dtype: null };
-const fits = (r, S) => (!S.conf || S.conf === 'No') && (!S.stat || S.stat === 'Published') && (!S.grp || grpOf(r) === S.grp) && (!S.own || ownerOf(r) === S.own) && (!S.srcf || srcOf(r) === S.srcf) && (!S.topic || r.topic === S.topic) && (!S.feat || !r.feat || r.feat === (TECH_MAP[S.feat] || S.feat)) && (!S.scope || (S.scope === 'Local') === !!r.local)
+const fits = (r, S) => (!S.subj || stOf(r)[0] === S.subj) && (!S.tpc || stOf(r)[1] === S.tpc) && (!S.conf || S.conf === 'No') && (!S.stat || S.stat === 'Published') && (!S.grp || grpOf(r) === S.grp) && (!S.own || ownerOf(r) === S.own) && (!S.srcf || srcOf(r) === S.srcf) && (!S.topic || r.topic === S.topic) && (!S.feat || !r.feat || r.feat === (TECH_MAP[S.feat] || S.feat)) && (!S.scope || (S.scope === 'Local') === !!r.local)
   && (!r.aud || !S.aud || r.aud.includes(S.aud)) && (S.season === 'Evergreen' ? !r.season : (!r.season || !S.season || r.season === S.season)) && (!r.div || !S.div || r.div.includes(S.div))
   && (!r.local || (S.mkts ? S.mkts.some(m => r.local.includes(m) || (r.local.includes('Latin America') && LAT.includes(m))) : (!['Japan', 'South Korea', 'Latin America'].includes(S.mkt) || r.local.includes(S.mkt))));
 const scopeLine = S => [S.tier || 'All tiers', S.aud || 'All consumers', S.mkt].concat(['scope', 'div', 'season', 'made', 'topic', 'feat', 'pcat', 'sl', 'dtype'].map(k => S[k]).filter(Boolean)).join(' · ');
@@ -198,6 +209,9 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-from{width:128px;flex:none;margin-left:24px;font-size:13px;color:var(--gray-600);white-space:nowrap}',
 '.pt-top nav,.pt-top ol,.pt-top li,.pt-top a,.pt-top button{white-space:nowrap}.pt-top>.pt-meta{text-align:right;min-width:0}',
 '.vf-repl{display:block;margin-top:2px;font-size:13px;color:var(--gray-700)}',
+'.vf-empty{display:flex;align-items:center;gap:8px;padding:12px 0;font-size:14px;color:var(--gray-700)}.vf-empty svg{color:var(--gray-600);flex:none}',
+'.vf-sj{margin-top:24px}.vf-sjh{display:flex;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--gray-200);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.vf-sjh .vf-n{font-weight:400;color:var(--gray-600)}',
+'.vf-tph{display:flex;align-items:center;gap:8px;margin:16px 0 0;font-size:14px;font-weight:600;color:var(--gray-700)}.vf-dt{font-size:11px;font-weight:400;padding:0 6px;border-radius:8px;background:var(--gray-100);color:var(--gray-700)}',
 '@media (prefers-reduced-motion:reduce){.vf-chv{transition:none}}'].join(''); document.head.appendChild(st); } } catch (e) {}
 try { if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = '.pt-lk{display:inline-flex;align-items:center;margin-left:6px;color:var(--gray-700);vertical-align:-1px}.pt-lk svg{flex:none}.pt-ic,.pt-ic.sel,.pt-ic.hard{background:var(--gray-100)!important;color:var(--gray-700)!important;box-shadow:none!important}.pt-r .pt-th{min-width:120px;justify-content:flex-end}.pt-r>.pt-th{margin-left:16px}'; document.head.appendChild(st); } } catch (e) {}
 /* Real PDF images only where they match: Product on white, football boots. Everything else is a grey placeholder. */
@@ -208,7 +222,7 @@ const missing = R.filter(r => r.type !== 'sel' && (!r.imgs.length || r.imgs.some
 
 /* ---------- small pieces ---------- */
 const Ic = ({ r }) => r.type === 'sel' ? h('span', { className: 'pt-ic sel', title: 'Rule: picks products, talent or shots' }, h(A.Icon, { name: 'gear', size: 20 }))
-  : h('span', { className: 'pt-ic', title: 'Creative guideline: how it should look' }, h(A.Icon, { name: 'text', size: 20 }));
+  : h('span', { className: 'pt-ic', title: 'Creative guideline · ' + stOf(r).join(' › ') }, h(A.Icon, { name: stOf(r)[1] === 'Lighting' ? 'light' : SIC[stOf(r)[0]], size: 20 }));
 const roleCls = r => r === 'Do' ? 'pt-role pt-do' : r === "Don't" ? 'pt-role pt-dont' : 'pt-role';
 const Ph = ({ size = 20 }) => h('div', { className: 'pt-ph' }, h(A.Icon, { name: 'image', size, label: 'Image to add' }));
 const Thumbs = ({ r }) => h('div', { className: 'pt-th' }, r.imgs.map(([k, role], i) => h('figure', { key: i }, h(Ph), h('span', { className: roleCls(role) }, role))));
@@ -444,7 +458,9 @@ function TreePanel({ S, go, set }) {
     h(Facet, { S, set, k: 'aud', title: 'Age group', all: 'All', vals: ['Adult', 'Teen', 'Junior', 'Kids', 'Infant'] }),
     S.pt === 'Apparel' && om ? h(Facet, { S, set, k: 'fit', title: 'Fit', all: 'All', vals: ['Fitted', 'Skinny', 'Relaxed', 'Baggy', 'Oversized'], tip: 'How the garment sits. Apparel only.' }) : null,
     om ? h(Facet, { S, set, k: 'wear', title: 'Wearer', all: 'All', vals: ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive'], tip: 'Who it is made for. On-model only.' }) : null,
-    h(Facet, { S, set, k: 'grp', title: 'Core group', all: 'All groups', vals: GRP }),
+    h(Sec, { S, set, k: 'subj', title: 'Subject', tip: 'What a guideline is about (taxonomy). Pick one to see its topics.', value: S.subj || 'All', onClear: S.subj ? () => set({ subj: null, tpc: null }) : null },
+      h(VChips, { items: ['All'].concat(SUBJ.map(x => x[0]).filter(x => S.subj === x || nIn(S, { subj: x, tpc: null }) > 0)), cur: S.subj || 'All', n: v => nIn(S, { subj: v === 'All' ? null : v, tpc: null }), onPick: v => set({ subj: v === 'All' || v === S.subj ? null : v, tpc: null }) })),
+    S.subj ? h(Facet, { S, set, k: 'tpc', title: 'Topic', all: 'All topics', vals: STOPICS[S.subj].concat(S.subj === 'Shot' ? ['Tech specs'] : []), tip: 'Topics with no guidelines here are hidden.' }) : null,
     h(Facet, { S, set, k: 'chan', title: 'Channel', all: 'All', vals: ['eCom', 'Wholesale'], always: true, tip: 'Channel sits above tier. Wholesale tiers: to confirm (taxonomy 5.7).' }),
     S.chan === 'Wholesale' ? null : h(Facet, { S, set, k: 'tier', title: 'Tier', all: null, vals: ['Tier 3', 'Tier 2', 'Tier 1'] }),
     (() => {
@@ -556,17 +572,18 @@ function Applies({ S, set, go, lvls, title }) {
   const nC = mkA ? mkA.length : 0;
   const where = !mkA ? 'globally' : nC === 1 ? 'in ' + mkA[0] : 'in ' + nC + ' markets';
   const whereTip = nC > 1 ? mkParts(mkA).join(', ') + '. ' : '';
-  /* A market is picked: one stack. Its local guidelines first, then every global one that applies on top. */
-  if (mk) {
-    const locL = list.filter(inMk);
-    return h(Card, { title: (S.mkts ? 'Applies ' + where : 'Applies in ' + mk) + ' · ' + (locL.length + list.filter(x => !x.local).length), tip: whereTip + 'Local guidelines first, then the global guidelines that apply on top.', right: showSel },
-      locL.length ? h(F, null, h('div', { className: 'pt-grp' }, h(A.Badge, { size: 'small', type: 'info' }, 'Local'), (nC > 1 ? 'Local' : mk) + ' · ' + locL.length), locL.map(x => h(Row, { key: x.id, r: x, go })))
-        : h('div', { className: 'vf-banner' }, h(A.InlineMessage, { type: 'info' }, (nC === 1 ? 'No local guidelines for ' + mkA[0] + ' yet.' : 'No local guidelines for these ' + nC + ' markets yet.') + ' Global guidelines apply.')),
-      groups.map(([l, rs]) => h(F, { key: l }, h('div', { className: 'pt-grp' }, locL.length ? h(A.Badge, { size: 'small', type: 'neutral' }, 'Global') : null, (l === lvls[lvls.length - 1] ? LV[l] + ' only' : 'From ' + LV[l]) + ' · ' + rs.length), rs.map(x => h(Row, { key: x.id, r: x, go })))));
+  if (S.mkts) {
+    const rows = list.filter(x => !x.local || inMk(x));
+    const hasLoc = rows.some(inMk);
+    const bySubj = SUBJ.map(([sj, ic]) => [sj, ic, rows.filter(x => stOf(x)[0] === sj)]).filter(x => x[2].length);
+    return h(Card, { title: 'Applies ' + where + ' · ' + rows.length, tip: whereTip + 'Grouped by subject and topic. Each row says where it comes from. A market version replaces one global guideline in that market.', right: showSel },
+      mk && !hasLoc ? EmptyNote((nC === 1 ? 'No local guidelines for ' + mkA[0] : 'No local guidelines for these ' + nC + ' markets') + '. Global guidelines apply.') : null,
+      bySubj.length ? bySubj.map(([sj, ic, rs]) => {
+        const tps = (STOPICS[sj].concat(['Tech specs'])).map(t => [t, rs.filter(x => stOf(x)[1] === t)]).filter(x => x[1].length);
+        return h('section', { key: sj, className: 'vf-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, rs.length)),
+          tps.map(([t, xs]) => h(F, { key: t }, h('div', { className: 'vf-tph' }, t, DEC_T.includes(t) ? h('span', { className: 'vf-dt' }, 'Rule') : null, t === 'Tech specs' ? h('span', { className: 'vf-dt' }, 'Not in taxonomy') : null), xs.map(x => h(Row, { key: x.id, r: x, go })))));
+      }) : EmptyNote('No guidelines for these filters.'));
   }
-  if (S.mkts) return h(Card, { title: 'Applies globally · ' + glob.length, tip: 'Global guidelines: what every market gets. Pick a market in Refine to add its own.', right: showSel },
-    groups.length ? groups.map(([l, rs]) => h(F, { key: l }, h('div', { className: 'pt-grp' }, (l === lvls[lvls.length - 1] ? LV[l] + ' only' : 'From ' + LV[l]) + ' · ' + rs.length), rs.map(x => h(Row, { key: x.id, r: x, go }))))
-      : h('div', { style: { marginTop: 16 } }, h(A.InlineMessage, { type: 'info' }, 'No guidelines for this filter yet.')));
   if (gl === 'local') return h(Card, { title: title + ' · ' + all.length, tip: 'Global guidelines apply everywhere. Local guidelines are a market\'s own version.' }, tabs,
     h('div', { style: { marginTop: 16, display: 'flex', alignItems: 'center', gap: 12 } }, h('span', { className: 'pt-meta' }, 'Market'),
       h(Chips, { items: MK, cur: mk, onPick: x => set({ mkt: mk === x ? 'All markets' : x }), stat: x => ({ n: loc.filter(r => r.local.includes(x)).length, off: null }) })),
@@ -611,15 +628,17 @@ function applyShot(q) {
 const why = r => r.type === 'sel' ? 'Rule: picks products, not sent to Luma' : r.onlyIf ? r.onlyIf : 'Not for this view';
 function Applied({ q, go, withVer }) {
   const { hard, local, shared, notA } = applyShot(q);
-  const step = (n, t) => h('div', { className: 'pt-grp' }, h('span', { className: 'pt-step' }, n), t);
+  const step = (n, t, c) => h('div', { className: 'pt-grp' }, h('span', { className: 'pt-step' }, n), t + (c != null ? ' · ' + c : ''));
+  const locR = q.mkts && q.mkts.length ? pool(q).filter(r => r.local && fits(r, q)) : [];
+  const mkTxt = q.mkts ? (q.mkts.length ? mkLabel(q.mkts) : null) : (q.mkt === 'All markets' ? null : q.mkt);
   const row = x => h(Row, { key: x.id, r: x, go, extra: withVer ? x.ver : null });
   return h(F, null,
-    step(1, 'Locked · always sent'), hard.map(row),
-    step(2, 'This view only'), local.length ? local.map(row) : h('div', { className: 'pt-meta', style: { padding: '8px 0' } }, 'None'),
-    step(3, 'All views · shared'), shared.map(row),
-    step(4, 'Local · market version'), h(A.InlineMessage, { type: 'default' }, q.mkt === 'All markets' ? 'Global only. Pick a market to see its local guidelines.' : 'No local guidelines for ' + q.mkt + ' yet. Global guidelines apply.'),
-    h('div', { className: 'pt-grp' }, h('span', { className: 'pt-step off' }, h(A.Icon, { name: 'close', size: 12 })), 'Not applied here, and why'),
-    notA.map(x => h(Row, { key: x.id, r: x, go, extra: why(x) })));
+    step(1, 'Locked · always sent', hard.length), hard.length ? hard.map(row) : EmptyNote('No locked guidelines for this view.'),
+    step(2, 'This view only', local.length), local.length ? local.map(row) : EmptyNote('No guidelines for this view only.'),
+    step(3, 'All views · shared', shared.length), shared.length ? shared.map(row) : EmptyNote('No shared guidelines.'),
+    step(4, 'Market version', locR.length), locR.length ? locR.map(row) : EmptyNote(mkTxt ? 'No local guidelines for ' + mkTxt + '. Global guidelines apply.' : 'Global only. Pick a market to see its local guidelines.'),
+    h('div', { className: 'pt-grp' }, h('span', { className: 'pt-step off' }, h(A.Icon, { name: 'close', size: 12 })), 'Not applied here, and why · ' + notA.length),
+    notA.length ? notA.map(x => h(Row, { key: x.id, r: x, go, extra: why(x) })) : EmptyNote('Nothing left out.'));
 }
 function LumaCard({ q, openBrief }) {
   const { v, hard, local, shared } = applyShot(q);
