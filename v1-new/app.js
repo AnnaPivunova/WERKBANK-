@@ -219,6 +219,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-fbar{gap:16px 24px!important;align-items:flex-end!important;padding:16px 32px 20px!important}.vf-bsel{display:flex;flex-direction:column;gap:2px;min-width:0}.vf-blbl{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600);padding-left:8px}.vf-bsel .vf-tsel{margin-left:0}.vf-bhint{font-size:13px;line-height:32px;color:var(--gray-600);padding-left:8px}.vf-bact{display:flex;align-items:center;gap:24px;height:24px;flex-basis:100%;padding-left:8px}.vf-bmore{width:auto!important;padding:0!important;border:0!important}.vf-fbar .vf-tsel .aui-menu{left:0!important;right:auto!important}',
 '.pt-fbar .pt-sel .aui-control{height:32px!important;border:1px solid var(--gray-300)!important;background:var(--white)!important;padding:0 12px!important}.pt-fbar .pt-sel .aui-control:hover{background:var(--gray-100)!important}.pt-fbar .pt-sel .aui-control:focus-within,.pt-fbar .pt-sel .aui-control:has([aria-expanded=true]){box-shadow:var(--focus-ring)!important;background:var(--white)!important}.pt-fbar .pt-sel .aui-select-value{flex:1!important}.pt-fbar .pt-sel .aui-menu{left:0!important;right:auto!important}',
 '.vf-bact2{display:flex;align-items:center;gap:8px;margin-left:auto;height:32px}.vf-bact2 .aui-button,.vf-bact2 button{margin:0}.vf-bact2>:last-child{margin-right:-8px}',
+'.vf-lvh{padding-left:8px!important;min-height:40px}',
 '.vf-hint{font-size:13px;line-height:18px;color:var(--gray-600)}',
 '.vf-tsel{margin-left:auto;width:220px;text-transform:none;letter-spacing:0;font-weight:400}.vf-one{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;color:var(--gray-600)}.vf-sjh{min-height:40px}',
 '.vf-tph{display:flex;align-items:center;gap:8px;margin:20px 0 0;padding:0 8px 4px 60px;font-size:14px;line-height:20px;font-weight:600;color:var(--gray-700)}.vf-dt{font-size:11px;font-weight:400;padding:0 6px;border-radius:8px;background:var(--gray-100);color:var(--gray-700)}',
@@ -644,6 +645,19 @@ function Applies({ S, set, go, lvls, title }) {
     const rows = list.filter(x => !x.local || inMk(x));
     const hasLoc = rows.some(inMk);
     const bySubj = SUBJ.map(([sj, ic]) => [sj, ic, rows.filter(x => stOf(x)[0] === sj)]).filter(x => x[2].length);
+    if (window.PT_LIST === 'level') {
+      /* Variant A: grouped by where a guideline comes from (old V1 logic). Topic from the side panel filters the rows. */
+      const tpc = S.subj ? (S.tpcBy || {})[S.subj] : null;
+      const rowsA = rows.filter(x => !tpc || tpc === 'all' || stOf(x)[1] === tpc);
+      const locA = rowsA.filter(inMk);
+      const byLvl = lvls.slice().reverse().map(l => [l, rowsA.filter(x => x.lvl === l && !inMk(x))]).filter(x => x[1].length);
+      const head = (t, n) => h('div', { className: 'vf-sjh vf-lvh' }, h('span', null, t), h('span', { className: 'vf-n' }, n));
+      return h(Card, { title: 'Applies ' + where + ' · ' + rowsA.length, tip: whereTip + 'Grouped by where each guideline comes from: the narrowest level first. A market version replaces one global guideline in that market.', right: showSel },
+        mk && !locA.length ? h('div', { className: 'vf-banner' }, h(A.InlineMessage, { type: 'info' }, (nC === 1 ? 'No local guidelines for ' + mkA[0] : 'No local guidelines for these ' + nC + ' markets') + '. Global guidelines apply.')) : null,
+        locA.length ? h('section', { className: 'vf-sj' }, head((nC === 1 ? mkA[0] : 'Market') + ' version', locA.length), locA.map(x => h(Row, { key: x.id, r: x, go }))) : null,
+        byLvl.length ? byLvl.map(([l, rs]) => h('section', { key: l, className: 'vf-sj' }, head(l === lvls[lvls.length - 1] ? LV[l] + ' only' : 'From ' + LV[l], rs.length), rs.map(x => h(Row, { key: x.id, r: x, go }))))
+          : EmptyNote('No guidelines for these filters.'));
+    }
     return h(Card, { title: 'Applies ' + where + ' · ' + rows.length, tip: whereTip + 'Grouped by subject. Pick a topic in each subject header. Each row says where it comes from. A market version replaces one global guideline in that market.', right: showSel },
       mk && !hasLoc ? h('div', { className: 'vf-banner' }, h(A.InlineMessage, { type: 'info' }, h('b', null, (nC === 1 ? 'No local guidelines for ' + mkA[0] : 'No local guidelines for these ' + nC + ' markets') + '.'), ' Global guidelines apply.')) : null,
       bySubj.length ? bySubj.map(([sj, ic, rs]) => {
