@@ -137,8 +137,8 @@ function clean(n, prev) {
   n.note = gone.length ? 'Removed ' + gone.join(', ') : (prev && prev.note && n.scr === prev.scr && n.ct === prev.ct ? prev.note : null);
   return n;
 }
-const RESET = { mkts: [DEF_MKT], grp: null, gen: null, fit: null, wear: null, who: null, tier: 'Tier 3', aud: null, mkt: 'All markets', topic: null, scope: null, div: null, season: 'SS27', made: null, feat: null, pcat: null, sl: null, dtype: null };
-const fits = (r, S) => (!S.subj || stOf(r)[0] === S.subj) && (!S.tpc || stOf(r)[1] === S.tpc) && (!S.conf || S.conf === 'No') && (!S.stat || S.stat === 'Published') && (!S.grp || grpOf(r) === S.grp) && (!S.own || ownerOf(r) === S.own) && (!S.srcf || srcOf(r) === S.srcf) && (!S.topic || r.topic === S.topic) && (!S.feat || !r.feat || r.feat === (TECH_MAP[S.feat] || S.feat)) && (!S.scope || (S.scope === 'Local') === !!r.local)
+const RESET = { mkts: [DEF_MKT], grp: null, gen: null, fit: null, wear: null, who: null, tier: 'Tier 3', aud: null, mkt: 'All markets', topic: null, scope: null, div: null, season: 'SS27', made: null, feat: null, pcat: null, sl: null, dtype: null, subj: null, tpcBy: null };
+const fits = (r, S) => (!S.subj || stOf(r)[0] === S.subj) &&  (!S.conf || S.conf === 'No') && (!S.stat || S.stat === 'Published') && (!S.grp || grpOf(r) === S.grp) && (!S.own || ownerOf(r) === S.own) && (!S.srcf || srcOf(r) === S.srcf) && (!S.topic || r.topic === S.topic) && (!S.feat || !r.feat || r.feat === (TECH_MAP[S.feat] || S.feat)) && (!S.scope || (S.scope === 'Local') === !!r.local)
   && (!r.aud || !S.aud || r.aud.includes(S.aud)) && (S.season === 'Evergreen' ? !r.season : (!r.season || !S.season || r.season === S.season)) && (!r.div || !S.div || r.div.includes(S.div))
   && (!r.local || (S.mkts ? S.mkts.some(m => r.local.includes(m) || (r.local.includes('Latin America') && LAT.includes(m))) : (!['Japan', 'South Korea', 'Latin America'].includes(S.mkt) || r.local.includes(S.mkt))));
 const scopeLine = S => [S.tier || 'All tiers', S.aud || 'All consumers', S.mkt].concat(['scope', 'div', 'season', 'made', 'topic', 'feat', 'pcat', 'sl', 'dtype'].map(k => S[k]).filter(Boolean)).join(' · ');
@@ -211,7 +211,8 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-repl{display:block;margin-top:2px;font-size:13px;color:var(--gray-700)}',
 '.vf-empty{display:flex;align-items:center;gap:8px;padding:12px 0;font-size:14px;color:var(--gray-700)}.vf-empty svg{color:var(--gray-600);flex:none}',
 '.vf-sj{margin-top:40px}.vf-banner+.vf-sj,.vf-empty+.vf-sj{margin-top:24px}',
-'.vf-sjh{display:flex;align-items:center;gap:12px;padding:0 8px 12px;border-bottom:1px solid var(--gray-200);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.vf-sjh svg{width:40px;flex:none;color:var(--gray-700)}.vf-sjh .vf-n{font-weight:400;color:var(--gray-600);letter-spacing:0}',
+'.vf-sjh{display:flex;align-items:center;gap:12px;padding:0 8px 12px;border-bottom:1px solid var(--gray-200);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.vf-sjh svg{width:40px;flex:none;color:var(--gray-700)}.vf-sjh .vf-n{font-weight:400;color:var(--gray-600);letter-spacing:0;text-transform:none}',
+'.vf-tsel{margin-left:auto;width:220px;text-transform:none;letter-spacing:0;font-weight:400}.vf-one{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;color:var(--gray-600)}.vf-sjh{min-height:40px}',
 '.vf-tph{display:flex;align-items:center;gap:8px;margin:20px 0 0;padding:0 8px 4px 60px;font-size:14px;line-height:20px;font-weight:600;color:var(--gray-700)}.vf-dt{font-size:11px;font-weight:400;padding:0 6px;border-radius:8px;background:var(--gray-100);color:var(--gray-700)}',
 '.vf-sj .pt-r{border:0!important;border-bottom:1px solid var(--gray-100)!important}.vf-sj .pt-r:last-child,.vf-sj .pt-r:has(+.vf-tph){border-bottom:0!important}.vf-sj .vf-tph+.pt-r{padding-top:8px}',
 '@media (prefers-reduced-motion:reduce){.vf-chv{transition:none}}'].join(''); document.head.appendChild(st); } } catch (e) {}
@@ -460,9 +461,9 @@ function TreePanel({ S, go, set }) {
     h(Facet, { S, set, k: 'aud', title: 'Age group', all: 'All', vals: ['Adult', 'Teen', 'Junior', 'Kids', 'Infant'] }),
     S.pt === 'Apparel' && om ? h(Facet, { S, set, k: 'fit', title: 'Fit', all: 'All', vals: ['Fitted', 'Skinny', 'Relaxed', 'Baggy', 'Oversized'], tip: 'How the garment sits. Apparel only.' }) : null,
     om ? h(Facet, { S, set, k: 'wear', title: 'Wearer', all: 'All', vals: ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive'], tip: 'Who it is made for. On-model only.' }) : null,
-    h(Sec, { S, set, k: 'subj', title: 'Subject', tip: 'What a guideline is about (taxonomy). Pick one to see its topics.', value: S.subj || 'All', onClear: S.subj ? () => set({ subj: null, tpc: null }) : null },
+    h(Sec, { S, set, k: 'subj', title: 'Subject', tip: 'What a guideline is about: Shot, Product, Outfit, Talent or Scene.', value: S.subj || 'All', onClear: S.subj ? () => set({ subj: null, tpc: null }) : null },
       h(VChips, { items: ['All'].concat(SUBJ.map(x => x[0]).filter(x => S.subj === x || nIn(S, { subj: x, tpc: null }) > 0)), cur: S.subj || 'All', n: v => nIn(S, { subj: v === 'All' ? null : v, tpc: null }), onPick: v => set({ subj: v === 'All' || v === S.subj ? null : v, tpc: null }) })),
-    S.subj ? h(Facet, { S, set, k: 'tpc', title: 'Topic', all: 'All topics', vals: STOPICS[S.subj].concat(S.subj === 'Shot' ? ['Tech specs'] : []), tip: 'Topics with no guidelines here are hidden.' }) : null,
+    /* Topic moved into the list: one dropdown per subject header. */
     h(Facet, { S, set, k: 'chan', title: 'Channel', all: 'All', vals: ['eCom', 'Wholesale'], always: true, tip: 'Channel sits above tier. Wholesale tiers: to confirm (taxonomy 5.7).' }),
     S.chan === 'Wholesale' ? null : h(Facet, { S, set, k: 'tier', title: 'Tier', all: null, vals: ['Tier 3', 'Tier 2', 'Tier 1'] }),
     (() => {
@@ -578,12 +579,16 @@ function Applies({ S, set, go, lvls, title }) {
     const rows = list.filter(x => !x.local || inMk(x));
     const hasLoc = rows.some(inMk);
     const bySubj = SUBJ.map(([sj, ic]) => [sj, ic, rows.filter(x => stOf(x)[0] === sj)]).filter(x => x[2].length);
-    return h(Card, { title: 'Applies ' + where + ' · ' + rows.length, tip: whereTip + 'Grouped by subject and topic. Each row says where it comes from. A market version replaces one global guideline in that market.', right: showSel },
+    return h(Card, { title: 'Applies ' + where + ' · ' + rows.length, tip: whereTip + 'Grouped by subject. Pick a topic in each subject header. Each row says where it comes from. A market version replaces one global guideline in that market.', right: showSel },
       mk && !hasLoc ? EmptyNote((nC === 1 ? 'No local guidelines for ' + mkA[0] : 'No local guidelines for these ' + nC + ' markets') + '. Global guidelines apply.') : null,
       bySubj.length ? bySubj.map(([sj, ic, rs]) => {
         const tps = (STOPICS[sj].concat(['Tech specs'])).map(t => [t, rs.filter(x => stOf(x)[1] === t)]).filter(x => x[1].length);
-        return h('section', { key: sj, className: 'vf-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, rs.length)),
-          tps.map(([t, xs]) => h(F, { key: t }, h('div', { className: 'vf-tph' }, t, DEC_T.includes(t) ? h('span', { className: 'vf-dt' }, 'Rule') : null, t === 'Tech specs' ? h('span', { className: 'vf-dt' }, 'Not in taxonomy') : null), xs.map(x => h(Row, { key: x.id, r: x, go })))));
+        const tb = S.tpcBy || {}, cur = tps.some(x => x[0] === tb[sj]) ? tb[sj] : 'all';
+        const shown = cur === 'all' ? tps.flatMap(x => x[1]) : rs.filter(x => stOf(x)[1] === cur);
+        const pick = tps.length > 1 ? h('div', { className: 'pt-sel vf-tsel' }, h(A.Select, { 'aria-label': sj + ' topic', size: 'small', value: cur, onChange: v => set({ tpcBy: Object.assign({}, tb, { [sj]: v }) }),
+          options: [{ value: 'all', label: 'All topics · ' + rs.length }].concat(tps.map(([t, xs]) => ({ value: t, label: t + ' · ' + xs.length }))) })) : h('span', { className: 'vf-one' }, tps[0][0]);
+        return h('section', { key: sj, className: 'vf-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, shown.length === rs.length ? rs.length : shown.length + ' of ' + rs.length), pick),
+          shown.map(x => h(Row, { key: x.id, r: x, go })));
       }) : EmptyNote('No guidelines for these filters.'));
   }
   if (gl === 'local') return h(Card, { title: title + ' · ' + all.length, tip: 'Global guidelines apply everywhere. Local guidelines are a market\'s own version.' }, tabs,
