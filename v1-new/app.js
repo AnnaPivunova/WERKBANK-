@@ -72,6 +72,7 @@ const ST_T = { Crops: ['Shot', 'Composition'], Carousels: ['Shot', 'Composition'
 const ST_ID = { tucked: ['Product', 'Product treatment'], cross: ['Product', 'Product treatment'], skate: ['Product', 'Product treatment'], ball: ['Outfit', 'Article pairing'], rival: ['Talent', 'Talent selection'], wp: ['Product', 'Feature demonstration'], ss27led: ['Product', 'Feature demonstration'] };
 const stOf = r => ST_ID[r.id] || ST_T[r.topic] || ['Outfit', 'Styling'];
 const SIC = Object.fromEntries(SUBJ);
+const optL = (t, n) => h('span', { className: 'vf-ol' }, t, n != null ? h('span', { className: 'vf-optn' }, n) : null);
 const EmptyNote = (t, key) => h('div', { key, className: 'vf-empty' }, h(A.Icon, { name: 'info', size: 16 }), h('span', null, t));
 /* Sport tree: business unit › sport (taxonomy 4). One title on screen: Sport. */
 const BUS = [['Football', ['Football']], ['Running', ['Running']], ['Specialty sports', ['Basketball', 'Motorsport', 'Padel & Tennis', 'Golf', 'Training & Yoga']], ['Outdoor (Terrex)', ['Outdoor']], ['Originals', ['Skateboarding']]];
@@ -212,6 +213,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-empty{display:flex;align-items:center;gap:8px;padding:12px 0;font-size:14px;color:var(--gray-700)}.vf-empty svg{color:var(--gray-600);flex:none}',
 '.vf-sj{margin-top:40px}.vf-banner+.vf-sj,.vf-empty+.vf-sj{margin-top:24px}',
 '.vf-sjh{display:flex;align-items:center;gap:12px;padding:0 8px 12px;border-bottom:1px solid var(--gray-200);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.vf-sjh svg{width:40px;flex:none;color:var(--gray-700)}.vf-sjh .vf-n{font-weight:400;color:var(--gray-600);letter-spacing:0;text-transform:none}',
+'.vf-ol{display:flex;align-items:center;gap:16px;width:100%}.vf-optn{margin-left:auto;color:var(--gray-600);font-size:12px}.aui-select-value .vf-optn{display:none}',
 '.vf-hint{font-size:13px;line-height:18px;color:var(--gray-600)}',
 '.vf-tsel{margin-left:auto;width:220px;text-transform:none;letter-spacing:0;font-weight:400}.vf-one{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;color:var(--gray-600)}.vf-sjh{min-height:40px}',
 '.vf-tph{display:flex;align-items:center;gap:8px;margin:20px 0 0;padding:0 8px 4px 60px;font-size:14px;line-height:20px;font-weight:600;color:var(--gray-700)}.vf-dt{font-size:11px;font-weight:400;padding:0 6px;border-radius:8px;background:var(--gray-100);color:var(--gray-700)}',
@@ -596,7 +598,7 @@ function Applies({ S, set, go, lvls, title }) {
   const locM = mk ? loc.filter(inMk) : loc;
 
   const tabs = h('div', { style: { marginTop: 16 } }, h(A.Tabs, { size: 'small', tabs: [{ label: 'Global · ' + glob.length, value: 'global' }, { label: 'Local · ' + loc.length, value: 'local' }], value: gl, onChange: x => set({ gl: x }) }));
-  const showSel = h('div', { className: 'pt-sel', style: { width: 200 } }, h(A.Select, { label: S.mkts ? undefined : 'Show', 'aria-label': 'Show', size: 'small', value: S.show, onChange: x => set({ show: x }), options: [{ value: 'all', label: S.mkts ? 'Guidelines and rules' : 'All' }, { value: 'guide', label: 'Creative guidelines' }, { value: 'sel', label: 'Rules' }] }));
+  const showSel = h('div', { className: 'pt-sel', style: { width: 200 } }, h(A.Select, { label: S.mkts ? undefined : 'Show', 'aria-label': 'Show', size: 'small', value: S.show, onChange: x => set({ show: x }), options: [{ value: 'all', label: optL(S.mkts ? 'Guidelines and rules' : 'All', all.length) }, { value: 'guide', label: optL('Creative guidelines', all.filter(x => x.type !== 'sel').length) }, { value: 'sel', label: optL('Rules', all.filter(x => x.type === 'sel').length) }] }));
   const nC = mkA ? mkA.length : 0;
   const where = !mkA ? 'globally' : nC === 1 ? 'in ' + mkA[0] : 'in ' + nC + ' markets';
   const whereTip = nC > 1 ? mkParts(mkA).join(', ') + '. ' : '';
@@ -611,7 +613,7 @@ function Applies({ S, set, go, lvls, title }) {
         const tb = S.tpcBy || {}, cur = tps.some(x => x[0] === tb[sj]) ? tb[sj] : 'all';
         const shown = cur === 'all' ? tps.flatMap(x => x[1]) : rs.filter(x => stOf(x)[1] === cur);
         const pick = tps.length > 1 ? h('div', { className: 'pt-sel vf-tsel' }, h(A.Select, { 'aria-label': sj + ' topic', size: 'small', value: cur, onChange: v => set({ tpcBy: Object.assign({}, tb, { [sj]: v }) }),
-          options: [{ value: 'all', label: 'All topics · ' + rs.length }].concat(tps.map(([t, xs]) => ({ value: t, label: t + ' · ' + xs.length }))) })) : h('span', { className: 'vf-one' }, tps[0][0]);
+          options: [{ value: 'all', label: optL('All topics', rs.length) }].concat(tps.map(([t, xs]) => ({ value: t, label: optL(t, xs.length) }))) })) : h('span', { className: 'vf-one' }, tps[0][0]);
         return h('section', { key: sj, className: 'vf-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, shown.length === rs.length ? rs.length : shown.length + ' of ' + rs.length), pick),
           shown.map(x => h(Row, { key: x.id, r: x, go })));
       }) : EmptyNote('No guidelines for these filters.'));
