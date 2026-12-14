@@ -47,8 +47,8 @@ const R = [
   { id: 'skate', type: 'guide', lvl: 'ftw', t: 'Skateboarding lacing: looser, top loop open', s: 'Tongue not cinched. Exceptions: Nora and Glenburn styles', views: LACED, imgs: [['', 'Do'], ['', "Don't"]], topic: 'Styling', div: ['Originals'], sport: 'Skateboarding', ver: 'v1', date: '14 Oct 2026', src: 'FTW guide p.48' },
   { id: 'castfb', type: 'guide', lvl: 'fb', t: 'Football models: strong calves', s: 'Fit, toned musculature. Leg hair trimmed, ankles shaved', views: ['onmodel', 'video'], imgs: [], topic: 'Casting', ver: 'v1', date: '14 Oct 2026', src: 'FTW on-model guide p.6' },
   /* Global / local · APP on-model guide p.186 */
-  { id: 'clubjp', type: 'guide', lvl: 'app', pts: ['Apparel'], sport: 'Football', t: 'Japanese clubs: cast talent who looks local', s: 'Applies to all ages, genders and brands', views: 'all', imgs: [], topic: 'Casting', local: ['Japan'], ver: 'v1', date: '14 Oct 2026', src: 'APP on-model guide p.186' },
-  { id: 'clublam', type: 'guide', lvl: 'app', pts: ['Apparel'], sport: 'Football', t: 'LAM A-clubs: cast talent who looks local or regional', s: 'Applies to all ages, genders and brands', views: 'all', imgs: [], topic: 'Casting', local: ['Latin America'], ver: 'v1', date: '14 Oct 2026', src: 'APP on-model guide p.186' }];
+  { id: 'clubjp', type: 'guide', lvl: 'app', pts: ['Apparel'], sport: 'Football', t: 'Japanese clubs: cast talent who looks local', s: 'Applies to all ages, genders and brands', views: 'all', imgs: [], topic: 'Casting', local: ['Japan'], repl: 'Football talent selection',  ver: 'v1', date: '14 Oct 2026', src: 'APP on-model guide p.186' },
+  { id: 'clublam', type: 'guide', lvl: 'app', pts: ['Apparel'], sport: 'Football', t: 'LAM A-clubs: cast talent who looks local or regional', s: 'Applies to all ages, genders and brands', views: 'all', imgs: [], topic: 'Casting', local: ['Latin America'], repl: 'Football talent selection',  ver: 'v1', date: '14 Oct 2026', src: 'APP on-model guide p.186' }];
 const SPORTDIV = { Football: ['Football'], Running: ['Running'], Basketball: ['Specialty sports'], Motorsport: ['Specialty sports'], 'Padel & Tennis': ['Specialty sports'], Golf: ['Specialty sports'], 'Training & Yoga': ['Specialty sports'], Outdoor: ['Outdoor (Terrex)'], Skateboarding: ['Originals'] }; /* FTW guide: Football sits under Sport (p.8), skateboarding under Originals (p.48) */
 const HIST = {
   tucked: [['v3', '28 Nov 2026', 'Football digital owner', 'Added a Don\'t image slot'], ['v2', '12 Nov 2026', 'Footwear digital owner', 'Locked it'], ['v1', '14 Oct 2026', 'Footwear digital owner', 'Created from the FTW guide']],
@@ -71,6 +71,12 @@ const REGIONS = [['Europe', ['Austria', 'Belgium', 'Bulgaria', 'Croatia', 'Czech
 const REG_OF = {}; REGIONS.forEach(([rg, cs]) => cs.forEach(c => { REG_OF[c] = rg; }));
 const LAT = REGIONS[2][1];
 const DEF_MKT = 'Japan';
+/* Taxonomy 5.1, 5.3, 5.7, 5.8 */
+const PGROUPS = { Apparel: { Tops: ['T-shirt', 'Long sleeve', 'Polo', 'Jersey', 'Hoodie', 'Jacket', 'Vest', 'Coat', 'Sports bra', 'Base layer', 'Bath robe'], Bottoms: ['Shorts', 'Pants', 'Tights', 'Skirt'], 'Full body': ['Dress', 'Set', 'One-piece', 'Swimwear'] },
+  Accessories: { Bags: ['Small bag', 'Large bag', 'Duffel', 'Racket bag', 'Golf bag', 'Trolley'], Headwear: ['Cap', 'Beanie', 'Hair band'], Socks: [], Gloves: [], Balls: [] } };
+const TECH = ['Boost', 'Gore-Tex', 'Climacool', 'Clima365', 'Climaproof', 'Climawarm', 'RAIN.RDY', 'Reflective', 'Glow', 'LED', 'Velcro', 'BOA', 'Soft sole', 'Waterproof', 'Reversible', 'Back print', 'Packable'];
+const TECH_MAP = { Reflective: 'Reflective / glow', Glow: 'Reflective / glow', LED: 'LED lights', Reversible: 'Two designs' };
+const TIERS_BY_CH = { eCom: ['Tier 1 Campaign', 'Tier 2', 'Tier 3'], Wholesale: [] };
 const mkParts = mk => { const full = REGIONS.filter(([rg, cs]) => cs.length > 1 && cs.every(c => mk.includes(c)));
   return full.map(x => x[0]).concat(mk.filter(c => !full.some(([, cs]) => cs.includes(c)))); };
 const mkLabel = mk => { const p = mkParts(mk); return !p.length ? 'Global' : p.length <= 2 ? p.join(' and ') : p.slice(0, 2).join(', ') + ' +' + (p.length - 2); };
@@ -121,8 +127,8 @@ function clean(n, prev) {
   return n;
 }
 const RESET = { mkts: [DEF_MKT], grp: null, gen: null, fit: null, wear: null, who: null, tier: 'Tier 3', aud: null, mkt: 'All markets', topic: null, scope: null, div: null, season: 'SS27', made: null, feat: null, pcat: null, sl: null, dtype: null };
-const fits = (r, S) => (!S.stat || S.stat === 'Published') && (!S.grp || grpOf(r) === S.grp) && (!S.own || ownerOf(r) === S.own) && (!S.srcf || srcOf(r) === S.srcf) && (!S.topic || r.topic === S.topic) && (!S.feat || !r.feat || r.feat === S.feat) && (!S.scope || (S.scope === 'Local') === !!r.local)
-  && (!r.aud || !S.aud || r.aud.includes(S.aud)) && (!r.season || !S.season || r.season === S.season) && (!r.div || !S.div || r.div.includes(S.div))
+const fits = (r, S) => (!S.conf || S.conf === 'No') && (!S.stat || S.stat === 'Published') && (!S.grp || grpOf(r) === S.grp) && (!S.own || ownerOf(r) === S.own) && (!S.srcf || srcOf(r) === S.srcf) && (!S.topic || r.topic === S.topic) && (!S.feat || !r.feat || r.feat === (TECH_MAP[S.feat] || S.feat)) && (!S.scope || (S.scope === 'Local') === !!r.local)
+  && (!r.aud || !S.aud || r.aud.includes(S.aud)) && (S.season === 'Evergreen' ? !r.season : (!r.season || !S.season || r.season === S.season)) && (!r.div || !S.div || r.div.includes(S.div))
   && (!r.local || (S.mkts ? S.mkts.some(m => r.local.includes(m) || (r.local.includes('Latin America') && LAT.includes(m))) : (!['Japan', 'South Korea', 'Latin America'].includes(S.mkt) || r.local.includes(S.mkt))));
 const scopeLine = S => [S.tier || 'All tiers', S.aud || 'All consumers', S.mkt].concat(['scope', 'div', 'season', 'made', 'topic', 'feat', 'pcat', 'sl', 'dtype'].map(k => S[k]).filter(Boolean)).join(' · ');
 /* Every filter starts with an "All …" option, like Market. */
@@ -191,6 +197,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-glob{border-bottom:1px solid var(--gray-100)}.vf-glob input{accent-color:var(--black)}',
 '.vf-from{width:128px;flex:none;margin-left:24px;font-size:13px;color:var(--gray-600);white-space:nowrap}',
 '.pt-top nav,.pt-top ol,.pt-top li,.pt-top a,.pt-top button{white-space:nowrap}.pt-top>.pt-meta{text-align:right;min-width:0}',
+'.vf-repl{display:block;margin-top:2px;font-size:13px;color:var(--gray-700)}',
 '@media (prefers-reduced-motion:reduce){.vf-chv{transition:none}}'].join(''); document.head.appendChild(st); } } catch (e) {}
 try { if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = '.pt-lk{display:inline-flex;align-items:center;margin-left:6px;color:var(--gray-700);vertical-align:-1px}.pt-lk svg{flex:none}.pt-ic,.pt-ic.sel,.pt-ic.hard{background:var(--gray-100)!important;color:var(--gray-700)!important;box-shadow:none!important}.pt-r .pt-th{min-width:120px;justify-content:flex-end}.pt-r>.pt-th{margin-left:16px}'; document.head.appendChild(st); } } catch (e) {}
 /* Real PDF images only where they match: Product on white, football boots. Everything else is a grey placeholder. */
@@ -206,7 +213,7 @@ const roleCls = r => r === 'Do' ? 'pt-role pt-do' : r === "Don't" ? 'pt-role pt-
 const Ph = ({ size = 20 }) => h('div', { className: 'pt-ph' }, h(A.Icon, { name: 'image', size, label: 'Image to add' }));
 const Thumbs = ({ r }) => h('div', { className: 'pt-th' }, r.imgs.map(([k, role], i) => h('figure', { key: i }, h(Ph), h('span', { className: roleCls(role) }, role))));
 const Row = ({ r, extra, go }) => h('button', { className: 'pt-r', onClick: () => go({ g: r.id, scr: 'detail', tab: 'overview' }) },
-  h(Ic, { r }), h('span', { className: 'pt-rt' }, h('b', null, r.t, isLk(r) ? h(LkTag) : null), h('span', null, r.s, extra ? ' · ' : '', extra ? h('strong', null, extra) : null)),
+  h(Ic, { r }), h('span', { className: 'pt-rt' }, h('b', null, r.t, isLk(r) ? h(LkTag) : null), h('span', null, r.s, extra ? ' · ' : '', extra ? h('strong', null, extra) : null), r.repl && r.local ? h('span', { className: 'vf-repl' }, r.local.join(', ') + ' version · replaces "' + r.repl + '"') : null),
   h('span', { className: 'vf-from' }, 'from ' + LV[r.lvl]), h(Thumbs, { r }));
 const Chips = ({ items, cur, onPick, multi, stat }) => h('div', { className: 'pt-chips' }, items.map(it => {
   const v = it.v || it, on = multi ? (cur || []).includes(v) : cur === v, st = stat ? stat(v) : null, off = st && st.off && !on;
@@ -334,9 +341,9 @@ function Sec({ S, set, k, title, value, tip, onClear, children }) {
     open ? h('div', { className: 'vf-body' }, children) : null);
 }
 /* Facet with values: only values with guidelines here; the current pick always stays. */
-function Facet({ S, set, k, title, all, vals, tip, tag }) {
+function Facet({ S, set, k, title, all, vals, tip, tag, always }) {
   const cnt = v => nIn(S, { [k]: v });
-  const keep = vals.filter(v => S[k] === v || cnt(v) > 0);
+  const keep = vals.filter(v => always || S[k] === v || cnt(v) > 0);
   if (keep.length < 2 && !S[k]) return null;
   const items = all ? [all].concat(keep) : keep;
   return h(Sec, { S, set, k, title, tip, value: S[k] || all, onClear: S[k] ? () => set({ [k]: null }) : null },
@@ -432,20 +439,23 @@ function TreePanel({ S, go, set }) {
     h('div', { className: 'vf-rf' }, h('span', { className: 'vf-lbl', style: { margin: 0 } }, 'Refine'), h('button', { type: 'button', className: 'vf-clr', onClick: () => set(Object.assign({}, RESET, { closed: S.closed, addOpen: false })) }, 'Reset filters')),
     S.note ? h('div', { style: { margin: '8px 0' } }, h(A.InlineMessage, { type: 'info' }, S.note)) : null,
     h(MarketF, { S, set }),
-    h(Facet, { S, set, k: 'season', title: 'Season', all: 'All seasons', vals: ['SS27', 'FW26'], tip: 'Starts on the current season, SS27. Seasons with no guidelines are hidden.' }),
+    h(Facet, { S, set, k: 'season', title: 'Season', all: 'All seasons', vals: ['SS27', 'FW26', 'Evergreen'], tip: 'Starts on the current season, SS27. Evergreen: guidelines with no season, they apply in every season.' }),
     h(Facet, { S, set, k: 'gen', title: 'Gender', all: 'All', vals: ['Women', 'Men', 'Unisex'] }),
     h(Facet, { S, set, k: 'aud', title: 'Age group', all: 'All', vals: ['Adult', 'Teen', 'Junior', 'Kids', 'Infant'] }),
     S.pt === 'Apparel' && om ? h(Facet, { S, set, k: 'fit', title: 'Fit', all: 'All', vals: ['Fitted', 'Skinny', 'Relaxed', 'Baggy', 'Oversized'], tip: 'How the garment sits. Apparel only.' }) : null,
     om ? h(Facet, { S, set, k: 'wear', title: 'Wearer', all: 'All', vals: ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive'], tip: 'Who it is made for. On-model only.' }) : null,
     h(Facet, { S, set, k: 'grp', title: 'Core group', all: 'All groups', vals: GRP }),
-    h(Facet, { S, set, k: 'tier', title: 'Tier', all: null, vals: ['Tier 3', 'Tier 2', 'Tier 1'] }),
+    h(Facet, { S, set, k: 'chan', title: 'Channel', all: 'All', vals: ['eCom', 'Wholesale'], always: true, tip: 'Channel sits above tier. Wholesale tiers: to confirm (taxonomy 5.7).' }),
+    S.chan === 'Wholesale' ? null : h(Facet, { S, set, k: 'tier', title: 'Tier', all: null, vals: ['Tier 3', 'Tier 2', 'Tier 1'] }),
     (() => {
       const mf = [
         PILLARS[S.cat] ? h(Facet, { key: 'pil', S, set, k: 'pil', title: 'Pillar', all: 'All', vals: PILLARS[S.cat], tip: 'Examples from the taxonomy. The product metadata holds the full list.' }) : null,
         SLINES[S.cat] ? h(Facet, { key: 'sl', S, set, k: 'sl', title: 'Sales line', all: 'All', vals: SLINES[S.cat] }) : null,
-        h(Facet, { key: 'pcat', S, set, k: 'pcat', title: 'Product type', all: 'All', vals: PCATS[S.pt] }),
-        S.pt !== 'Apparel' ? h(Facet, { key: 'feat', S, set, k: 'feat', title: 'Technology and feature', all: 'All', vals: S.pt === 'Accessories' ? ['Reflective / glow'] : FEATS }) : null,
-        h(Facet, { key: 'made', S, set, k: 'made', title: 'Made with', all: 'All', vals: ['Camera', 'GenAI', '3D / CG'] }),
+        PGROUPS[S.pt] ? h(Facet, { key: 'pgrp', S, set, k: 'pgrp', title: 'Product group', all: 'All', vals: Object.keys(PGROUPS[S.pt]), tip: 'Division › Group › Type. Footwear has no group.' }) : null,
+        h(Facet, { key: 'pcat', S, set, k: 'pcat', title: 'Product type', all: 'All', vals: S.pt === 'Footwear' ? ['Shoes', 'Boots', 'Sandals', 'Slippers'] : S.pgrp ? PGROUPS[S.pt][S.pgrp] : [].concat(...Object.values(PGROUPS[S.pt] || {})) }),
+        h(Facet, { key: 'feat', S, set, k: 'feat', title: 'Technology and feature', all: 'All', vals: TECH }),
+        h(Facet, { key: 'made', S, set, k: 'made', title: 'Production method', all: 'All', vals: ['Studio shoot', 'GenAI', 'CGI/3D'] }),
+        h(Facet, { key: 'conf', S, set, k: 'conf', title: 'Confidential', all: 'All', vals: ['No', 'Yes'], always: true, tip: 'Confidential guidelines are only visible to people with access.' }),
         h(Facet, { key: 'own', S, set, k: 'own', title: 'Owner', all: 'All', vals: ['Footwear digital owner', 'Football digital owner', 'Apparel digital owner'] }),
         h(Facet, { key: 'srcf', S, set, k: 'srcf', title: 'Source guide', all: 'All', vals: ['FTW guide', 'FTW on-model guide', 'APP on-model guide'] }),
         h(Facet, { key: 'stat', S, set, k: 'stat', title: 'Status', all: 'All', vals: ['Published', 'Draft'] }),
