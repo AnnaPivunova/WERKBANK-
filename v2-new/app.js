@@ -240,7 +240,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-banner [class*="aui-inline"],.vf-banner [class*="aui-message"],.vf-banner>div{background:var(--blue-100)!important;border-color:transparent!important;color:var(--gray-900)!important}.vf-banner svg{color:var(--blue-500)!important;fill:var(--blue-500)!important}.vf-banner b,.vf-banner strong{font-weight:400!important;color:var(--gray-900)!important}.vf-banner *{color:var(--gray-900)}',
 '.pt-detail .pt-rt>span,.pt-rt>span{font-size:13px!important;line-height:18px!important}',
 '.pt-card>p{font-size:14px!important;line-height:22px!important}.aui-tab{font-size:14px!important}',
-'.pt-th img.pt-thimg{object-fit:contain;background:#EEF0F0}.pt-big img.pt-bigimg{width:100%!important;height:100%!important;object-fit:cover!important;display:block;background:#EEF0F0}.pt-zoom{all:unset;display:block;width:100%;height:100%;cursor:zoom-in}.pt-zoom:focus-visible{box-shadow:var(--focus-ring)}.pt-th img.pt-thimg{object-fit:cover!important}.pt-lb{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px;cursor:zoom-out}.pt-lb img{max-width:92vw;max-height:82vh;object-fit:contain;background:#EEF0F0}.pt-lb p{color:#fff;font-size:14px;margin:0}.pt-lb button{position:absolute;top:16px;right:16px;background:#fff;border:0;width:36px;height:36px;font-size:20px;cursor:pointer}',
+'.pt-th img.pt-thimg{object-fit:contain;background:#EEF0F0}.pt-big img.pt-bigimg{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;display:block;background:#EBEFEF}.pt-big .pt-imgw{background:#EBEFEF}.pt-zoom{all:unset;display:block;width:100%;height:100%;cursor:zoom-in}.pt-zoom:focus-visible{box-shadow:var(--focus-ring)}.pt-th img.pt-thimg{object-fit:contain!important;object-position:center!important;background:#EBEFEF}.pt-lb{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px;cursor:zoom-out}.pt-lb img{max-width:92vw;max-height:82vh;object-fit:contain;background:#EEF0F0}.pt-lb p{color:#fff;font-size:14px;margin:0}.pt-lb button{position:absolute;top:16px;right:16px;background:#fff;border:0;width:36px;height:36px;font-size:20px;cursor:pointer}',
 '@media (prefers-reduced-motion:reduce){.vf-chv{transition:none}}'].join(''); document.head.appendChild(st); } } catch (e) {}
 try { if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = '.pt-lk{display:inline-flex;align-items:center;margin-left:6px;color:var(--gray-700);vertical-align:-1px}.pt-lk svg{flex:none}.pt-ic,.pt-ic.sel,.pt-ic.hard{background:var(--gray-100)!important;color:var(--gray-700)!important;box-shadow:none!important}.pt-r .pt-th{min-width:120px;justify-content:flex-end}.pt-r>.pt-th{margin-left:16px}'; document.head.appendChild(st); } } catch (e) {}
 /* Real PDF images only where they match: Product on white, football boots. Everything else is a grey placeholder. */
@@ -588,7 +588,7 @@ const CMPX = { cropad: { by: 'Age group', rows: [['Default', 'Adult and groups w
   t2om: { by: 'Tier', shotov: true } };
 const CmpRow = ({ r, go }) => {
   const [open, setOpen] = useState(false); const c = CMPX[r.id];
-  if (!window.PT_CMP || !c) return h(Row, { r, go });
+  if (!window.PT_CMP || !c || true) return h(Row, { r, go }); /* compare moved into the rule's own page */
   const n = c.shotov ? 1 : c.rows.filter(x => x[4]).length;
   return h('div', { className: 'cx-w' + (open ? ' open' : '') }, h(Row, { r, go }),
     h('button', { type: 'button', className: 'cx-tog', 'aria-expanded': c.shotov ? undefined : open, onClick: () => c.shotov ? go({ scr: 'shotov' }) : setOpen(!open) },
@@ -601,6 +601,17 @@ const CmpRow = ({ r, go }) => {
         img ? h('button', { type: 'button', className: 'cx-im', 'aria-label': 'Open ' + g + ' image full size', onClick: () => openLb(IMG(img), g + ' · ' + x.t) }, h('img', { src: IMG(img), alt: '' })) : h('span', { className: 'cx-im none' }));
     })) : null);
 };
+const cmpOf = id => { if (!window.PT_CMP) return null; for (const k in CMPX) { const c = CMPX[k]; if (k === id || (c.rows && c.rows.some(x => x[3] === id))) return c; } return null; };
+const OtherGroups = ({ r, c, go }) => c.shotov
+  ? h(Card, { title: 'Other tiers', tip: 'The same shot selection for other tiers. Built from the library.' }, h('p', { className: 'cx-sub' }, 'Tier 3 has no on-model still and no video. Tier 2 has both.'), h('div', { style: { marginTop: 16 } }, h(A.Button, { variant: 'secondary', size: 'small', iconRight: 'arrow-right', onClick: () => go({ scr: 'shotov' }) }, 'Open shot overview')))
+  : h(Card, { title: 'Other ' + c.by.toLowerCase() + 's', tip: 'The same topic for other ' + c.by.toLowerCase() + 's. The narrowest group wins.' },
+    h('div', { className: 'cx-exp cx-in' }, c.rows.map(([g, note, img, rid, tag]) => {
+      const x = rid && R.find(y => y.id === rid); const me = rid === r.id;
+      return h('div', { key: g, className: 'cx-g' + (x ? '' : ' mut') + (me ? ' me' : '') }, h('span', { className: 'cx-gn' }, h('b', null, g), note ? h('i', null, note) : null),
+        h('span', { className: 'cx-gt' }, x ? h(F, null, me ? h('b', null, x.t) : h('button', { type: 'button', className: 'cx-lnk', onClick: () => go({ scr: 'detail', g: rid, tab: 'others' }) }, x.t), h('span', null, x.s)) : 'Uses default'),
+        h('span', { className: 'cx-tag' }, me ? h(A.Badge, { size: 'small', type: 'neutral' }, 'This guideline') : tag ? h(A.Badge, { size: 'small', type: 'info' }, tag) : null),
+        img ? h('button', { type: 'button', className: 'cx-im', 'aria-label': 'Open ' + g + ' image full size', onClick: () => openLb(IMG(img), g + ' · ' + x.t) }, h('img', { src: IMG(img), alt: '' })) : h('span', { className: 'cx-im none' }));
+    })));
 const SOV = ['plp', 'pdp', 'medial', 'top', 'bottom', 'flt', 'blt', 'd1', 'd2', 'onmodel', 'video'];
 function ShotOv({ S, go }) {
   const vs = SOV.map(id => VIEWS.find(v => v.id === id));
@@ -625,6 +636,7 @@ try { if (!document.getElementById('cx-css')) { const st = document.createElemen
 '.cx-sub{margin:8px 0 0!important;font-size:14px;color:var(--gray-700)}.cx-tbl{overflow-x:auto;margin-top:16px}.cx-tr{display:flex;gap:3px;align-items:center;padding:12px 0;border-bottom:1px solid var(--gray-100);min-width:max-content}.cx-th{font-size:12px;font-weight:600;color:var(--gray-700);align-items:flex-end}',
 '.cx-t1{width:100px;flex:none;display:flex;flex-direction:column;font-size:14px}.cx-t1 span{font-size:12px;color:var(--gray-600)}.cx-t1 b{font-weight:600}.cx-sc{width:72px;font-size:11px;flex:none;display:flex;justify-content:center;text-align:center;padding:4px 0}.cx-sc.df{background:var(--blue-100)}',
 '.cx-sim{all:unset;width:64px;height:64px;cursor:zoom-in;background:#EEF0F0;display:block}.cx-sim img{width:64px;height:64px;object-fit:cover;display:block}.cx-x{width:64px;height:64px;text-align:center;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gray-600);border:1px dashed var(--gray-300)}',
+'.cx-in{margin:16px 0 0!important;padding:0!important;background:none!important}.cx-g.me{background:var(--gray-50);margin:0 -12px;padding:10px 12px}.cx-lnk{all:unset;cursor:pointer;font-weight:600;color:var(--blue-600)}.cx-lnk:hover{text-decoration:underline}.cx-lnk:focus-visible{box-shadow:var(--focus-ring)}.cx-im img{object-fit:contain!important;background:#EBEFEF}',
 '.cx-leg{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--gray-700)}.cx-key{width:14px;height:14px;background:var(--blue-100)}.cx-ovl{all:unset;cursor:pointer;font-size:13px;color:var(--blue-600);text-transform:none;letter-spacing:0;font-weight:400;margin-left:12px}.cx-ovl:hover{text-decoration:underline}'].join(''); document.head.appendChild(st); } } catch (e) {}
 
 function Screen(p) {
@@ -799,16 +811,18 @@ function Detail({ S, set, go }) {
   const r = R.find(x => x.id === S.g);
   const vs = r.views === 'all' ? VIEWS.filter(x => x.t3 || x.opt).map(x => x.n) : r.views.map(id => VIEWS.find(x => x.id === id).n);
   const H = hist(r);
+  const cg = cmpOf(r.id);
   return h(F, null,
     h(Top, { crumbs: (r.lvl === 'app' ? [{ label: 'Apparel', onClick: () => go({ scr: 'guides', pt: 'Apparel' }) }].concat(r.sport ? [{ label: r.sport, onClick: () => go({ scr: 'level', pt: 'Apparel', cat: r.sport, ct: null }) }] : []) : r.lvl === 'ecom' ? [{ label: 'All e-com', onClick: () => go({ scr: 'guides' }) }] : r.lvl === 'ftw' ? [{ label: 'Footwear', onClick: () => go({ scr: 'guides', pt: 'Footwear' }) }] : [{ label: 'Footwear', onClick: () => go({ scr: 'guides', pt: 'Footwear' }) }, { label: 'Football', onClick: () => go({ scr: 'level', pt: 'Footwear', cat: 'Football', ct: null }) }]).concat([{ label: r.t }]), meta: 'Topic: ' + r.topic + (MODE === 'main' ? ' · Digital · ' + r.ver + ' · ' + r.date : '') }),
-    MODE === 'main' ? h(A.Tabs, { tabs: [{ label: 'Overview', value: 'overview' }, { label: 'History', value: 'history', count: H.length }], value: S.tab, onChange: x => set({ tab: x }) }) : null,
+    MODE === 'main' ? h(A.Tabs, { tabs: [{ label: 'Overview', value: 'overview' }].concat(cg ? [{ label: cg.shotov ? 'Other tiers' : 'Other ' + cg.by.toLowerCase() + 's', value: 'others', count: cg.shotov ? 1 : cg.rows.filter(x => x[3]).length - 1 }] : []).concat([{ label: 'History', value: 'history', count: H.length }]), value: S.tab, onChange: x => set({ tab: x }) }) : null,
+    S.tab === 'others' && cg ? h(OtherGroups, { r, c: cg, go }) :
     S.tab === 'history' && MODE === 'main' ? h(Card, { title: 'Version history', right: h(A.Badge, { size: 'small', type: 'neutral' }, 'Simulated') },
       h('table', { className: 'pt-tbl' }, h('thead', null, h('tr', null, h('th', null, 'Version'), h('th', null, 'Change'), h('th', null, 'By'), h('th', null, 'Date'), h('th', null))),
         h('tbody', null, H.map(([ver, d, by, ch], i) => h('tr', { key: ver }, h('td', null, h('div', { className: 'pt-cell' }, h('span', { className: 'pt-ic' }, h(A.Icon, { name: 'history', size: 20 })), ver)), h('td', null, ch), h('td', null, by), h('td', null, d),
           h('td', { className: 'num' }, i === 0 ? h(A.Badge, { size: 'small', type: 'success' }, 'Live') : h(A.Button, { variant: 'secondary', size: 'small', iconLeft: 'undo' }, 'Restore'))))))) :
     h('div', { className: 'pt-cols' },
       h(Card, { title: 'Images', tip: 'Images are the guideline. Text supports them.' },
-        r.imgs.length ? h('div', { className: 'pt-big' }, r.imgs.map(([k, role], i) => h('figure', { key: i }, h('div', { className: 'pt-imgw' }, k ? h('button', { type: 'button', className: 'pt-zoom', 'aria-label': 'Open ' + role + ' image full size', onClick: () => openLb(IMG(k), role + ' · ' + r.t) }, h('img', { src: IMG(k), alt: role + ' example', className: 'pt-bigimg' })) : h(Ph, { size: 32 }), h('span', { className: roleCls(role) }, role)), h('figcaption', null, k ? role + ' · from the style guide' : role + ' · image to add'))))
+        r.imgs.length ? h('div', { className: 'pt-big' }, r.imgs.map(([k, role], i) => h('figure', { key: i }, h('div', { className: 'pt-imgw' }, k ? h('button', { type: 'button', className: 'pt-zoom', 'aria-label': 'Open ' + role + ' image full size', onClick: () => openLb(IMG(k), role + ' · ' + r.t) }, h('img', { src: IMG(k), alt: role + ' example', className: 'pt-bigimg' })) : h(Ph, { size: 32 }), h('span', { className: roleCls(role) }, role)), k ? null : h('figcaption', null, role + ' · image to add'))))
           : h('div', { style: { marginTop: 16 } }, h(A.InlineMessage, { type: 'default' }, 'Text only. No reference images.')),
         h('div', { className: 'pt-lbl', style: { marginTop: 32 } }, 'Description'), h('p', { style: { margin: 0, fontSize: 16, lineHeight: '22px' } }, r.s)),
       h(Card, { title: 'Applies to' },
