@@ -240,12 +240,16 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-banner [class*="aui-inline"],.vf-banner [class*="aui-message"],.vf-banner>div{background:var(--blue-100)!important;border-color:transparent!important;color:var(--gray-900)!important}.vf-banner svg{color:var(--blue-500)!important;fill:var(--blue-500)!important}.vf-banner b,.vf-banner strong{font-weight:400!important;color:var(--gray-900)!important}.vf-banner *{color:var(--gray-900)}',
 '.pt-detail .pt-rt>span,.pt-rt>span{font-size:13px!important;line-height:18px!important}',
 '.pt-card>p{font-size:14px!important;line-height:22px!important}.aui-tab{font-size:14px!important}',
-'.pt-th img.pt-thimg{object-fit:contain;background:#EEF0F0}.pt-big img.pt-bigimg{width:100%!important;height:100%!important;object-fit:contain!important;display:block;background:#EEF0F0}',
+'.pt-th img.pt-thimg{object-fit:contain;background:#EEF0F0}.pt-big img.pt-bigimg{width:100%!important;height:100%!important;object-fit:cover!important;display:block;background:#EEF0F0}.pt-zoom{all:unset;display:block;width:100%;height:100%;cursor:zoom-in}.pt-zoom:focus-visible{box-shadow:var(--focus-ring)}.pt-th img.pt-thimg{object-fit:cover!important}.pt-lb{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px;cursor:zoom-out}.pt-lb img{max-width:92vw;max-height:82vh;object-fit:contain;background:#EEF0F0}.pt-lb p{color:#fff;font-size:14px;margin:0}.pt-lb button{position:absolute;top:16px;right:16px;background:#fff;border:0;width:36px;height:36px;font-size:20px;cursor:pointer}',
 '@media (prefers-reduced-motion:reduce){.vf-chv{transition:none}}'].join(''); document.head.appendChild(st); } } catch (e) {}
 try { if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = '.pt-lk{display:inline-flex;align-items:center;margin-left:6px;color:var(--gray-700);vertical-align:-1px}.pt-lk svg{flex:none}.pt-ic,.pt-ic.sel,.pt-ic.hard{background:var(--gray-100)!important;color:var(--gray-700)!important;box-shadow:none!important}.pt-r .pt-th{min-width:120px;justify-content:flex-end}.pt-r>.pt-th{margin-left:16px}'; document.head.appendChild(st); } } catch (e) {}
 /* Real PDF images only where they match: Product on white, football boots. Everything else is a grey placeholder. */
 const NOTFB = ['refl', 'wpd'];
 const viewImg = v => v.img || null; // real PDF images (FTW guide, Shot Overview Guide)
+const openLb = (src, cap) => { const prev = document.activeElement; const d = document.createElement('div'); d.className = 'pt-lb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', cap);
+  const close = () => { d.remove(); document.removeEventListener('keydown', key); if (prev && prev.focus) prev.focus(); }; const key = e => { if (e.key === 'Escape') close(); };
+  const im = document.createElement('img'); im.src = src; im.alt = cap; const c = document.createElement('p'); c.textContent = cap; const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Close'); b.textContent = '×';
+  d.append(b, im, c); d.addEventListener('click', close); document.addEventListener('keydown', key); document.body.appendChild(d); b.focus(); };
 const pool = q => scopeRules(Object.assign({ pt: 'Footwear' }, q));
 const missing = R.filter(r => r.type !== 'sel' && (!r.imgs.length || r.imgs.some(i => !i[0])));
 
@@ -759,7 +763,7 @@ function Detail({ S, set, go }) {
           h('td', { className: 'num' }, i === 0 ? h(A.Badge, { size: 'small', type: 'success' }, 'Live') : h(A.Button, { variant: 'secondary', size: 'small', iconLeft: 'undo' }, 'Restore'))))))) :
     h('div', { className: 'pt-cols' },
       h(Card, { title: 'Images', tip: 'Images are the guideline. Text supports them.' },
-        r.imgs.length ? h('div', { className: 'pt-big' }, r.imgs.map(([k, role], i) => h('figure', { key: i }, h('div', { className: 'pt-imgw' }, k ? h('img', { src: IMG(k), alt: role + ' example', className: 'pt-bigimg' }) : h(Ph, { size: 32 }), h('span', { className: roleCls(role) }, role)), h('figcaption', null, k ? role + ' · from the style guide' : role + ' · image to add'))))
+        r.imgs.length ? h('div', { className: 'pt-big' }, r.imgs.map(([k, role], i) => h('figure', { key: i }, h('div', { className: 'pt-imgw' }, k ? h('button', { type: 'button', className: 'pt-zoom', 'aria-label': 'Open ' + role + ' image full size', onClick: () => openLb(IMG(k), role + ' · ' + r.t) }, h('img', { src: IMG(k), alt: role + ' example', className: 'pt-bigimg' })) : h(Ph, { size: 32 }), h('span', { className: roleCls(role) }, role)), h('figcaption', null, k ? role + ' · from the style guide' : role + ' · image to add'))))
           : h('div', { style: { marginTop: 16 } }, h(A.InlineMessage, { type: 'default' }, 'Text only. No reference images.')),
         h('div', { className: 'pt-lbl', style: { marginTop: 32 } }, 'Description'), h('p', { style: { margin: 0, fontSize: 16, lineHeight: '22px' } }, r.s)),
       h(Card, { title: 'Applies to' },
