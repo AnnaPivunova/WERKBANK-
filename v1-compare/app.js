@@ -265,6 +265,7 @@ const Row = ({ r, extra, go }) => h('button', { className: 'pt-r', onClick: () =
   h('span', { className: 'vf-from' }, 'from ' + LV[r.lvl]), h(Thumbs, { r }));
 const Chips = ({ items, cur, onPick, multi, stat }) => h('div', { className: 'pt-chips' }, items.map(it => {
   const v = it.v || it, on = multi ? (cur || []).includes(v) : cur === v, st = stat ? stat(v) : null, off = st && st.off && !on;
+  if (off) return null; /* options you can't pick are removed, not greyed */
   return h(A.Pill, { key: v, size: 'small', icon: it.icon || (on ? 'check' : undefined), selected: on, disabled: off || undefined, title: off ? v + ': ' + st.off : undefined, className: off ? 'pt-off' : undefined, onClick: () => { if (!off) onPick(v); } },
     v, st ? h('span', { className: 'pt-cnt' }, st.n) : null);
 }));
@@ -537,22 +538,22 @@ function FilterBar({ S, go, set }) {
   /* V2: same facets and logic as V1, as one bar of quiet dropdowns. Counts only inside the open menu. */
   const n = q => { const T = Object.assign({}, S, q); return scopeRules(T).filter(r => fits(r, T)).length; };
   const dd = (key, label, options, value, onChange, disabled) => h('div', { key, className: 'pt-sel vf-bfield', style: { width: 170 } }, h(A.Select, { label, size: 'small', options, value: value == null ? '' : value, onChange, disabled }));
-  const fac = (k, label, all, vals) => dd(k, label, (all ? [{ value: '', label: optL(all, n({ [k]: null })) }] : []).concat(vals.filter(v => S[k] === v || n({ [k]: v }) > 0).map(v => ({ value: v, label: optL(v, n({ [k]: v })) }))), S[k] || (all ? '' : vals[0]), v => set({ [k]: v || null }));
+  const fac = (k, label, all, vals) => !vals.some(v => S[k] === v || n({ [k]: v }) > 0) ? null : dd(k, label, (all ? [{ value: '', label: optL(all, n({ [k]: null })) }] : []).concat(vals.filter(v => S[k] === v || n({ [k]: v }) > 0).map(v => ({ value: v, label: optL(v, n({ [k]: v })) }))), S[k] || (all ? '' : vals[0]), v => set({ [k]: v || null }));
   const om = S.ct === 'om' || S.ct === 'vid';
   const tb = S.tpcBy || {}, curT = S.subj ? (tb[S.subj] || 'all') : '';
   const pool0 = scopeRules(S).filter(r => fits(r, S));
   const mk = S.mkts && S.mkts.length ? S.mkts[0] : '';
   const main = [
     dd('pt', 'Division', PTYPES.map(p => ({ value: p.v, label: optL(p.v, n({ pt: p.v, cat: null, ct: null })) })), S.pt, x => go({ pt: x, cat: null, ct: null, scr: 'guides' })),
-    dd('cat', 'Sport', [{ value: '', label: optL('All sports', n({ cat: null, ct: null })) }].concat(CATS[S.pt].map(c => ({ value: c, label: optL(c, n({ cat: c, ct: null })) }))), S.cat || '', x => go(x ? { cat: x, ct: null, scr: 'level' } : { cat: null, ct: null, scr: 'guides' })),
-    dd('ct', 'Content type', [{ value: '', label: optL('All content types', n({ ct: null })) }].concat(ctFor(S.pt).map(t => ({ value: t.id, label: optL((t.med === 'Imagery' ? 'Image' : t.med) + ' · ' + t.n, n({ ct: t.id })) }))), S.ct || '', x => go({ ct: x || null, scr: S.cat ? 'level' : 'guides' })),
+    dd('cat', 'Sport', [{ value: '', label: optL('All sports', n({ cat: null, ct: null })) }].concat(CATS[S.pt].filter(c => S.cat === c || n({ cat: c, ct: null }) > 0).map(c => ({ value: c, label: optL(c, n({ cat: c, ct: null })) }))), S.cat || '', x => go(x ? { cat: x, ct: null, scr: 'level' } : { cat: null, ct: null, scr: 'guides' })),
+    dd('ct', 'Content type', [{ value: '', label: optL('All content types', n({ ct: null })) }].concat(ctFor(S.pt).filter(t => S.ct === t.id || n({ ct: t.id }) > 0).map(t => ({ value: t.id, label: optL((t.med === 'Imagery' ? 'Image' : t.med) + ' · ' + t.n, n({ ct: t.id })) }))), S.ct || '', x => go({ ct: x || null, scr: S.cat ? 'level' : 'guides' })),
     dd('mkt', 'Market', [{ value: '', label: optL('Global', null) }].concat([].concat(...REGIONS.map(r => r[1])).map(c => ({ value: c, label: optL(c, null) }))), mk, x => set({ mkts: x ? [x] : [] })),
     fac('season', 'Season', 'All seasons', ['SS27', 'FW26', 'Evergreen']),
     fac('gen', 'Gender', 'All', ['Women', 'Men', 'Unisex']),
     fac('aud', 'Age group', 'All', ['Adult', 'Teen', 'Junior', 'Kids', 'Infant']),
     dd('subj', 'Subject', [{ value: '', label: optL('All', nIn(S, { subj: null })) }].concat(SUBJ.map(x => x[0]).filter(x => S.subj === x || nIn(S, { subj: x }) > 0).map(x => ({ value: x, label: optL(x, nIn(S, { subj: x })) }))), S.subj || '', x => set({ subj: x || null })),
     S.subj ? dd('tpc', 'Topic', [{ value: 'all', label: optL('All', pool0.length) }].concat(STOPICS[S.subj].concat(['Tech specs']).map(t => [t, pool0.filter(r => stOf(r)[1] === t).length]).filter(x => x[1]).map(([t, c]) => ({ value: t, label: optL(t, c) }))), curT, x => set({ tpcBy: Object.assign({}, tb, { [S.subj]: x }) }))
-      : dd('tpc', 'Topic', [{ value: '', label: 'Pick a subject first' }], '', () => {}, true),
+      : null,
     fac('chan', 'Channel', 'All', ['eCom', 'Wholesale']),
     S.chan === 'Wholesale' ? null : fac('tier', 'Tier', null, ['Tier 3', 'Tier 2', 'Tier 1'])];
   const more = [
