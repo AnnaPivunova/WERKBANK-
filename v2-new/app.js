@@ -604,40 +604,37 @@ const CmpRow = ({ r, go }) => {
 if (window.PT_CMP && !R.some(x => x.id === 'shotsel')) R.push({ id: 'shotsel', type: 'sel', lvl: 'ftw', t: 'Shot selection: which shots to take', s: '9 shots by default. Tier and technology can add shots', views: 'all', imgs: [['plp', 'Do'], ['d1', 'Do']], topic: 'Shot selection', ver: 'v1', date: '14 Oct 2026', src: 'Shot Overview Guide p.4-5' });
 if (window.PT_CMP) ST_ID.shotsel = ['Shot', 'Shot selection'];
 const cmpOf = id => { if (!window.PT_CMP) return null; for (const k in CMPX) { const c = CMPX[k]; if (k === id || (c.rows && c.rows.some(x => x[3] === id))) return c; } return null; };
-const OtherGroups = ({ r, c, go }) => c.shotov
-  ? h(Card, { title: 'Other tiers', tip: 'The same shot selection for other tiers. Built from the library.' }, h('p', { className: 'cx-sub' }, 'Tier 3 has no on-model still and no video. Tier 2 has both.'), h('div', { style: { marginTop: 16 } }, h(A.Button, { variant: 'secondary', size: 'small', iconRight: 'arrow-right', onClick: () => go({ scr: 'detail', g: 'shotsel', tab: 'vars', vax: 'Tier' }) }, 'Open shot selection variations')))
-  : h(Card, { title: 'Other ' + c.by.toLowerCase() + 's', tip: 'The same topic for other ' + c.by.toLowerCase() + 's. The narrowest group wins.' },
-    h('div', { className: 'cx-exp cx-in' }, c.rows.map(([g, note, img, rid, tag]) => {
-      const x = rid && R.find(y => y.id === rid); const me = rid === r.id;
-      return h('div', { key: g, className: 'cx-g' + (x ? '' : ' mut') + (me ? ' me' : '') }, h('span', { className: 'cx-gn' }, h('b', null, g), note ? h('i', null, note) : null),
-        h('span', { className: 'cx-gt' }, x ? h(F, null, me ? h('b', null, x.t) : h('button', { type: 'button', className: 'cx-lnk', onClick: () => go({ scr: 'detail', g: rid, tab: 'others' }) }, x.t), h('span', null, x.s)) : 'Uses default'),
-        h('span', { className: 'cx-tag' }, me ? h(A.Badge, { size: 'small', type: 'neutral' }, 'This guideline') : tag ? h(A.Badge, { size: 'small', type: 'info' }, tag) : null),
-        img ? h('button', { type: 'button', className: 'cx-im', 'aria-label': 'Open ' + g + ' image full size', onClick: () => openLb(IMG(img), g + ' · ' + x.t) }, h('img', { src: IMG(img), alt: '' })) : h('span', { className: 'cx-im none' }));
-    })));
-
+/* One Variations tab for every rule that has variations (compare prototype). Same header, same "Compare by", same neutral tags. */
+const VTag = ({ t }) => t ? h('span', { className: 'vx-tag' }, t) : null;
+const VHead = ({ axes, ax, set }) => h('div', { className: 'vx-hd' }, h('span', { className: 'vx-l' }, 'Compare by'),
+  axes.length > 1 ? h('div', { className: 'pt-sel vf-tsel cx-ax' }, h(A.Select, { 'aria-label': 'Compare by', size: 'small', value: ax, onChange: v => set({ vax: v }), options: axes.map(k => ({ value: k, label: k })) })) : h('span', { className: 'vx-one' }, ax));
+const OtherGroups = ({ r, c, go }) => h(Card, { title: 'Variations', right: h(VHead, { axes: [c.by], ax: c.by }) },
+  h('div', { className: 'vx-list' }, c.rows.map(([g, note, img, rid, tag]) => {
+    const x = rid && R.find(y => y.id === rid); const me = rid === r.id;
+    return h('div', { key: g, className: 'vx-r' + (x ? '' : ' mut') + (me ? ' me' : '') },
+      h('div', { className: 'vx-g' }, h('b', null, g), note ? h('span', null, note) : null),
+      h('div', { className: 'vx-t' }, x ? h(F, null, me ? h('b', null, x.t) : h('button', { type: 'button', className: 'cx-lnk', onClick: () => go({ scr: 'detail', g: rid, tab: 'others' }) }, x.t), h('span', null, x.s)) : h('span', null, 'Uses default')),
+      h('div', null, h(VTag, { t: me ? 'This guideline' : tag })),
+      img ? h('button', { type: 'button', className: 'cx-im', 'aria-label': 'Open ' + g + ' image full size', onClick: () => openLb(IMG(img), g + ' · ' + x.t) }, h('img', { src: IMG(img), alt: '' })) : h('span', null));
+  })));
 /* Variations tab (compare prototype only). Facts: Shot Overview Guide p.4-5: Tier 2 adds on-model still + video; Reflective / glow adds lateral reflective + detail 4. */
 const VCOLS = [['plp', 'PLP lateral', 'plp'], ['pdp', 'PDP lateral', 'pdp'], ['medial', 'Side medial', 'medial'], ['top', 'Top', 'top'], ['bottom', 'Bottom', 'bottom'], ['flt', 'Front lateral top', 'flt'], ['blt', 'Back lateral top', 'blt'], ['d1', 'Detail 1', 'd1'], ['d2', 'Detail 2', 'd2'], ['onmodel', 'On-model still', 'onmodel'], ['video', 'On-model video', null], ['refl', 'Lateral reflective', 'refl'], ['d4', 'Detail 4 reflective', 'refl2']];
 const BASE = ['plp', 'pdp', 'medial', 'top', 'bottom', 'flt', 'blt', 'd1', 'd2'];
-const VAX = { Tier: { word: 'tiers', rows: [['Tier 3', 'Default · this rule', BASE], ['Tier 2', 'Adds to default', BASE.concat(['onmodel', 'video'])], ['Tier 1', 'Uses default', null]] },
-  Technology: { word: 'technologies', rows: [['No technology', 'Default · this rule', BASE], ['Reflective / glow', 'Adds to default', BASE.concat(['refl', 'd4'])]] } };
+const VAX = { Tier: { word: 'tiers', rows: [['Tier 3', 'Default', BASE], ['Tier 2', 'Adds to default', BASE.concat(['onmodel', 'video'])], ['Tier 1', '', null]] },
+  Technology: { word: 'technologies', rows: [['No technology', 'Default', BASE], ['Reflective / glow', 'Adds to default', BASE.concat(['refl', 'd4'])]] } };
 const Variations = ({ S, set }) => {
   const ax = VAX[S.vax] ? S.vax : 'Tier', A0 = VAX[ax];
   const on = A0.rows.filter(x => x[2]);
-  const diff = id => on.some(x => x[2].includes(id)) && !on.every(x => x[2].includes(id));
-  const cols = VCOLS.filter(c => on.some(x => x[2].includes(c[0])));
-  const cell = (c, row) => { const d = diff(c[0]) ? ' df' : '';
-    if (!row[2]) return null;
-    if (!row[2].includes(c[0])) return h('div', { key: c[0], className: 'cx-sc' + d }, h('span', { className: 'cx-x' }, 'Not used'));
-    return h('div', { key: c[0], className: 'cx-sc' + d }, c[2] ? h('button', { type: 'button', className: 'cx-sim', 'aria-label': 'Open ' + c[1] + ' full size', onClick: () => openLb(IMG(c[2]), row[0] + ' · ' + c[1]) }, h('img', { src: IMG(c[2]), alt: c[1] })) : h('div', { className: 'cx-sim' }, h(Ph, { size: 20 }))); };
-  const nd = on.length > 1 ? cols.filter(c => diff(c[0])).map(c => c[1]) : [];
-  return h(Card, { title: 'Variations', tip: 'The same rule for other groups. A variation adds shots to this rule or replaces it.',
-      right: h('div', { className: 'cx-axw' }, h('span', { className: 'cx-axl' }, 'Compare by'), h('div', { className: 'pt-sel vf-tsel cx-ax' }, h(A.Select, { 'aria-label': 'Compare by', size: 'small', value: ax, onChange: v => set({ vax: v }), options: Object.keys(VAX).map(k => ({ value: k, label: optL(k, VAX[k].rows.filter(x => x[2] && x[1] !== 'Default · this rule').length) })) }))) },
-    h('p', { className: 'cx-sub' }, 'Set for Footwear. Tier and Technology can add shots. Age group and Market: no differences.'),
-    h('p', { className: 'cx-sub cx-key2' }, 'Rows: ' + A0.word + '. Columns: shots. ', h('span', { className: 'cx-key' }), ' Shots that differ' + (nd.length ? ': ' + nd.join(', ') : '') + '.'),
-    h('div', { className: 'cx-tbl' },
-      h('div', { className: 'cx-tr cx-th' }, h('div', { className: 'cx-t1' }, ax), cols.map(c => h('div', { key: c[0], className: 'cx-sc' + (diff(c[0]) ? ' df' : '') }, c[1]))),
-      A0.rows.map(row => h('div', { key: row[0], className: 'cx-tr' + (row[2] ? '' : ' mut') }, h('div', { className: 'cx-t1' }, h('b', null, row[0]), h('span', null, row[1])), row[2] ? cols.map(c => cell(c, row)) : h('div', { className: 'cx-ud' }, 'Same shots as the default'))))
-  );
+  const def = on[0][2];
+  const all = VCOLS.filter(c => on.some(x => x[2].includes(c[0])));
+  const cols = all.filter(c => !def.includes(c[0])).concat(all.filter(c => def.includes(c[0]))); /* shots that differ first, so they never hide behind a scroll */
+  const cell = (c, row) => row[2].includes(c[0]) ? (def.includes(c[0]) ? h(A.Icon, { name: 'check', size: 16 }) : h('b', { className: 'vx-add' }, 'Added')) : h('span', { className: 'vx-no' }, '–');
+  return h(Card, { title: 'Variations', right: h(VHead, { axes: Object.keys(VAX), ax, set }) },
+    h('div', { className: 'cx-tbl' }, h('table', { className: 'vx-tb' },
+      h('thead', null, h('tr', null, h('th', { className: 'vx-c1' }, ax), cols.map(c => h('th', { key: c[0] },
+        h('button', { type: 'button', className: 'vx-th', 'aria-label': 'Open ' + c[1] + ' full size', disabled: !c[2], onClick: () => c[2] && openLb(IMG(c[2]), c[1]) }, c[2] ? h('img', { src: IMG(c[2]), alt: '' }) : h(Ph, { size: 18 })), h('span', null, c[1]))))),
+      h('tbody', null, A0.rows.map(row => h('tr', { key: row[0], className: row[2] ? '' : 'mut' }, h('td', { className: 'vx-c1' }, h('b', null, row[0]), h(VTag, { t: row[1] })),
+        row[2] ? cols.map(c => h('td', { key: c[0] }, cell(c, row))) : h('td', { colSpan: cols.length, className: 'vx-ud' }, 'Same shots as the default')))))));
 };
 const SOV = ['plp', 'pdp', 'medial', 'top', 'bottom', 'flt', 'blt', 'd1', 'd2', 'onmodel', 'video'];
 function ShotOv({ S, go }) {
@@ -665,6 +662,13 @@ try { if (!document.getElementById('cx-css')) { const st = document.createElemen
 '.cx-sim{all:unset;width:64px;height:64px;cursor:zoom-in;background:#EEF0F0;display:block}.cx-sim img{width:64px;height:64px;object-fit:cover;display:block}.cx-x{width:64px;height:64px;text-align:center;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gray-600);border:1px dashed var(--gray-300)}',
 '.cx-in{margin:16px 0 0!important;padding:0!important;background:none!important}.cx-g.me{background:var(--gray-50);box-shadow:-12px 0 0 var(--gray-50),12px 0 0 var(--gray-50)}.cx-lnk{all:unset;cursor:pointer;font-weight:600;color:var(--gray-900);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}.cx-lnk:hover{text-decoration-color:currentColor}.cx-lnk:focus-visible{box-shadow:var(--focus-ring)}.cx-im img{object-fit:contain!important;background:#EBEFEF}',
 '.cx-axw{display:flex;align-items:center;gap:4px}.cx-axl{font-size:13px;color:var(--gray-600)}.cx-ax{width:auto!important;margin-left:0!important}.cx-key{border:1px solid var(--blue-300,#B2CCFF)}.cx-key2{display:flex;align-items:center;gap:6px;margin-top:4px!important}.cx-tr.mut{color:var(--gray-600)}.cx-tr.mut b{font-weight:400}.cx-ud{font-size:13px;color:var(--gray-600)}',
+'.vx-hd{display:flex;align-items:center;gap:6px;font-size:13px}.vx-l{color:var(--gray-600)}.vx-one{color:var(--gray-900);padding:0 8px}',
+'.vx-tag{display:inline-block;font-size:12px;line-height:20px;padding:0 8px;border-radius:10px;background:var(--gray-100);color:var(--gray-700);white-space:nowrap}',
+'.vx-list{margin-top:16px}.vx-r{display:grid;grid-template-columns:minmax(120px,180px) minmax(0,1fr) auto 56px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--gray-100);font-size:13px}.vx-r:last-child{border-bottom:0}',
+'.vx-g,.vx-t{display:flex;flex-direction:column;gap:2px;min-width:0}.vx-g b,.vx-t b{font-weight:600;font-size:14px}.vx-g span,.vx-t span{color:var(--gray-600)}.vx-r.mut{color:var(--gray-600)}.vx-r.mut b{font-weight:400}.vx-r.me{background:var(--gray-50);box-shadow:-12px 0 0 var(--gray-50),12px 0 0 var(--gray-50)}',
+'.vx-tb{border-collapse:collapse;margin-top:16px;min-width:100%}.vx-tb th{vertical-align:top;padding:0 4px 12px;font-size:12px;font-weight:600;color:var(--gray-700);text-align:center;width:72px}.vx-tb th span{display:block;margin-top:6px;line-height:16px}',
+'.vx-tb th.vx-c1,.vx-tb td.vx-c1{text-align:left;width:130px;padding-left:0}.vx-tb th.vx-c1{vertical-align:bottom;font-size:13px;color:var(--gray-900)}.vx-th{all:unset;display:block;width:64px;height:64px;margin:0 auto;background:#EBEFEF;cursor:zoom-in}.vx-th img{width:64px;height:64px;object-fit:contain;display:block}.vx-th:focus-visible{box-shadow:var(--focus-ring)}.vx-th:disabled{cursor:default;display:flex;align-items:center;justify-content:center}',
+'.vx-tb td{border-top:1px solid var(--gray-100);padding:14px 4px;text-align:center;font-size:13px;height:28px}.vx-tb td.vx-c1 b{display:block;font-weight:600;font-size:14px;margin-bottom:4px}.vx-tb tr.mut td{color:var(--gray-600)}.vx-tb tr.mut b{font-weight:400}.vx-tb td.vx-ud{text-align:left}.vx-add{font-weight:600}.vx-no{color:var(--gray-400)}',
 '.cx-leg{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--gray-700)}.cx-key{width:14px;height:14px;background:var(--blue-100)}.cx-ovl{all:unset;cursor:pointer;font-size:13px;color:var(--gray-900);text-decoration:underline;text-underline-offset:3px;text-transform:none;letter-spacing:0;font-weight:400;margin-left:12px}.cx-ovl:hover{text-decoration:underline}'].join(''); document.head.appendChild(st); } } catch (e) {}
 
 function Screen(p) {
@@ -756,7 +760,7 @@ function Applies({ S, set, go, lvls, title }) {
         const shown = cur === 'all' ? tps.flatMap(x => x[1]) : rs.filter(x => stOf(x)[1] === cur);
         const pick = tps.length > 1 ? h('div', { className: 'pt-sel vf-tsel' }, h(A.Select, { 'aria-label': sj + ' topic', size: 'small', value: cur, onChange: v => set({ tpcBy: Object.assign({}, tb, { [sj]: v }) }),
           options: [{ value: 'all', label: optL('All topics', rs.length) }].concat(tps.map(([t, xs]) => ({ value: t, label: optL(t, xs.length) }))) })) : h('span', { className: 'vf-one' }, tps[0][0]);
-        return h('section', { key: sj, className: 'vf-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, shown.length === rs.length ? rs.length : shown.length + ' of ' + rs.length), window.PT_CMP && sj === 'Shot' && S.cat === 'Football' ? h('button', { type: 'button', className: 'cx-ovl', onClick: () => go({ scr: 'detail', g: 'shotsel', tab: 'vars' }) }, 'Shot selection variations') : null, pick),
+        return h('section', { key: sj, className: 'vf-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, shown.length === rs.length ? rs.length : shown.length + ' of ' + rs.length), pick),
           shown.map(x => h(CmpRow, { key: x.id, r: x, go })));
       }) : EmptyNote('No guidelines for these filters.'));
   }
@@ -842,9 +846,9 @@ function Detail({ S, set, go }) {
   const cg = cmpOf(r.id);
   return h(F, null,
     h(Top, { crumbs: (r.lvl === 'app' ? [{ label: 'Apparel', onClick: () => go({ scr: 'guides', pt: 'Apparel' }) }].concat(r.sport ? [{ label: r.sport, onClick: () => go({ scr: 'level', pt: 'Apparel', cat: r.sport, ct: null }) }] : []) : r.lvl === 'ecom' ? [{ label: 'All e-com', onClick: () => go({ scr: 'guides' }) }] : r.lvl === 'ftw' ? [{ label: 'Footwear', onClick: () => go({ scr: 'guides', pt: 'Footwear' }) }] : [{ label: 'Footwear', onClick: () => go({ scr: 'guides', pt: 'Footwear' }) }, { label: 'Football', onClick: () => go({ scr: 'level', pt: 'Footwear', cat: 'Football', ct: null }) }]).concat([{ label: r.t }]), meta: 'Topic: ' + r.topic + (MODE === 'main' ? ' · Digital · ' + r.ver + ' · ' + r.date : '') }),
-    MODE === 'main' ? h(A.Tabs, { tabs: [{ label: 'Overview', value: 'overview' }].concat(r.id === 'shotsel' ? [{ label: 'Variations', value: 'vars', count: 2 }] : []).concat(cg ? [{ label: cg.shotov ? 'Other tiers' : 'Other ' + cg.by.toLowerCase() + 's', value: 'others', count: cg.shotov ? 1 : cg.rows.filter(x => x[3]).length - 1 }] : []).concat([{ label: 'History', value: 'history', count: H.length }]), value: S.tab, onChange: x => set({ tab: x }) }) : null,
+    MODE === 'main' ? h(A.Tabs, { tabs: [{ label: 'Overview', value: 'overview' }].concat(r.id === 'shotsel' ? [{ label: 'Variations', value: 'vars', count: 2 }] : []).concat(cg && !cg.shotov ? [{ label: 'Variations', value: 'others', count: cg.rows.filter(x => x[3]).length - 1 }] : []).concat([{ label: 'History', value: 'history', count: H.length }]), value: S.tab, onChange: x => set({ tab: x }) }) : null,
     S.tab === 'vars' && r.id === 'shotsel' ? h(Variations, { S, set }) :
-    S.tab === 'others' && cg ? h(OtherGroups, { r, c: cg, go }) :
+    S.tab === 'others' && cg && !cg.shotov ? h(OtherGroups, { r, c: cg, go }) :
     S.tab === 'history' && MODE === 'main' ? h(Card, { title: 'Version history', right: h(A.Badge, { size: 'small', type: 'neutral' }, 'Simulated') },
       h('table', { className: 'pt-tbl' }, h('thead', null, h('tr', null, h('th', null, 'Version'), h('th', null, 'Change'), h('th', null, 'By'), h('th', null, 'Date'), h('th', null))),
         h('tbody', null, H.map(([ver, d, by, ch], i) => h('tr', { key: ver }, h('td', null, h('div', { className: 'pt-cell' }, h('span', { className: 'pt-ic' }, h(A.Icon, { name: 'history', size: 20 })), ver)), h('td', null, ch), h('td', null, by), h('td', null, d),
