@@ -213,6 +213,8 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-empty{display:flex;align-items:center;gap:8px;padding:12px 0;font-size:14px;color:var(--gray-700)}.vf-empty svg{color:var(--gray-600);flex:none}',
 '.vf-sj{margin-top:40px}.vf-banner+.vf-sj,.vf-empty+.vf-sj{margin-top:24px}',
 '.vf-sjh{display:flex;align-items:center;gap:12px;padding:0 8px 12px;border-bottom:1px solid var(--gray-200);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.vf-sjh svg{width:40px;flex:none;color:var(--gray-700)}.vf-sjh .vf-n{font-weight:400;color:var(--gray-600);letter-spacing:0;text-transform:none}',
+'.aui-menu-item:has(.vf-tp){font-weight:600}.aui-menu-item:has(.vf-og){border-top-color:transparent!important;padding-top:6px!important;padding-bottom:6px!important}.vf-og{padding-left:14px!important;margin-left:6px;box-shadow:inset 1px 0 0 var(--gray-300);font-size:13px;color:var(--gray-600)}.aui-select-value .vf-og{box-shadow:none;margin-left:0}.aui-select-value .vf-tp{font-weight:400}',
+'.vf-ttabs{padding:8px 0 0 52px;border-bottom:1px solid var(--gray-100)}.vf-ttabs .aui-tabs{border-bottom:0}.vf-gtabs{display:flex;gap:16px;padding:10px 0 12px}.vf-gt{all:unset;cursor:pointer;font-size:13px;color:var(--gray-600)}.vf-gt span{margin-left:4px;font-size:12px;color:var(--gray-500)}.vf-gt.on{color:var(--gray-900);font-weight:600;text-decoration:underline;text-underline-offset:6px}.vf-gt:hover{color:var(--gray-900)}.vf-gt:focus-visible{box-shadow:var(--focus-ring)}',
 '.vf-og{padding-left:16px;color:var(--gray-700)}.vf-og.off{color:var(--gray-400)}.vf-ogp{display:none}.aui-select-value .vf-og{padding-left:0;color:inherit;gap:4px}.aui-select-value .vf-ogp{display:inline}.aui-menu-item[aria-disabled=true]{cursor:default}',
 '.vf-ol{display:flex;align-items:center;gap:16px;width:100%}.vf-optn{margin-left:auto;color:var(--gray-600);font-size:12px}.aui-select-value .vf-optn{display:none}',
 '.vf-tsel .aui-menu-item:not([aria-selected=true])::before,.pt-sel .aui-menu-item:not([aria-selected=true])::before{content:"";width:16px;flex:none}.vf-tsel .aui-menu-check,.pt-sel .aui-menu-check{flex:none;order:-1;width:16px!important;min-width:16px;height:16px;margin:0!important}.vf-tsel .aui-menu-item,.pt-sel .aui-menu-item{gap:12px!important}',
@@ -633,6 +635,8 @@ const TGRP = { Composition: ['Crop', 'Placement and whitespace', 'Camera angle',
   'Product treatment': ['Closures', 'Laces and strings', 'Fill', 'Straps and trims'] };
 const TG_ID = { cropad: 'Crop', plpinf: 'Crop', plpkid: 'Crop', plpjr: 'Crop', bootkid: 'Crop', right: 'Across the carousel', combo: 'Across the carousel', t2om: 'Across the carousel', fw26om: 'Across the carousel', ss27led: 'Across the carousel',
   light: 'Set-up', refl: 'Special light', post: 'Shadow and clean-up', details: 'Detail count and bucket', shotsel: 'Required, optional and conditional views', tucked: 'Laces and strings', cross: 'Laces and strings', skate: 'Laces and strings' };
+const TV = window.PT_CMP ? (new URLSearchParams(location.search).get('tv') || 'groups') : 'flat'; /* topic variant for the final test: flat | groups | tabs */
+const tpL = (t, n, strong) => h('span', { className: 'vf-ol' + (strong ? ' vf-tp' : '') }, t, h('span', { className: 'vf-optn' }, n));
 const grpL = (t, g, n) => h('span', { className: 'vf-ol vf-og' + (n ? '' : ' off') }, h('span', { className: 'vf-ogp' }, t + ' · '), g, h('span', { className: 'vf-optn' }, n || '–'));
 const Variations = ({ S, set }) => {
   const ax = VAX[S.vax] ? S.vax : 'Tier', A0 = VAX[ax];
@@ -769,13 +773,18 @@ function Applies({ S, set, go, lvls, title }) {
       bySubj.length ? bySubj.map(([sj, ic, rs]) => {
         const tps = (STOPICS[sj].concat(['Tech specs'])).map(t => [t, rs.filter(x => stOf(x)[1] === t)]).filter(x => x[1].length);
         const tb = S.tpcBy || {}, cur = tps.some(x => x[0] === tb[sj]) ? tb[sj] : 'all';
-        const gb = S.grpBy || {}, gcur = window.PT_CMP && cur !== 'all' && TGRP[cur] && TGRP[cur].includes(gb[sj]) ? gb[sj] : null;
+        const gb = S.grpBy || {}, gcur = TV !== 'flat' && cur !== 'all' && TGRP[cur] && TGRP[cur].includes(gb[sj]) ? gb[sj] : null;
         const shown = cur === 'all' ? tps.flatMap(x => x[1]) : rs.filter(x => stOf(x)[1] === cur && (!gcur || TG_ID[x.id] === gcur));
-        const gopts = (t, xs) => { if (!window.PT_CMP || !TGRP[t]) return []; const gs = TGRP[t].map(g => [g, xs.filter(x => TG_ID[x.id] === g).length]).filter(x => x[1]); /* only groups with guidelines, and only when there are 2+ to choose from */ return gs.length > 1 ? gs.map(([g, n]) => ({ value: t + '::' + g, label: grpL(t, g, n) })) : []; };
+        const gopts = (t, xs) => { if (TV === 'flat' || !TGRP[t]) return []; const gs = TGRP[t].map(g => [g, xs.filter(x => TG_ID[x.id] === g).length]).filter(x => x[1]); /* only groups with guidelines, and only when there are 2+ to choose from */ return gs.length > 1 ? gs.map(([g, n]) => ({ value: t + '::' + g, label: grpL(t, g, n) })) : []; };
         const pick = tps.length > 1 ? h('div', { className: 'pt-sel vf-tsel' }, h(A.Select, { 'aria-label': sj + ' topic', size: 'small', value: gcur ? cur + '::' + gcur : cur,
           onChange: v => { const [t, g] = String(v).split('::'); set({ tpcBy: Object.assign({}, tb, { [sj]: t }), grpBy: Object.assign({}, gb, { [sj]: g || null }) }); },
-          options: [{ value: 'all', label: optL('All topics', rs.length) }].concat(tps.flatMap(([t, xs]) => [{ value: t, label: optL(t, xs.length) }].concat(gopts(t, xs)))) })) : h('span', { className: 'vf-one' }, tps[0][0]);
-        return h('section', { key: sj, className: 'vf-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, shown.length === rs.length ? rs.length : shown.length + ' of ' + rs.length), pick),
+          options: [{ value: 'all', label: optL('All topics', rs.length) }].concat(tps.flatMap(([t, xs]) => [{ value: t, label: TV === 'groups' ? tpL(t, xs.length, true) : optL(t, xs.length) }].concat(gopts(t, xs)))) })) : h('span', { className: 'vf-one' }, tps[0][0]);
+        const setT = (t, g) => set({ tpcBy: Object.assign({}, tb, { [sj]: t }), grpBy: Object.assign({}, gb, { [sj]: g || null }) });
+        const curG = cur !== 'all' ? gopts(cur, rs.filter(x => stOf(x)[1] === cur)) : [];
+        const tabsRow = TV === 'tabs' && tps.length > 1 ? h('div', { className: 'vf-ttabs' }, h(A.Tabs, { size: 'small', tabs: [{ label: 'All', value: 'all', count: rs.length }].concat(tps.map(([t, xs]) => ({ label: t, value: t, count: xs.length }))), value: cur, onChange: t => setT(t) }),
+          curG.length ? h('div', { className: 'vf-gtabs', role: 'group', 'aria-label': cur + ' groups' }, [['', 'All', rs.filter(x => stOf(x)[1] === cur).length]].concat(curG.map(o => { const g = o.value.split('::')[1]; return [g, g, rs.filter(x => stOf(x)[1] === cur && TG_ID[x.id] === g).length]; })).map(([g, l, n]) =>
+            h('button', { key: l, type: 'button', className: 'vf-gt' + ((gcur || '') === g ? ' on' : ''), 'aria-pressed': (gcur || '') === g, onClick: () => setT(cur, g) }, l, h('span', null, n)))) : null) : null;
+        return h('section', { key: sj, className: 'vf-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, shown.length === rs.length ? rs.length : shown.length + ' of ' + rs.length), TV === 'tabs' ? null : pick), tabsRow,
           shown.map(x => h(CmpRow, { key: x.id, r: x, go })));
       }) : EmptyNote('No guidelines for these filters.'));
   }
