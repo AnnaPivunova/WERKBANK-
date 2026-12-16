@@ -770,7 +770,7 @@ function Applies({ S, set, go, lvls, title }) {
         const tb = S.tpcBy || {}, cur = tps.some(x => x[0] === tb[sj]) ? tb[sj] : 'all';
         const gb = S.grpBy || {}, gcur = window.PT_CMP && cur !== 'all' && TGRP[cur] && TGRP[cur].includes(gb[sj]) ? gb[sj] : null;
         const shown = cur === 'all' ? tps.flatMap(x => x[1]) : rs.filter(x => stOf(x)[1] === cur && (!gcur || TG_ID[x.id] === gcur));
-        const gopts = (t, xs) => window.PT_CMP && TGRP[t] ? TGRP[t].map(g => { const n = xs.filter(x => TG_ID[x.id] === g).length; return { value: t + '::' + g, label: grpL(t, g, n), disabled: !n }; }) : [];
+        const gopts = (t, xs) => { if (!window.PT_CMP || !TGRP[t]) return []; const gs = TGRP[t].map(g => [g, xs.filter(x => TG_ID[x.id] === g).length]).filter(x => x[1]); /* only groups with guidelines, and only when there are 2+ to choose from */ return gs.length > 1 ? gs.map(([g, n]) => ({ value: t + '::' + g, label: grpL(t, g, n) })) : []; };
         const pick = tps.length > 1 ? h('div', { className: 'pt-sel vf-tsel' }, h(A.Select, { 'aria-label': sj + ' topic', size: 'small', value: gcur ? cur + '::' + gcur : cur,
           onChange: v => { const [t, g] = String(v).split('::'); set({ tpcBy: Object.assign({}, tb, { [sj]: t }), grpBy: Object.assign({}, gb, { [sj]: g || null }) }); },
           options: [{ value: 'all', label: optL('All topics', rs.length) }].concat(tps.flatMap(([t, xs]) => [{ value: t, label: optL(t, xs.length) }].concat(gopts(t, xs)))) })) : h('span', { className: 'vf-one' }, tps[0][0]);
