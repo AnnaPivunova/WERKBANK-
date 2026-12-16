@@ -287,7 +287,7 @@ function App() {
   const go = p => { hist.current.push(S); setS(clean(Object.assign({}, S, p, { note: null }), null)); window.scrollTo(0, 0); };
   const set = p => setS(clean(Object.assign({}, S, p), S));
   const back = () => { const p = hist.current.pop(); if (p) setS(p); };
-  const onG = ['guides', 'level', 'shot', 'detail'].includes(S.scr);
+  const onG = ['guides', 'level', 'shot', 'detail', 'shotov'].includes(S.scr);
   /* Each screen gets its own URL so Maze can track click paths. Only on the hosted build (window.PT_URLS). */
   React.useEffect(() => {
     if (!window.PT_URLS) return;
@@ -582,8 +582,53 @@ function TabsBar({ S, go, set }) {
 }
 
 /* ---------- screens ---------- */
+/* ---------- Compare (only in the compare prototype: window.PT_CMP) ----------
+   Facts: FTW guide p.66-67 (adult boots crop, infant / kids / junior PLP sizes). Shot Overview Guide p.5 (Football T3 vs T2). */
+const CMPX = { cropad: { by: 'Age group', rows: [['Default', 'Adult and groups without their own', 'cropad', 'cropad', ''], ['Infant', '', 'plpinf', 'plpinf', 'Replaces default'], ['Kids', '', 'plpkid', 'plpkid', 'Replaces default'], ['Junior', '', 'plpjr', 'plpjr', 'Replaces default'], ['Teen', '', null, null, '']] },
+  t2om: { by: 'Tier', shotov: true } };
+const CmpRow = ({ r, go }) => {
+  const [open, setOpen] = useState(false); const c = CMPX[r.id];
+  if (!window.PT_CMP || !c) return h(Row, { r, go });
+  const n = c.shotov ? 1 : c.rows.filter(x => x[4]).length;
+  return h('div', { className: 'cx-w' + (open ? ' open' : '') }, h(Row, { r, go }),
+    h('button', { type: 'button', className: 'cx-tog', 'aria-expanded': c.shotov ? undefined : open, onClick: () => c.shotov ? go({ scr: 'shotov' }) : setOpen(!open) },
+      'Differs by ' + c.by + ' · ' + n, h(A.Icon, { name: c.shotov ? 'arrow-right' : open ? 'chevron-up' : 'chevron-down', size: 16 })),
+    open && !c.shotov ? h('div', { className: 'cx-exp' }, c.rows.map(([g, note, img, rid, tag]) => {
+      const x = rid && R.find(y => y.id === rid);
+      return h('div', { key: g, className: 'cx-g' + (x ? '' : ' mut') }, h('span', { className: 'cx-gn' }, h('b', null, g), note ? h('i', null, note) : null),
+        h('span', { className: 'cx-gt' }, x ? h(F, null, h('b', null, x.t), h('span', null, x.s)) : 'Uses default'),
+        h('span', { className: 'cx-tag' }, tag ? h(A.Badge, { size: 'small', type: 'info' }, tag) : null),
+        img ? h('button', { type: 'button', className: 'cx-im', 'aria-label': 'Open ' + g + ' image full size', onClick: () => openLb(IMG(img), g + ' · ' + x.t) }, h('img', { src: IMG(img), alt: '' })) : h('span', { className: 'cx-im none' }));
+    })) : null);
+};
+const SOV = ['plp', 'pdp', 'medial', 'top', 'bottom', 'flt', 'blt', 'd1', 'd2', 'onmodel', 'video'];
+function ShotOv({ S, go }) {
+  const vs = SOV.map(id => VIEWS.find(v => v.id === id));
+  const tiers = [['Tier 3', 'Tier level 180', v => v.t3 === 1], ['Tier 2', 'Tier level 1880', () => true]];
+  const diff = v => tiers.map(t => t[2](v)).some((x, i, a) => x !== a[0]);
+  const cell = (v, on) => h('div', { className: 'cx-sc' + (diff(v) ? ' df' : '') }, !on ? h('span', { className: 'cx-x' }, 'Not used')
+    : v.img ? h('button', { type: 'button', className: 'cx-sim', 'aria-label': 'Open ' + v.n + ' full size', onClick: () => openLb(IMG(v.img), v.n) }, h('img', { src: IMG(v.img), alt: v.n })) : h('div', { className: 'cx-sim' }, h(Ph, { size: 20 })));
+  return h(F, null,
+    h(Top, { crumbs: [{ label: 'All e-com', onClick: () => go({ scr: 'guides', cat: null, ct: null }) }, { label: 'Footwear', onClick: () => go({ scr: 'guides', cat: null, ct: null }) }, { label: 'Football', onClick: () => go({ scr: 'level', cat: 'Football', ct: null }) }, { label: 'Shot overview' }], meta: 'Shot selection · from the library' }),
+    h(Card, { title: 'Shot overview · Football boots', tip: 'Which shots to take for each tier. Built from the Shot selection rules in the library. Highlighted columns differ between tiers.' },
+      h('p', { className: 'cx-sub' }, 'Differs in 2 shots: On-model still and Video. Tier 2 only.'),
+      h('div', { className: 'cx-tbl' },
+        h('div', { className: 'cx-tr cx-th' }, h('div', { className: 'cx-t1' }, 'Tier'), vs.map(v => h('div', { key: v.id, className: 'cx-sc' + (diff(v) ? ' df' : '') }, v.n))),
+        tiers.map(([n, sub, f]) => h('div', { key: n, className: 'cx-tr' }, h('div', { className: 'cx-t1' }, h('b', null, n), h('span', null, sub)), vs.map(v => h(F, { key: v.id }, cell(v, f(v))))))),
+      h('div', { className: 'cx-leg' }, h('span', { className: 'cx-key' }), 'Differs between tiers · Tier 1 is not in the Shot Overview Guide')));
+}
+try { if (!document.getElementById('cx-css')) { const st = document.createElement('style'); st.id = 'cx-css'; st.textContent = [
+'.cx-w{border-bottom:1px solid var(--gray-100)}.cx-w>.pt-r{border-bottom:0!important}.cx-tog{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin:-4px 0 12px 64px;font-size:13px;color:var(--blue-600)}.cx-tog:hover{text-decoration:underline}.cx-tog:focus-visible{box-shadow:var(--focus-ring)}',
+'.cx-exp{margin:0 8px 16px 64px;background:var(--gray-50);padding:4px 16px}.cx-g{display:flex;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid var(--gray-200);font-size:13px}.cx-g:last-child{border-bottom:0}.cx-g.mut{color:var(--gray-600)}',
+'.cx-gn{width:200px;flex:none;display:flex;flex-direction:column}.cx-gn b{font-weight:600}.cx-gn i,.cx-gt span{font-style:normal;font-size:12px;color:var(--gray-600)}.cx-gt{flex:1;display:flex;flex-direction:column;gap:2px}.cx-gt b{font-weight:600}.cx-tag{width:130px;flex:none;text-align:right}',
+'.cx-im{all:unset;width:56px;height:56px;flex:none;cursor:zoom-in;background:#EEF0F0}.cx-im img{width:56px;height:56px;object-fit:cover;display:block}.cx-im.none{cursor:default;background:none}.cx-im:focus-visible,.cx-sim:focus-visible{box-shadow:var(--focus-ring)}',
+'.cx-sub{margin:8px 0 0!important;font-size:14px;color:var(--gray-700)}.cx-tbl{overflow-x:auto;margin-top:16px}.cx-tr{display:flex;gap:3px;align-items:center;padding:12px 0;border-bottom:1px solid var(--gray-100);min-width:max-content}.cx-th{font-size:12px;font-weight:600;color:var(--gray-700);align-items:flex-end}',
+'.cx-t1{width:100px;flex:none;display:flex;flex-direction:column;font-size:14px}.cx-t1 span{font-size:12px;color:var(--gray-600)}.cx-t1 b{font-weight:600}.cx-sc{width:72px;font-size:11px;flex:none;display:flex;justify-content:center;text-align:center;padding:4px 0}.cx-sc.df{background:var(--blue-100)}',
+'.cx-sim{all:unset;width:64px;height:64px;cursor:zoom-in;background:#EEF0F0;display:block}.cx-sim img{width:64px;height:64px;object-fit:cover;display:block}.cx-x{width:64px;height:64px;text-align:center;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gray-600);border:1px dashed var(--gray-300)}',
+'.cx-leg{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--gray-700)}.cx-key{width:14px;height:14px;background:var(--blue-100)}.cx-ovl{all:unset;cursor:pointer;font-size:13px;color:var(--blue-600);text-transform:none;letter-spacing:0;font-weight:400;margin-left:12px}.cx-ovl:hover{text-decoration:underline}'].join(''); document.head.appendChild(st); } } catch (e) {}
+
 function Screen(p) {
-  const f = { home: Home, guides: Guides, level: Level, shot: Shot, detail: Detail, search: SearchRes, add: Add, health: Health, test: TestReq, versions: Versions }[p.S.scr];
+  const f = { home: Home, guides: Guides, level: Level, shot: Shot, detail: Detail, shotov: ShotOv, search: SearchRes, add: Add, health: Health, test: TestReq, versions: Versions }[p.S.scr];
   return h(f || Guides, p);
 }
 
@@ -671,8 +716,8 @@ function Applies({ S, set, go, lvls, title }) {
         const shown = cur === 'all' ? tps.flatMap(x => x[1]) : rs.filter(x => stOf(x)[1] === cur);
         const pick = tps.length > 1 ? h('div', { className: 'pt-sel vf-tsel' }, h(A.Select, { 'aria-label': sj + ' topic', size: 'small', value: cur, onChange: v => set({ tpcBy: Object.assign({}, tb, { [sj]: v }) }),
           options: [{ value: 'all', label: optL('All topics', rs.length) }].concat(tps.map(([t, xs]) => ({ value: t, label: optL(t, xs.length) }))) })) : h('span', { className: 'vf-one' }, tps[0][0]);
-        return h('section', { key: sj, className: 'vf-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, shown.length === rs.length ? rs.length : shown.length + ' of ' + rs.length), pick),
-          shown.map(x => h(Row, { key: x.id, r: x, go })));
+        return h('section', { key: sj, className: 'vf-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, shown.length === rs.length ? rs.length : shown.length + ' of ' + rs.length), window.PT_CMP && sj === 'Shot' && S.cat === 'Football' ? h('button', { type: 'button', className: 'cx-ovl', onClick: () => go({ scr: 'shotov' }) }, 'Shot overview') : null, pick),
+          shown.map(x => h(CmpRow, { key: x.id, r: x, go })));
       }) : EmptyNote('No guidelines for these filters.'));
   }
   if (gl === 'local') return h(Card, { title: title + ' · ' + all.length, tip: 'Global guidelines apply everywhere. Local guidelines are a market\'s own version.' }, tabs,
