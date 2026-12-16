@@ -213,6 +213,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-empty{display:flex;align-items:center;gap:8px;padding:12px 0;font-size:14px;color:var(--gray-700)}.vf-empty svg{color:var(--gray-600);flex:none}',
 '.vf-sj{margin-top:40px}.vf-banner+.vf-sj,.vf-empty+.vf-sj{margin-top:24px}',
 '.vf-sjh{display:flex;align-items:center;gap:12px;padding:0 8px 12px;border-bottom:1px solid var(--gray-200);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.vf-sjh svg{width:40px;flex:none;color:var(--gray-700)}.vf-sjh .vf-n{font-weight:400;color:var(--gray-600);letter-spacing:0;text-transform:none}',
+'.vf-og{padding-left:16px;color:var(--gray-700)}.vf-og.off{color:var(--gray-400)}.vf-ogp{display:none}.aui-select-value .vf-og{padding-left:0;color:inherit;gap:4px}.aui-select-value .vf-ogp{display:inline}.aui-menu-item[aria-disabled=true]{cursor:default}',
 '.vf-ol{display:flex;align-items:center;gap:16px;width:100%}.vf-optn{margin-left:auto;color:var(--gray-600);font-size:12px}.aui-select-value .vf-optn{display:none}',
 '.vf-tsel .aui-menu-item:not([aria-selected=true])::before,.pt-sel .aui-menu-item:not([aria-selected=true])::before{content:"";width:16px;flex:none}.vf-tsel .aui-menu-check,.pt-sel .aui-menu-check{flex:none;order:-1;width:16px!important;min-width:16px;height:16px;margin:0!important}.vf-tsel .aui-menu-item,.pt-sel .aui-menu-item{gap:12px!important}',
 '.aui-msg-info{background:var(--blue-100)!important;color:var(--gray-900)!important;border-color:transparent!important;font-weight:400!important}.aui-msg-info .aui-icon{color:var(--blue-500)!important;fill:var(--blue-500)!important}.aui-msg-info b,.aui-msg-info strong{font-weight:400!important}',
@@ -622,6 +623,16 @@ const VCOLS = [['plp', 'PLP lateral', 'plp'], ['pdp', 'PDP lateral', 'pdp'], ['m
 const BASE = ['plp', 'pdp', 'medial', 'top', 'bottom', 'flt', 'blt', 'd1', 'd2'];
 const VAX = { Tier: { word: 'tiers', rows: [['Tier 3', 'Default', BASE], ['Tier 2', 'Adds to default', BASE.concat(['onmodel', 'video'])], ['Tier 1', '', null]] },
   Technology: { word: 'technologies', rows: [['No technology', 'Default', BASE], ['Reflective / glow', 'Adds to default', BASE.concat(['refl', 'd4'])]] } };
+
+/* Topic groups (compare prototype). Group names: Taxonomy section 3, "Includes". Which guideline sits in which group is ASSUMED (not tagged in the data yet). */
+const TGRP = { Composition: ['Crop', 'Placement and whitespace', 'Camera angle', 'Lens and focal length', 'Depth and perspective', 'Focus', 'Across the carousel'],
+  Lighting: ['Set-up', 'Shadow on set', 'Exposure and evenness', 'Special light'],
+  'Post-production': ['Shadow and clean-up', 'Colour fidelity', 'Skin and body', 'Compositing'],
+  'Shot selection': ['Required, optional and conditional views', 'Detail count and bucket', 'Feature views'],
+  'Product treatment': ['Closures', 'Laces and strings', 'Fill', 'Straps and trims'] };
+const TG_ID = { cropad: 'Crop', plpinf: 'Crop', plpkid: 'Crop', plpjr: 'Crop', bootkid: 'Crop', right: 'Across the carousel', combo: 'Across the carousel', t2om: 'Across the carousel', fw26om: 'Across the carousel', ss27led: 'Across the carousel',
+  light: 'Set-up', refl: 'Special light', post: 'Shadow and clean-up', details: 'Detail count and bucket', shotsel: 'Required, optional and conditional views', tucked: 'Laces and strings', cross: 'Laces and strings', skate: 'Laces and strings' };
+const grpL = (t, g, n) => h('span', { className: 'vf-ol vf-og' + (n ? '' : ' off') }, h('span', { className: 'vf-ogp' }, t + ' · '), g, h('span', { className: 'vf-optn' }, n || '–'));
 const Variations = ({ S, set }) => {
   const ax = VAX[S.vax] ? S.vax : 'Tier', A0 = VAX[ax];
   const on = A0.rows.filter(x => x[2]);
@@ -757,9 +768,12 @@ function Applies({ S, set, go, lvls, title }) {
       bySubj.length ? bySubj.map(([sj, ic, rs]) => {
         const tps = (STOPICS[sj].concat(['Tech specs'])).map(t => [t, rs.filter(x => stOf(x)[1] === t)]).filter(x => x[1].length);
         const tb = S.tpcBy || {}, cur = tps.some(x => x[0] === tb[sj]) ? tb[sj] : 'all';
-        const shown = cur === 'all' ? tps.flatMap(x => x[1]) : rs.filter(x => stOf(x)[1] === cur);
-        const pick = tps.length > 1 ? h('div', { className: 'pt-sel vf-tsel' }, h(A.Select, { 'aria-label': sj + ' topic', size: 'small', value: cur, onChange: v => set({ tpcBy: Object.assign({}, tb, { [sj]: v }) }),
-          options: [{ value: 'all', label: optL('All topics', rs.length) }].concat(tps.map(([t, xs]) => ({ value: t, label: optL(t, xs.length) }))) })) : h('span', { className: 'vf-one' }, tps[0][0]);
+        const gb = S.grpBy || {}, gcur = window.PT_CMP && cur !== 'all' && TGRP[cur] && TGRP[cur].includes(gb[sj]) ? gb[sj] : null;
+        const shown = cur === 'all' ? tps.flatMap(x => x[1]) : rs.filter(x => stOf(x)[1] === cur && (!gcur || TG_ID[x.id] === gcur));
+        const gopts = (t, xs) => window.PT_CMP && TGRP[t] ? TGRP[t].map(g => { const n = xs.filter(x => TG_ID[x.id] === g).length; return { value: t + '::' + g, label: grpL(t, g, n), disabled: !n }; }) : [];
+        const pick = tps.length > 1 ? h('div', { className: 'pt-sel vf-tsel' }, h(A.Select, { 'aria-label': sj + ' topic', size: 'small', value: gcur ? cur + '::' + gcur : cur,
+          onChange: v => { const [t, g] = String(v).split('::'); set({ tpcBy: Object.assign({}, tb, { [sj]: t }), grpBy: Object.assign({}, gb, { [sj]: g || null }) }); },
+          options: [{ value: 'all', label: optL('All topics', rs.length) }].concat(tps.flatMap(([t, xs]) => [{ value: t, label: optL(t, xs.length) }].concat(gopts(t, xs)))) })) : h('span', { className: 'vf-one' }, tps[0][0]);
         return h('section', { key: sj, className: 'vf-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, shown.length === rs.length ? rs.length : shown.length + ' of ' + rs.length), pick),
           shown.map(x => h(CmpRow, { key: x.id, r: x, go })));
       }) : EmptyNote('No guidelines for these filters.'));
