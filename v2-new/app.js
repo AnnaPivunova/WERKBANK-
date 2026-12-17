@@ -257,7 +257,7 @@ const Viewer = ({ list, start, close }) => {
   React.useEffect(() => { const key = e => { if (e.key === 'Escape') close(); if (n > 1 && e.key === 'ArrowLeft') go(i - 1); if (n > 1 && e.key === 'ArrowRight') go(i + 1); }; document.addEventListener('keydown', key); return () => document.removeEventListener('keydown', key); }, [i]);
   const it = list[i];
   return h('div', { className: 'pt-lb', role: 'dialog', 'aria-modal': 'true', 'aria-label': it.cap, style: { background: bg } },
-    h('img', { className: 'pt-lbimg', src: it.src, alt: it.cap, onLoad: e => setBg(edgeColor(e.target)) }),
+    h('img', { className: 'pt-lbimg', src: it.src.replace(/^img\//, 'img/hd/'), alt: it.cap, onLoad: e => setBg(edgeColor(e.target)) }),
     h('div', { className: 'pt-lbtop' }, h(A.IconButton, { icon: 'close', label: 'Close', className: 'pt-lbb', autoFocus: true, onClick: close }), h('span', { className: 'pt-lbtag' }, it.cap)),
     n > 1 ? h(F, null,
       h(A.IconButton, { icon: 'chevron-left', label: 'Previous image', className: 'pt-lbb pt-lbprev', onClick: () => go(i - 1) }),
