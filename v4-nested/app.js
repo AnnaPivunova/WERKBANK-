@@ -177,7 +177,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-seg{display:inline-flex;border:1px solid var(--gray-400)}.vf-seg button{height:32px;padding:0 20px;border:0;background:#fff;font:inherit;font-size:14px;cursor:pointer}.vf-seg button.vf-on{background:var(--black);color:#fff}',
 '.vf-tree{display:flex;flex-direction:column}',
 '.vf-ti{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:0;background:none;font:inherit;font-size:15px;color:var(--gray-700);text-align:left;cursor:pointer}.vf-ti:hover{background:var(--gray-bg)}',
-'.vf-ti[aria-expanded="true"]:not(.vf-bu){color:var(--black);font-weight:600}.vf-ti.vf-bu{color:var(--gray-700)}.vf-ti.vf-d1{padding-left:36px}.vf-ti.vf-ct{font-size:14px;min-height:36px}.vf-ti.vf-ct.vf-d1{padding-left:36px}.vf-ti.vf-ct.vf-d2{padding-left:60px}.pt-fsplit{display:flex;flex-direction:column}.pt-fsplit .pt-fbar2{border-top:1px solid var(--gray-200)}.pt-fbl{display:flex;flex-direction:column;justify-content:center;width:150px;flex:none;font-size:14px;line-height:18px}.pt-fbl span{font-size:12px;color:var(--gray-600)}.aui-menu-item:has(.vf-osj){font-weight:600;color:var(--gray-600);font-size:12px;letter-spacing:.06em;text-transform:uppercase}.vf-strow{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:20px 0 -68px;position:relative;z-index:2;pointer-events:none}.vf-strow>*{pointer-events:auto}.vf-strow .pt-sel{margin:0!important;flex:0 0 auto!important;justify-content:flex-start!important}.vf-strow .pt-sel .aui-control{border:1px solid var(--gray-300)!important;background:var(--white)!important;height:32px!important;padding:0 12px!important}.vf-hfl{display:flex;align-items:center;gap:32px}.vf-hgrp{display:flex;align-items:center;gap:8px}.vf-showing{display:flex;align-items:center;gap:12px;margin:0 0 8px;font-size:14px;color:var(--gray-700)}.vf-showing .vf-clr{color:var(--black)!important;text-decoration:underline;text-decoration-color:transparent}.vf-showing .vf-clr:hover{text-decoration-color:currentColor}.dp-lv{padding:12px 0 6px;margin:0}.dp-deep{padding-bottom:8px}.nf-o{width:100%;min-height:36px}.nf-d0{padding-left:12px}.nf-d1{padding-left:36px}.nf-d2{padding-left:60px}.nf-ck{width:16px;flex:none;display:inline-flex;color:var(--black)}.nf-l{flex:1;min-width:0}.nf-on{color:var(--black);font-weight:600}.nf-sub{font-size:12px;color:var(--gray-600)}.nf-lv{padding-left:36px}.nf-off .vf-st{color:var(--gray-400);cursor:default}.nf-need{margin:16px 0 0;font-size:13px;color:var(--gray-600)}.nf-reset{margin-top:16px}.nf-panel .vf-sec .vf-body{padding-top:4px}.vf-ti.vf-ct .vf-n{margin-left:auto;font-size:12px;color:var(--gray-600)}',
+'.vf-ti[aria-expanded="true"]:not(.vf-bu){color:var(--black);font-weight:600}.vf-ti.vf-bu{color:var(--gray-700)}.vf-ti.vf-d1{padding-left:36px}.vf-ti.vf-ct{font-size:14px;min-height:36px}.vf-ti.vf-ct.vf-d1{padding-left:36px}.vf-ti.vf-ct.vf-d2{padding-left:60px}.pt-fsplit{display:flex;flex-direction:column}.pt-fsplit .pt-fbar2{border-top:1px solid var(--gray-200)}.pt-fbl{display:flex;flex-direction:column;justify-content:center;width:150px;flex:none;font-size:14px;line-height:18px}.pt-fbl span{font-size:12px;color:var(--gray-600)}.aui-menu-item:has(.vf-osj){font-weight:600;color:var(--gray-600);font-size:12px;letter-spacing:.06em;text-transform:uppercase}.vf-strow{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:20px 0 -68px;position:relative;z-index:2;pointer-events:none}.vf-strow>*{pointer-events:auto}.vf-strow .pt-sel{margin:0!important;flex:0 0 auto!important;justify-content:flex-start!important}.vf-strow .pt-sel .aui-control{border:1px solid var(--gray-300)!important;background:var(--white)!important;height:32px!important;padding:0 12px!important}.vf-hfl{display:flex;align-items:center;gap:32px}.vf-hgrp{display:flex;align-items:center;gap:8px}.vf-showing{display:flex;align-items:center;gap:12px;margin:0 0 8px;font-size:14px;color:var(--gray-700)}.vf-showing .vf-clr{color:var(--black)!important;text-decoration:underline;text-decoration-color:transparent}.vf-showing .vf-clr:hover{text-decoration-color:currentColor}.vf-sl{padding:8px 0 4px!important;margin:0!important;padding-left:0!important}.vf-reset1{margin-top:16px}.dp-lv{padding:12px 0 6px;margin:0}.dp-deep{padding-bottom:8px}.nf-o{width:100%;min-height:36px}.nf-d0{padding-left:12px}.nf-d1{padding-left:36px}.nf-d2{padding-left:60px}.nf-ck{width:16px;flex:none;display:inline-flex;color:var(--black)}.nf-l{flex:1;min-width:0}.nf-on{color:var(--black);font-weight:600}.nf-sub{font-size:12px;color:var(--gray-600)}.nf-lv{padding-left:36px}.nf-off .vf-st{color:var(--gray-400);cursor:default}.nf-need{margin:16px 0 0;font-size:13px;color:var(--gray-600)}.nf-reset{margin-top:16px}.nf-panel .vf-sec .vf-body{padding-top:4px}.vf-ti.vf-ct .vf-n{margin-left:auto;font-size:12px;color:var(--gray-600)}',
 '.vf-tm{font-size:12px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600);padding:12px 12px 4px}.vf-tm.vf-d1{padding-left:36px}.vf-tm.vf-d2{padding-left:60px}',
 '.vf-moreC{border-color:transparent;color:var(--blue-500);padding:0 8px}.vf-moreC:hover{border-color:transparent;text-decoration:none;background:var(--gray-bg)}',
 '.vf-ti[aria-current="true"]{background:var(--blue-100);box-shadow:inset 3px 0 0 var(--blue-500);color:var(--black);font-weight:600}',
@@ -495,23 +495,22 @@ function TreePanel({ S, go, set }) {
   };
   const om = isOM(S);
   return h('aside', { className: 'pt-panel vf-panel', 'aria-label': 'Browse and refine' },
-    h('div', { className: 'vf-lbl' }, 'Product division'),
-    h(VChips, { items: PTYPES.map(x => x.v), cur: S.pt, onPick: x => { const keep = S.cat && (x === S.pt || CATS[x].includes(S.cat)); go(x === S.pt ? { pt: null, scr: S.cat ? 'level' : 'guides' } : { pt: x, cat: keep ? S.cat : null, ct: keep ? S.ct : null, med: 'Image', scr: keep ? 'level' : 'guides' }); } }),
-    h('div', { className: 'vf-lbl' }, 'Business unit'),
+    h(Sec, { S, set, k: 'pdiv', title: 'Product division', value: S.pt || 'All', onClear: S.pt ? () => go({ pt: null, scr: S.cat ? 'level' : 'guides' }) : null },
+    h(VChips, { items: PTYPES.map(x => x.v), cur: S.pt, onPick: x => { const keep = S.cat && (x === S.pt || CATS[x].includes(S.cat)); go(x === S.pt ? { pt: null, scr: S.cat ? 'level' : 'guides' } : { pt: x, cat: keep ? S.cat : null, ct: keep ? S.ct : null, med: 'Image', scr: keep ? 'level' : 'guides' }); } })),
+    h(Sec, { S, set, k: 'bunit', title: 'Business unit', value: S.cat ? S.cat + (S.ct ? ' · ' + ((cts.find(t => t.id === S.ct) || {}).n || '') : '') : 'All', onClear: S.cat ? () => go({ cat: null, ct: null, scr: 'guides' }) : null },
     h('div', { className: 'vf-tree', role: 'tree' }, bus.map(([b, ss]) => {
       if (ss.length === 1) return sportBtn(ss[0]);
       const shut = (S.buShut || {})[b] && !ss.includes(S.cat);
       return h(F, { key: b }, h('button', { type: 'button', className: 'vf-ti vf-bu', 'aria-expanded': !shut, onClick: () => set({ buShut: Object.assign({}, S.buShut, { [b]: !shut }) }) }, CHV(!shut), h('span', null, b)),
         shut ? null : ss.map(c => sportBtn(c, true)));
-    })),
-    h('div', { className: 'vf-rf' }, h('span', { className: 'vf-lbl', style: { margin: 0 } }, 'Refine'), h('button', { type: 'button', className: 'vf-clr', onClick: () => set(Object.assign({}, RESET, { closed: S.closed, addOpen: false })) }, 'Reset filters')),
+    }))),
     S.note ? h('div', { style: { margin: '8px 0' } }, h(A.InlineMessage, { type: 'info' }, S.note)) : null,
     h(MarketF, { S, set }),
     h(Facet, { S, set, k: 'season', title: 'Season', all: 'All seasons', vals: ['SS27', 'FW26', 'Evergreen'], tip: 'Evergreen: no season. It applies in every season.' }),
-    h(Facet, { S, set, k: 'gen', title: 'Gender', all: 'All', vals: ['Women', 'Men', 'Unisex'] }),
-    h(Facet, { S, set, k: 'aud', title: 'Age group', all: 'All', vals: ['Adult', 'Teen', 'Junior', 'Kids', 'Infant'] }),
-    S.pt === 'Apparel' && om ? h(Facet, { S, set, k: 'fit', title: 'Fit', all: 'All', vals: ['Fitted', 'Skinny', 'Relaxed', 'Baggy', 'Oversized'], tip: 'How the garment sits. Apparel only.' }) : null,
-    om ? h(Facet, { S, set, k: 'wear', title: 'Fit and wearer', all: 'All', vals: ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive'], tip: 'Who it is made for. On-model only.' }) : null,
+    h(Sec, { S, set, k: 'cons', title: 'Consumer', value: [S.gen, S.aud, S.wear].filter(Boolean).join(' · ') || 'All', onClear: S.gen || S.aud || S.wear ? () => set({ gen: null, aud: null, wear: null }) : null },
+      h('div', { className: 'vf-tm vf-sl' }, 'Gender'), h(VChips, { items: ['Women', 'Men', 'Unisex'], cur: S.gen, onPick: v => set({ gen: S.gen === v ? null : v }) }),
+      h('div', { className: 'vf-tm vf-sl' }, 'Age group'), h(VChips, { items: ['Adult', 'Teen', 'Junior', 'Kids', 'Infant'].filter(v => S.aud === v || nIn(S, { aud: v }) > 0), cur: S.aud, n: v => nIn(S, { aud: v }), onPick: v => set({ aud: S.aud === v ? null : v }) }),
+      om ? h(F, null, h('div', { className: 'vf-tm vf-sl' }, 'Fit and wearer'), h(VChips, { items: ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive'], cur: S.wear, onPick: v => set({ wear: S.wear === v ? null : v }) })) : null),
     QUIET ? null : h(Sec, { S, set, k: 'subj', title: 'Subject', tip: 'What a guideline is about: Shot, Product, Outfit, Talent or Scene.', value: S.subj || 'All', onClear: S.subj ? () => set({ subj: null, tpc: null }) : null },
       h(VChips, { items: ['All'].concat(SUBJ.map(x => x[0]).filter(x => S.subj === x || nIn(S, { subj: x, tpc: null }) > 0)), cur: S.subj || 'All', n: v => nIn(S, { subj: v === 'All' ? null : v, tpc: null }), onPick: v => set({ subj: v === 'All' || v === S.subj ? null : v, tpc: null }) })),
     /* Topic: same state as the dropdown in each subject header (S.tpcBy). Shows once a subject is picked. */
@@ -523,23 +522,26 @@ function TreePanel({ S, go, set }) {
         !S.subj ? h('div', { className: 'vf-hint' }, 'Pick a subject to see its topics.')
           : h(VChips, { items: ['All'].concat(tops.map(x => x[0])), cur: cur === 'all' ? 'All' : cur, n: v => v === 'All' ? pool0.length : (tops.find(x => x[0] === v) || [0, 0])[1], onPick: v => set({ tpcBy: Object.assign({}, tb, { [S.subj]: v === 'All' || v === cur ? 'all' : v }) }) }));
     })(),
-    h(Facet, { S, set, k: 'chan', title: 'Channel', all: 'All', vals: ['eCom', 'Wholesale'], always: true }),
-    S.chan === 'Wholesale' ? null : h(Facet, { S, set, k: 'tier', title: 'Tier', all: 'All tiers', vals: ['Tier 3', 'Tier 2', 'Tier 1'] }),
+    h(Sec, { S, set, k: 'cont', title: 'Content', value: [S.chan, S.tier].filter(Boolean).join(' · ') || 'All', onClear: S.chan || S.tier ? () => set({ chan: null, tier: null }) : null },
+      h('div', { className: 'vf-tm vf-sl' }, 'Channel'), h(VChips, { items: ['eCom', 'Wholesale'], cur: S.chan, onPick: v => set({ chan: S.chan === v ? null : v, tier: null }) }),
+      S.chan === 'eCom' ? h(F, null, h('div', { className: 'vf-tm vf-sl' }, 'Tier'), h(VChips, { items: ['Tier 3', 'Tier 2', 'Tier 1'], cur: S.tier, onPick: v => set({ tier: S.tier === v ? null : v }) })) : null),
+    h(Facet, { S, set, k: 'feat', title: 'Technology and feature', all: 'All', vals: TECH }),
+    h(Facet, { S, set, k: 'made', title: 'Production method', all: 'All', vals: ['Studio shoot', 'GenAI', 'CGI/3D'] }),
     (() => {
       const mf = [
         PILLARS[S.cat] ? h(Facet, { key: 'pil', S, set, k: 'pil', title: 'Pillar', all: 'All', vals: PILLARS[S.cat] }) : null,
         SLINES[S.cat] ? h(Facet, { key: 'sl', S, set, k: 'sl', title: 'Sales line', all: 'All', vals: SLINES[S.cat] }) : null,
         PGROUPS[S.pt] ? h(Facet, { key: 'pgrp', S, set, k: 'pgrp', title: 'Product group', all: 'All', vals: Object.keys(PGROUPS[S.pt]) }) : null,
         !S.pt ? null : h(Facet, { key: 'pcat', S, set, k: 'pcat', title: 'Product type', all: 'All', vals: S.pt === 'Footwear' ? ['Shoes', 'Boots', 'Sandals', 'Slippers'] : S.pgrp ? PGROUPS[S.pt][S.pgrp] : [].concat(...Object.values(PGROUPS[S.pt] || {})) }),
-        h(Facet, { key: 'feat', S, set, k: 'feat', title: 'Technology and feature', all: 'All', vals: TECH }),
-        h(Facet, { key: 'made', S, set, k: 'made', title: 'Production method', all: 'All', vals: ['Studio shoot', 'GenAI', 'CGI/3D'] }),
+        S.pt === 'Apparel' && om ? h(Facet, { key: 'fit', S, set, k: 'fit', title: 'Fit', all: 'All', vals: ['Fitted', 'Skinny', 'Relaxed', 'Baggy', 'Oversized'] }) : null,
         h(Facet, { key: 'conf', S, set, k: 'conf', title: 'Confidential', all: 'All', vals: ['No', 'Yes'], always: true, tip: 'Confidential guidelines are only visible to people with access.' }),
         h(Facet, { key: 'own', S, set, k: 'own', title: 'Owner', all: 'All', vals: ['Footwear digital owner', 'Football digital owner', 'Apparel digital owner'] }),
         h(Facet, { key: 'srcf', S, set, k: 'srcf', title: 'Source guide', all: 'All', vals: ['FTW guide', 'FTW on-model guide', 'APP on-model guide'] }),
         h(Facet, { key: 'stat', S, set, k: 'stat', title: 'Status', all: 'All', vals: ['Published', 'Draft'] }),
         S.pt !== 'Footwear' ? h(Facet, { key: 'who', S, set, k: 'who', title: 'People or pets', all: 'All', vals: ['People', 'Pets'] }) : null].filter(Boolean);
       return h(F, null, h('button', { type: 'button', className: 'vf-more', 'aria-expanded': !!S.more, onClick: () => set({ more: !S.more }) }, h('span', null, 'More filters'), h('span', { className: 'vf-cnt' }, mf.length), CHV(S.more)),
-        S.more ? h('div', { className: 'vf-morebody' }, mf) : null);
+        S.more ? h('div', { className: 'vf-morebody' }, mf) : null,
+        h('button', { type: 'button', className: 'vf-clr vf-reset1', onClick: () => go(Object.assign({}, RESET, { closed: S.closed, addOpen: false, pt: null, cat: null, ct: null, chan: null, gen: null, wear: null, scr: 'guides' })) }, 'Reset filters'));
     })());
 }
 
