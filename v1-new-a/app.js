@@ -91,7 +91,7 @@ const TECH_MAP = { Reflective: 'Reflective / glow', Glow: 'Reflective / glow', L
 const TIERS_BY_CH = { eCom: ['Tier 1 Campaign', 'Tier 2', 'Tier 3'], Wholesale: [] };
 const mkParts = mk => { const full = REGIONS.filter(([rg, cs]) => cs.length > 1 && cs.every(c => mk.includes(c)));
   return full.map(x => x[0]).concat(mk.filter(c => !full.some(([, cs]) => cs.includes(c)))); };
-const mkLabel = mk => { const p = mkParts(mk); return !p.length ? 'Global' : p.length <= 2 ? p.join(' and ') : p.slice(0, 2).join(', ') + ' +' + (p.length - 2); };
+const mkLabel = mk => { const p = mkParts(mk); return !p.length ? 'Select markets' : p.length <= 2 ? p.join(' and ') : p.slice(0, 2).join(', ') + ' +' + (p.length - 2); };
 /* Pillars and sales lines: taxonomy 6.2 (examples; metadata holds the full lists). */
 const PILLARS = { Football: ['Team', 'Goalkeeper', 'Fanwear', 'Licensed authentic', 'Licensed replica', 'Licensed trainingwear', 'Licensed lifestyle', 'Generic trainingwear'], Running: ['Race', 'Everyday', 'Tempo training', 'adidas Runners', 'Performance culture'],
   'Training & Yoga': ['Power', 'Intensity', 'Motion', 'Optime', 'Techfit'], 'Padel & Tennis': ['Clay court', 'Hard court', 'All court', 'Padel'], Motorsport: ['Teamwear', 'Fanwear (seasonal)', 'Fanwear (race)'],
@@ -138,10 +138,10 @@ function clean(n, prev) {
   n.note = gone.length ? 'Removed ' + gone.join(', ') : (prev && prev.note && n.scr === prev.scr && n.ct === prev.ct ? prev.note : null);
   return n;
 }
-const RESET = { mkts: [DEF_MKT], grp: null, gen: null, fit: null, wear: null, who: null, tier: 'Tier 3', aud: null, mkt: 'All markets', topic: null, scope: null, div: null, season: 'SS27', made: null, feat: null, pcat: null, sl: null, dtype: null, subj: null, tpcBy: null };
+const RESET = { mkts: [], grp: null, gen: null, fit: null, wear: null, who: null, tier: null, aud: null, mkt: 'All markets', topic: null, scope: null, div: null, season: null, made: null, feat: null, pcat: null, sl: null, dtype: null, subj: null, tpcBy: null };
 const fits = (r, S) => (!S.subj || stOf(r)[0] === S.subj) &&  (!S.conf || S.conf === 'No') && (!S.stat || S.stat === 'Published') && (!S.grp || grpOf(r) === S.grp) && (!S.own || ownerOf(r) === S.own) && (!S.srcf || srcOf(r) === S.srcf) && (!S.topic || r.topic === S.topic) && (!S.feat || !r.feat || r.feat === (TECH_MAP[S.feat] || S.feat)) && (!S.scope || (S.scope === 'Local') === !!r.local)
   && (!r.aud || !S.aud || r.aud.includes(S.aud)) && (S.season === 'Evergreen' ? !r.season : (!r.season || !S.season || r.season === S.season)) && (!r.div || !S.div || r.div.includes(S.div))
-  && (!r.local || (S.mkts ? S.mkts.some(m => r.local.includes(m) || (r.local.includes('Latin America') && LAT.includes(m))) : (!['Japan', 'South Korea', 'Latin America'].includes(S.mkt) || r.local.includes(S.mkt))));
+  && (!r.local || (S.mkts && !S.mkts.length) || (S.mkts ? S.mkts.some(m => r.local.includes(m) || (r.local.includes('Latin America') && LAT.includes(m))) : (!['Japan', 'South Korea', 'Latin America'].includes(S.mkt) || r.local.includes(S.mkt))));
 const scopeLine = S => [S.tier || 'All tiers', S.aud || 'All consumers', S.mkt].concat(['scope', 'div', 'season', 'made', 'topic', 'feat', 'pcat', 'sl', 'dtype'].map(k => S[k]).filter(Boolean)).join(' · ');
 /* Every filter starts with an "All …" option, like Market. */
 const ALL = { tier: 'All tiers', aud: 'All consumers', topic: 'All topics', scope: 'Global and local', div: 'All business units', season: 'All seasons', made: 'All methods', feat: 'All products', pcat: 'All product types', sl: 'All sales lines', dtype: 'All detail types' };
@@ -205,7 +205,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-rb .vf-cb{padding-left:46px}.vf-rl{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:40px;cursor:pointer;font-size:14px}.vf-rl input{width:18px;height:18px;margin:0;accent-color:var(--black);flex:none}.vf-rc{font-size:12px;color:var(--gray-600)}',
 '.vf-pf{display:flex;align-items:center;gap:16px;padding:12px 16px 4px;border-top:1px solid var(--gray-100);margin-top:4px}.vf-pf .vf-clr{margin-left:auto}.vf-pf .vf-os{margin-left:0}',
 '.vf-plain{text-transform:none;letter-spacing:0}',
-'.vf-field{display:flex;align-items:center;gap:8px;width:100%;height:40px;padding:0 12px;border:1px solid var(--gray-400);background:#fff;font:inherit;font-size:14px;color:var(--black);cursor:pointer;text-align:left}.vf-field:hover{border-color:var(--gray-600)}.vf-field.vf-act{border-color:var(--blue-500);box-shadow:0 0 0 1px var(--blue-500)}.vf-field .vf-n{margin-left:auto;font-size:12px;color:var(--gray-600)}',
+'.vf-field{display:flex;align-items:center;gap:8px;width:100%;height:40px;padding:0 12px;border:1px solid var(--gray-400);background:#fff;font:inherit;font-size:14px;color:var(--black);cursor:pointer;text-align:left}.vf-field:hover{border-color:var(--gray-600)}.vf-field .vf-ph{color:var(--gray-500)}.vf-field.vf-act{border-color:var(--blue-500);box-shadow:0 0 0 1px var(--blue-500)}.vf-field .vf-n{margin-left:auto;font-size:12px;color:var(--gray-600)}',
 '.vf-glob{border-bottom:1px solid var(--gray-100)}.vf-glob input{accent-color:var(--black)}',
 '.vf-from{width:128px;flex:none;margin-left:24px;font-size:13px;color:var(--gray-600);white-space:nowrap}',
 '.pt-top nav,.pt-top ol,.pt-top li,.pt-top a,.pt-top button{white-space:nowrap}.pt-top>.pt-meta{text-align:right;min-width:0}',
@@ -298,7 +298,7 @@ function App() {
   const hash = location.hash.slice(1);
   const FIXED = +window.PT_VARIANT || 0;
   const test = FIXED > 0 || /^test-v[123]$/.test(hash);
-  const init = { v: FIXED || (/v[123]$/.test(hash) ? +hash.slice(-1) : 1), scr: MODE === 'test' ? 'guides' : 'home', pt: 'Footwear', cat: null, ct: null, view: null, g: null, q: '', show: 'all', more: false, mkts: [DEF_MKT], grp: null, gen: null, fit: null, wear: null, who: null, med: 'Image', closed: {}, sq: '', addOpen: false, aq: '', tier: 'Tier 3', aud: null, mkt: 'All markets', topic: null, div: null, season: 'SS27', made: null, feat: null, pcat: null, sl: null, dtype: null, tab: 'overview', rq: { pt: 'Footwear', cat: 'Football', ct: 'pow', view: 'pdp', tier: 'Tier 3', mkt: 'All markets' } };
+  const init = { v: FIXED || (/v[123]$/.test(hash) ? +hash.slice(-1) : 1), scr: MODE === 'test' ? 'guides' : 'home', pt: 'Footwear', cat: null, ct: null, view: null, g: null, q: '', show: 'all', more: false, mkts: [], grp: null, gen: null, fit: null, wear: null, who: null, med: 'Image', closed: {}, sq: '', addOpen: false, aq: '', tier: null, aud: null, mkt: 'All markets', topic: null, div: null, season: null, made: null, feat: null, pcat: null, sl: null, dtype: null, tab: 'overview', rq: { pt: 'Footwear', cat: 'Football', ct: 'pow', view: 'pdp', tier: 'Tier 3', mkt: 'All markets' } };
   const [S, setS] = useState(init);
   const hist = useRef([]);
   const [brief, setBrief] = useState(false);
@@ -418,7 +418,7 @@ function Facet({ S, set, k, title, all, vals, tip, tag, always }) {
 function MarketF({ S, set }) {
   const mk = S.mkts || [];
   const q = (S.aq || '').trim().toLowerCase();
-  const tog = c => set({ mkts: mk.includes(c) ? mk.filter(x => x !== c) : mk.concat([c]) });
+  const tog = c => { const m0 = mk.filter(x => x !== 'Global'); set({ mkts: m0.includes(c) ? m0.filter(x => x !== c) : m0.concat([c]) }); };
   const recent = [DEF_MKT, 'South Korea', 'Brazil'];
   const box = (c, sub) => h('label', { key: c, className: 'vf-cb' }, h('input', { type: 'checkbox', checked: mk.includes(c), onChange: () => tog(c) }), h('span', { className: 'vf-ot' }, c), sub ? h('span', { className: 'vf-os' }, sub) : null);
   const openR = S.openReg || {};
@@ -433,9 +433,9 @@ function MarketF({ S, set }) {
       open && cs.length > 1 ? h('div', { className: 'vf-rb' }, cs.map(c => box(c))) : null);
   };
   const hits = q ? Object.keys(REG_OF).filter(c => c.toLowerCase().includes(q)).slice(0, 10) : [];
-  return h(Sec, { S, set, k: 'mkt', title: 'Market', tip: 'Global: what every market gets. A market adds its own guidelines on top. Starts on your default market, ' + DEF_MKT + '.', value: mkLabel(mk), onClear: mk.length ? () => set({ mkts: [] }) : null },
+  return h(Sec, { S, set, k: 'mkt', title: 'Market', tip: 'Global: what every market gets. A market adds its own guidelines on top. No market selected: you see global and every market.', value: mkLabel(mk), onClear: mk.length ? () => set({ mkts: [] }) : null },
     h('button', { type: 'button', className: 'vf-field' + (S.addOpen ? ' vf-act' : ''), 'aria-expanded': !!S.addOpen, 'aria-haspopup': 'dialog', onClick: () => set({ addOpen: !S.addOpen, aq: '' }) },
-      h('span', { className: 'vf-ot' }, mkLabel(mk)), h('span', { className: 'vf-n' }, nIn(S, {})), h(A.Icon, { name: S.addOpen ? 'chevron-up' : 'chevron-down', size: 16 })),
+      h('span', { className: 'vf-ot' + (mk.length ? '' : ' vf-ph') }, mkLabel(mk)), h('span', { className: 'vf-n' }, nIn(S, {})), h(A.Icon, { name: S.addOpen ? 'chevron-up' : 'chevron-down', size: 16 })),
     mk.length ? (() => {
       const parts = mkParts(mk), showAll = (S.exp || {}).mkt, vis = showAll || parts.length <= 3 ? parts : parts.slice(0, 2);
       const rm = x => { const rg = REGIONS.find(r => r[0] === x && r[1].length > 1); set({ mkts: rg ? mk.filter(c => !rg[1].includes(c)) : mk.filter(c => c !== x) }); };
@@ -446,9 +446,9 @@ function MarketF({ S, set }) {
       h('div', { className: 'vf-pin' }, SRCH(S.aq || '', 'Find a market', x => set({ aq: x }), 'Find a market')),
       h('div', { className: 'vf-plist' }, q ? (hits.length ? hits.map(c => box(c, REG_OF[c])) : h('div', { className: 'vf-gh vf-plain' }, 'No market called "' + S.aq + '"'))
         : h(F, null, h('div', { className: 'vf-gh' }, 'Recent'), recent.map(c => box(c, REG_OF[c] === c ? null : REG_OF[c])), h('div', { className: 'vf-gh' }, 'By region'),
-          h('div', { className: 'vf-rh' }, h('label', { className: 'vf-rl' }, h('input', { type: 'checkbox', checked: !mk.length, onChange: () => set({ mkts: [] }) }), h('span', { className: 'vf-ot' }, 'Global'), h('span', { className: 'vf-rc' }, 'every market'))),
+          h('div', { className: 'vf-rh' }, h('label', { className: 'vf-rl' }, h('input', { type: 'checkbox', checked: mk.includes('Global'), onChange: () => set({ mkts: mk.includes('Global') ? [] : ['Global'] }) }), h('span', { className: 'vf-ot' }, 'Global'), h('span', { className: 'vf-rc' }, 'only what every market gets'))),
           REGIONS.filter(r => r[1].length > 1).map(region), REGIONS.filter(r => r[1].length === 1).map(region))),
-      h('div', { className: 'vf-pf' }, h('span', { className: 'vf-os' }, mk.length ? mk.length + ' selected' : 'Global only'), mk.length ? h('button', { type: 'button', className: 'vf-clr', onClick: () => set({ mkts: [] }) }, 'Clear all') : null,
+      h('div', { className: 'vf-pf' }, h('span', { className: 'vf-os' }, mk.includes('Global') ? 'Global only' : mk.length ? mk.length + ' selected' : 'No market selected'), mk.length ? h('button', { type: 'button', className: 'vf-clr', onClick: () => set({ mkts: [] }) }, 'Clear all') : null,
         h(A.Button, { size: 'small', onClick: () => set({ addOpen: false, aq: '' }) }, 'Done'))) : null);
 }
 /* One search for everything: filter values, guidelines and rules. */
@@ -522,7 +522,7 @@ function TreePanel({ S, go, set }) {
           : h(VChips, { items: ['All'].concat(tops.map(x => x[0])), cur: cur === 'all' ? 'All' : cur, n: v => v === 'All' ? pool0.length : (tops.find(x => x[0] === v) || [0, 0])[1], onPick: v => set({ tpcBy: Object.assign({}, tb, { [S.subj]: v === 'All' || v === cur ? 'all' : v }) }) }));
     })(),
     h(Facet, { S, set, k: 'chan', title: 'Channel', all: 'All', vals: ['eCom', 'Wholesale'], always: true, tip: 'Channel sits above tier. Wholesale tiers: to confirm (taxonomy 5.7).' }),
-    S.chan === 'Wholesale' ? null : h(Facet, { S, set, k: 'tier', title: 'Tier', all: null, vals: ['Tier 3', 'Tier 2', 'Tier 1'] }),
+    S.chan === 'Wholesale' ? null : h(Facet, { S, set, k: 'tier', title: 'Tier', all: 'All tiers', vals: ['Tier 3', 'Tier 2', 'Tier 1'] }),
     (() => {
       const mf = [
         PILLARS[S.cat] ? h(Facet, { key: 'pil', S, set, k: 'pil', title: 'Pillar', all: 'All', vals: PILLARS[S.cat], tip: 'Examples from the taxonomy. The product metadata holds the full list.' }) : null,
@@ -564,7 +564,7 @@ function FilterBar({ S, go, set }) {
     dd('pt', 'Division', PTYPES.map(p => ({ value: p.v, label: optL(p.v, n({ pt: p.v, cat: null, ct: null })) })), S.pt, x => go({ pt: x, cat: null, ct: null, scr: 'guides' })),
     dd('cat', 'Sport', [{ value: '', label: optL('All sports', n({ cat: null, ct: null })) }].concat(CATS[S.pt].filter(c => S.cat === c || n({ cat: c, ct: null }) > 0).map(c => ({ value: c, label: optL(c, n({ cat: c, ct: null })) }))), S.cat || '', x => go(x ? { cat: x, ct: null, scr: 'level' } : { cat: null, ct: null, scr: 'guides' })),
     dd('ct', 'Content type', [{ value: '', label: optL('All content types', n({ ct: null })) }].concat(ctFor(S.pt).filter(t => S.ct === t.id || n({ ct: t.id }) > 0).map(t => ({ value: t.id, label: optL((t.med === 'Imagery' ? 'Image' : t.med) + ' · ' + t.n, n({ ct: t.id })) }))), S.ct || '', x => go({ ct: x || null, scr: S.cat ? 'level' : 'guides' })),
-    dd('mkt', 'Market', [{ value: '', label: optL('Global', null) }].concat([].concat(...REGIONS.map(r => r[1])).map(c => ({ value: c, label: optL(c, null) }))), mk, x => set({ mkts: x ? [x] : [] })),
+    dd('mkt', 'Market', [{ value: '', label: optL('All markets', null) }, { value: 'Global', label: optL('Global only', null) }].concat([].concat(...REGIONS.map(r => r[1])).map(c => ({ value: c, label: optL(c, null) }))), mk, x => set({ mkts: x ? [x] : [] })),
     fac('season', 'Season', 'All seasons', ['SS27', 'FW26', 'Evergreen']),
     fac('gen', 'Gender', 'All', ['Women', 'Men', 'Unisex']),
     fac('aud', 'Age group', 'All', ['Adult', 'Teen', 'Junior', 'Kids', 'Infant']),
@@ -572,7 +572,7 @@ function FilterBar({ S, go, set }) {
     S.subj ? dd('tpc', 'Topic', [{ value: 'all', label: optL('All', pool0.length) }].concat(STOPICS[S.subj].concat(['Tech specs']).map(t => [t, pool0.filter(r => stOf(r)[1] === t).length]).filter(x => x[1]).map(([t, c]) => ({ value: t, label: optL(t, c) }))), curT, x => set({ tpcBy: Object.assign({}, tb, { [S.subj]: x }) }))
       : null,
     fac('chan', 'Channel', 'All', ['eCom', 'Wholesale']),
-    S.chan === 'Wholesale' ? null : fac('tier', 'Tier', null, ['Tier 3', 'Tier 2', 'Tier 1'])];
+    S.chan === 'Wholesale' ? null : fac('tier', 'Tier', 'All tiers', ['Tier 3', 'Tier 2', 'Tier 1'])];
   const more = [
     S.pt === 'Apparel' && om ? fac('fit', 'Fit', 'All', ['Fitted', 'Skinny', 'Relaxed', 'Baggy', 'Oversized']) : null,
     om ? fac('wear', 'Wearer', 'All', ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive']) : null,
@@ -756,15 +756,17 @@ function Applies({ S, set, go, lvls, title }) {
   const loc = all.filter(x => x.local), glob = all.filter(x => !x.local);
   const gl = S.gl || 'global';
   const MK = ['Japan', 'South Korea', 'Latin America'];
-  const mkA = S.mkts ? (S.mkts.length ? S.mkts : null) : (MK.includes(S.mkt) ? [S.mkt] : null);
+  const glOnly = !!(S.mkts && S.mkts.includes('Global'));
+  const mkA = S.mkts ? (S.mkts.length && !glOnly ? S.mkts : null) : (MK.includes(S.mkt) ? [S.mkt] : null);
   const mk = mkA ? (S.mkts ? mkLabel(mkA) : mkA.join(', ')) : null;
-  const inMk = x => x.local && mkA && mkA.some(m => x.local.includes(m) || (x.local.includes('Latin America') && LAT.includes(m)));
+  const anyMk = !!(S.mkts && !S.mkts.length); /* no market picked = every market */
+  const inMk = x => x.local && (anyMk || (mkA && mkA.some(m => x.local.includes(m) || (x.local.includes('Latin America') && LAT.includes(m)))));
   const locM = mk ? loc.filter(inMk) : loc;
 
   const tabs = h('div', { style: { marginTop: 16 } }, h(A.Tabs, { size: 'small', tabs: [{ label: 'Global · ' + glob.length, value: 'global' }, { label: 'Local · ' + loc.length, value: 'local' }], value: gl, onChange: x => set({ gl: x }) }));
   const showSel = h('div', { className: 'pt-sel', style: { width: 200 } }, h(A.Select, { label: S.mkts ? undefined : 'Show', 'aria-label': 'Show', size: 'small', value: S.show, onChange: x => set({ show: x }), options: [{ value: 'all', label: optL('All', all.length) }, { value: 'guide', label: optL('Creative guidelines', all.filter(x => x.type !== 'sel').length) }, { value: 'sel', label: optL('Rules', all.filter(x => x.type === 'sel').length) }] }));
   const nC = mkA ? mkA.length : 0;
-  const where = !mkA ? 'globally' : nC === 1 ? 'in ' + mkA[0] : 'in ' + nC + ' markets';
+  const where = anyMk ? 'in all markets' : !mkA ? 'globally' : nC === 1 ? 'in ' + mkA[0] : 'in ' + nC + ' markets';
   const whereTip = nC > 1 ? mkParts(mkA).join(', ') + '. ' : '';
   if (S.mkts) {
     const rows = list.filter(x => !x.local || inMk(x));
