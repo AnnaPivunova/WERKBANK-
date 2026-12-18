@@ -176,7 +176,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-seg{display:inline-flex;border:1px solid var(--gray-400)}.vf-seg button{height:32px;padding:0 20px;border:0;background:#fff;font:inherit;font-size:14px;cursor:pointer}.vf-seg button.vf-on{background:var(--black);color:#fff}',
 '.vf-tree{display:flex;flex-direction:column}',
 '.vf-ti{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:0;background:none;font:inherit;font-size:15px;color:var(--gray-700);text-align:left;cursor:pointer}.vf-ti:hover{background:var(--gray-bg)}',
-'.vf-ti[aria-expanded="true"]:not(.vf-bu){color:var(--black);font-weight:600}.vf-ti.vf-bu{color:var(--gray-700)}.vf-ti.vf-d1{padding-left:36px}.vf-ti.vf-ct{font-size:14px;min-height:36px}.vf-ti.vf-ct.vf-d1{padding-left:36px}.vf-ti.vf-ct.vf-d2{padding-left:60px}.vf-ti.vf-ct .vf-n{margin-left:auto;font-size:12px;color:var(--gray-600)}',
+'.vf-ti[aria-expanded="true"]:not(.vf-bu){color:var(--black);font-weight:600}.vf-ti.vf-bu{color:var(--gray-700)}.vf-ti.vf-d1{padding-left:36px}.vf-ti.vf-ct{font-size:14px;min-height:36px}.vf-ti.vf-ct.vf-d1{padding-left:36px}.vf-ti.vf-ct.vf-d2{padding-left:60px}.nf-o{width:100%;min-height:36px}.nf-d0{padding-left:12px}.nf-d1{padding-left:36px}.nf-d2{padding-left:60px}.nf-ck{width:16px;flex:none;display:inline-flex;color:var(--black)}.nf-l{flex:1;min-width:0}.nf-on{color:var(--black);font-weight:600}.nf-sub{font-size:12px;color:var(--gray-600)}.nf-lv{padding-left:36px}.nf-off .vf-st{color:var(--gray-400);cursor:default}.nf-need{margin:16px 0 0;font-size:13px;color:var(--gray-600)}.nf-reset{margin-top:16px}.nf-panel .vf-sec .vf-body{padding-top:4px}.vf-ti.vf-ct .vf-n{margin-left:auto;font-size:12px;color:var(--gray-600)}',
 '.vf-tm{font-size:12px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600);padding:12px 12px 4px}.vf-tm.vf-d1{padding-left:36px}.vf-tm.vf-d2{padding-left:60px}',
 '.vf-moreC{border-color:transparent;color:var(--blue-500);padding:0 8px}.vf-moreC:hover{border-color:transparent;text-decoration:none;background:var(--gray-bg)}',
 '.vf-ti[aria-current="true"]{background:var(--blue-100);box-shadow:inset 3px 0 0 var(--blue-500);color:var(--black);font-weight:600}',
@@ -336,6 +336,7 @@ function App() {
       onG && S.v === 3 ? h(TabsBar, { S, go, set }) : null,
       h('div', { className: 'pt-row' },
         onG && S.v === 1 ? h(TreePanel, { S, go, set }) : null,
+        onG && S.v === 4 ? h(NestPanel, { S, go, set }) : null,
         h('main', { className: 'pt-body' }, h(Screen, { S, go, set, openBrief: () => setBrief(true) })))),
     test ? null : h('div', { className: 'pt-proto' },
       proto ? h('div', { className: 'pt-proto-panel', role: 'dialog', 'aria-label': 'Prototype settings' }, h('h3', null, 'Prototype settings'),
@@ -540,6 +541,55 @@ function TreePanel({ S, go, set }) {
       return h(F, null, h('button', { type: 'button', className: 'vf-more', 'aria-expanded': !!S.more, onClick: () => set({ more: !S.more }) }, h('span', null, 'More filters'), h('span', { className: 'vf-cnt' }, mf.length), CHV(S.more)),
         S.more ? h('div', { className: 'vf-morebody' }, mf) : null);
     })());
+}
+
+/* V4 (Christopher's taxonomy, Confluence "Guidelines Library | Taxonomy" §5): 8 scope dimensions, each a nested list.
+   One pick per level; a child shows once its parent is picked. Counts use the same filters as the list title. */
+function NestPanel({ S, go, set }) {
+  const n = q => nIn(S, q);
+  const opt = (key, label, on, cnt, pick, d, sub) => h('button', { key, type: 'button', className: 'vf-ti nf-o nf-d' + (d || 0) + (on ? ' nf-on' : ''), 'aria-pressed': on, onClick: pick },
+    h('span', { className: 'nf-ck', 'aria-hidden': 'true' }, on ? h(A.Icon, { name: 'check', size: 14 }) : null), h('span', { className: 'nf-l' }, label), sub ? h('span', { className: 'nf-sub' }, sub) : null, cnt != null ? h('span', { className: 'vf-n' }, cnt) : null);
+  const lvl = t => h('div', { className: 'vf-tm nf-lv' }, t);
+  const CNT = { aud: 1, season: 1, feat: 1 }; /* counts only where the prototype data really filters */
+  const flat = (k, vals, d) => vals.filter(v => S[k] === v || n({ [k]: v }) > 0).map(v => opt(k + v, v, S[k] === v, CNT[k] ? n({ [k]: v }) : null, () => set({ [k]: S[k] === v ? null : v }), d || 0));
+  const need = h('p', { className: 'nf-need' }, 'Pick a product division first.');
+  const sec = (k, title, tip, value, onClear, ...body) => h(Sec, { S, set, k: 'nf-' + k, title, tip, value, onClear }, ...body);
+  const pts = PTYPES.map(p => p.v);
+  /* 1 Product: Division › Group › Type */
+  const prod = sec('prod', 'Product', 'Product division › Product group › Product type.', [S.pt, S.pgrp, S.pcat].filter(Boolean).join(' › ') || null, S.pt ? () => go({ pt: null, pgrp: null, pcat: null, cat: null, ct: null, scr: 'guides' }) : null,
+    pts.map(pt => h(F, { key: pt }, opt(pt, pt, S.pt === pt, S.pt ? (S.pt === pt ? nIn(S, {}) : null) : null, () => go(S.pt === pt ? { pt: null, pgrp: null, pcat: null, cat: null, ct: null, scr: 'guides' } : { pt, pgrp: null, pcat: null, cat: null, ct: null, med: 'Image', scr: 'guides' }), 0),
+      S.pt === pt ? (PGROUPS[pt] ? Object.keys(PGROUPS[pt]).map(g => h(F, { key: g }, opt('g' + g, g, S.pgrp === g, null, () => set({ pgrp: S.pgrp === g ? null : g, pcat: null }), 1),
+        S.pgrp === g ? PGROUPS[pt][g].map(t => opt('t' + t, t, S.pcat === t, null, () => set({ pcat: S.pcat === t ? null : t }), 2)) : null))
+        : PCATS[pt].map(t => opt('t' + t, t, S.pcat === t, null, () => set({ pcat: S.pcat === t ? null : t }), 1))) : null)));
+  if (!S.pt) return h('aside', { className: 'pt-panel vf-panel nf-panel', 'aria-label': 'Filters' }, h('div', { className: 'vf-lbl' }, 'Filters'), prod,
+    ['Business', 'Content', 'Consumer', 'Market', 'Season', 'Technology and feature', 'Production method'].map(t => h('section', { key: t, className: 'vf-sec nf-off' }, h('div', { className: 'vf-sh' }, h('span', { className: 'vf-st' }, t)))), need);
+  /* 2 Business: Business unit › Sport › Pillar › Sales line */
+  const sportPick = c => go(S.cat === c ? { cat: null, ct: null, pil: null, sl: null, scr: 'guides' } : { cat: c, ct: null, pil: null, sl: null, scr: 'level' });
+  const bus = BUS.map(([b, ss]) => [b, ss.filter(x => CATS[S.pt].includes(x))]).filter(x => x[1].length);
+  const busB = sec('bus', 'Business', 'Business unit › Sport › Pillar › Sales line.', [S.cat, S.pil, S.sl].filter(Boolean).join(' › ') || null, S.cat ? () => go({ cat: null, ct: null, pil: null, sl: null, scr: 'guides' }) : null,
+    bus.map(([b, ss]) => { const one = ss.length === 1 && ss[0] === b; const kids = c => S.cat === c ? h(F, null,
+        PILLARS[c] ? h(F, null, lvl('Pillar'), PILLARS[c].map(x => opt('p' + x, x, S.pil === x, null, () => set({ pil: S.pil === x ? null : x }), one ? 1 : 2))) : null,
+        SLINES[c] ? h(F, null, lvl('Sales line'), SLINES[c].map(x => opt('s' + x, x, S.sl === x, null, () => set({ sl: S.sl === x ? null : x }), one ? 1 : 2))) : null) : null;
+      if (one) return h(F, { key: b }, opt(b, b, S.cat === b, n({ cat: b, ct: null }), () => sportPick(b), 0), kids(b));
+      const openB = ss.includes(S.cat) || (S.nfOpen || {})[b];
+      return h(F, { key: b }, h('button', { type: 'button', className: 'vf-ti vf-bu nf-o', 'aria-expanded': !!openB, onClick: () => set({ nfOpen: Object.assign({}, S.nfOpen, { [b]: !openB }) }) }, CHV(!!openB), h('span', null, b)),
+        openB ? ss.map(c => h(F, { key: c }, opt(c, c, S.cat === c, n({ cat: c, ct: null }), () => sportPick(c), 1), kids(c))) : null); }));
+  /* 3 Content: Channel › Tier › Content type */
+  const cts = ctFor(S.pt).filter(t => S.ct === t.id || n({ ct: t.id }) > 0);
+  const content = sec('cont', 'Content', 'Channel › Tier › Content type.', [S.chan, S.tier, S.ct ? (cts.find(t => t.id === S.ct) || {}).n : null].filter(Boolean).join(' › ') || null, S.chan || S.tier || S.ct ? () => go({ chan: null, tier: null, ct: null, scr: S.cat ? 'level' : 'guides' }) : null,
+    ['eCom', 'Wholesale'].map(c => h(F, { key: c }, opt(c, c, S.chan === c, null, () => go({ chan: S.chan === c ? null : c, tier: null, ct: null, scr: S.cat ? 'level' : 'guides' }), 0),
+      S.chan === c ? (c === 'eCom' ? ['Tier 3', 'Tier 2', 'Tier 1'] : []).map(t => h(F, { key: t }, opt(t, t, S.tier === t, null, () => go({ tier: S.tier === t ? null : t, ct: null, scr: S.cat ? 'level' : 'guides' }), 1),
+        S.tier === t ? cts.map(ct => opt(ct.id, ct.n, S.ct === ct.id, n({ ct: ct.id }), () => go({ ct: S.ct === ct.id ? null : ct.id, med: ct.med === 'Video' ? 'Video' : 'Image', scr: S.cat ? 'level' : 'guides' }), 2, ct.med === 'Video' ? 'Video' : null)) : null)) : null)));
+  /* 4 Consumer: Gender · Age group · Fit and wearer */
+  const cons = sec('cons', 'Consumer', 'Gender · Age group · Fit and wearer.', [S.gen, S.aud, S.wear].filter(Boolean).join(' · ') || null, S.gen || S.aud || S.wear ? () => set({ gen: null, aud: null, wear: null }) : null,
+    lvl('Gender'), flat('gen', ['Women', 'Men', 'Unisex']), lvl('Age group'), flat('aud', ['Adult', 'Teen', 'Junior', 'Kids', 'Infant']), lvl('Fit and wearer'), flat('wear', ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive']));
+  const one = (k, title, tip, vals) => sec(k, title, tip, S[k], S[k] ? () => set({ [k]: null }) : null, flat(k, vals));
+  return h('aside', { className: 'pt-panel vf-panel nf-panel', 'aria-label': 'Filters' }, h('div', { className: 'vf-lbl' }, 'Filters'),
+    prod, busB, content, cons, h(MarketF, { S, set }),
+    one('season', 'Season', 'Flat, newest first. Evergreen: no season.', ['SS27', 'FW26', 'Evergreen']),
+    one('feat', 'Technology and feature', 'Cuts across every division and business unit.', FEATS),
+    one('made', 'Production method', 'Empty means all methods.', ['Studio shoot', 'GenAI', 'CGI/3D']),
+    S.pt ? h('button', { type: 'button', className: 'vf-clr nf-reset', onClick: () => go(Object.assign({}, RESET, { closed: S.closed, pt: S.pt, cat: null, ct: null, pil: null, sl: null, chan: null, gen: null, wear: null, scr: 'guides' })) }, 'Reset filters') : null);
 }
 function TreePanelOld({ S, go, set }) {
   return h('aside', { className: 'pt-panel', 'aria-label': 'Browse' },
