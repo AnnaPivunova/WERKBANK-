@@ -123,8 +123,8 @@ const DEP = (k, v, S) =>
   : k === 'sl' && S.cat !== 'Football' ? 'Football only'
   : k === 'dtype' && !(S.view === 'd1' || S.view === 'd2') ? 'Only for Detail 1 and Detail 2'
   : null;
-const lvlsFor = S => S.pt === 'Apparel' ? ['ecom', 'app'] : S.pt !== 'Footwear' ? ['ecom'] : S.cat === 'Football' ? ['ecom', 'ftw', 'fb'] : ['ecom', 'ftw'];
-const inScope = (r, S) => lvlsFor(S).includes(r.lvl) && (!r.pts || r.pts.includes(S.pt)) && (!r.sport || r.sport === S.cat)
+const lvlsFor = S => !S.pt ? (S.cat === 'Football' ? ['ecom', 'ftw', 'app', 'fb'] : ['ecom', 'ftw', 'app']) : S.pt === 'Apparel' ? ['ecom', 'app'] : S.pt !== 'Footwear' ? ['ecom'] : S.cat === 'Football' ? ['ecom', 'ftw', 'fb'] : ['ecom', 'ftw'];
+const inScope = (r, S) => lvlsFor(S).includes(r.lvl) && (!r.pts || !S.pt || r.pts.includes(S.pt)) && (!r.sport || r.sport === S.cat)
   && (!r.div || !SPORTDIV[S.cat] || r.div.some(d => SPORTDIV[S.cat].includes(d)));
 const scopeRules = S => R.filter(r => inScope(r, S));
 const countFor = (k, v, S) => scopeRules(S).filter(r => fits(r, Object.assign({}, S, { [k]: v }))).length;
@@ -151,7 +151,7 @@ const allCount = (k, S) => scopeRules(S).filter(r => fits(r, Object.assign({}, S
 const CTYPES = [{ id: 'pow', n: 'On white', icon: 'product', med: 'Imagery', pts: ['Footwear'] }, { id: 'om', n: 'On-model', icon: 'profile', med: 'Imagery', pts: ['Footwear', 'Apparel'] },
   { id: 'man', n: 'On-mannequin', icon: 'profile', med: 'Imagery', pts: ['Apparel', 'Accessories'] }, { id: 'lay', n: 'Lay-down', icon: 'grid', med: 'Imagery', pts: ['Apparel'] },
   { id: 'table', n: 'On-table', icon: 'store', med: 'Imagery', pts: ['Accessories'] }, { id: 'vid', n: 'On-model', icon: 'medialibrary', med: 'Video', pts: ['Footwear'] }];
-const ctFor = pt => CTYPES.filter(t => t.pts.includes(pt));
+const ctFor = pt => CTYPES.filter(t => !pt ? true : t.pts.includes(pt)).filter((t, i, a) => a.findIndex(x => x.id === t.id) === i);
 const MEDIA = ['Imagery', 'Video'];
 const ctl = t => (t.med === 'Imagery' ? 'Image' : t.med) + ' · ' + t.n;
 const TYPE = { hard: 'Creative guideline', guide: 'Creative guideline', sel: 'Rule' };
@@ -557,15 +557,13 @@ function NestPanel({ S, go, set }) {
   const pts = PTYPES.map(p => p.v);
   /* 1 Product: Division › Group › Type */
   const prod = sec('prod', 'Product', 'Product division › Product group › Product type.', [S.pt, S.pgrp, S.pcat].filter(Boolean).join(' › ') || null, S.pt ? () => go({ pt: null, pgrp: null, pcat: null, cat: null, ct: null, scr: 'guides' }) : null,
-    pts.map(pt => h(F, { key: pt }, opt(pt, pt, S.pt === pt, S.pt ? (S.pt === pt ? nIn(S, {}) : null) : null, () => go(S.pt === pt ? { pt: null, pgrp: null, pcat: null, cat: null, ct: null, scr: 'guides' } : { pt, pgrp: null, pcat: null, cat: null, ct: null, med: 'Image', scr: 'guides' }), 0),
+    pts.map(pt => h(F, { key: pt }, opt(pt, pt, S.pt === pt, n({ pt, pgrp: null, pcat: null, cat: S.cat && CATS[pt].includes(S.cat) ? S.cat : null }), () => { const keepC = S.cat && (!S.pt || S.pt === pt ? true : CATS[pt].includes(S.cat)), keepT = S.ct && ctFor(S.pt === pt ? null : pt).some(t => t.id === S.ct); go(S.pt === pt ? { pt: null, pgrp: null, pcat: null, scr: S.cat ? 'level' : 'guides' } : { pt, pgrp: null, pcat: null, cat: keepC ? S.cat : null, ct: keepC && keepT ? S.ct : null, scr: keepC ? 'level' : 'guides' }); }, 0),
       S.pt === pt ? (PGROUPS[pt] ? Object.keys(PGROUPS[pt]).map(g => h(F, { key: g }, opt('g' + g, g, S.pgrp === g, null, () => set({ pgrp: S.pgrp === g ? null : g, pcat: null }), 1),
         S.pgrp === g ? PGROUPS[pt][g].map(t => opt('t' + t, t, S.pcat === t, null, () => set({ pcat: S.pcat === t ? null : t }), 2)) : null))
         : PCATS[pt].map(t => opt('t' + t, t, S.pcat === t, null, () => set({ pcat: S.pcat === t ? null : t }), 1))) : null)));
-  if (!S.pt) return h('aside', { className: 'pt-panel vf-panel nf-panel', 'aria-label': 'Filters' }, h('div', { className: 'vf-lbl' }, 'Filters'), prod,
-    ['Business', 'Content', 'Consumer', 'Market', 'Season', 'Technology and feature', 'Production method'].map(t => h('section', { key: t, className: 'vf-sec nf-off' }, h('div', { className: 'vf-sh' }, h('span', { className: 'vf-st' }, t)))), need);
   /* 2 Business: Business unit › Sport › Pillar › Sales line */
   const sportPick = c => go(S.cat === c ? { cat: null, ct: null, pil: null, sl: null, scr: 'guides' } : { cat: c, ct: null, pil: null, sl: null, scr: 'level' });
-  const bus = BUS.map(([b, ss]) => [b, ss.filter(x => CATS[S.pt].includes(x))]).filter(x => x[1].length);
+  const bus = BUS.map(([b, ss]) => [b, ss.filter(x => (S.pt ? CATS[S.pt] : SPORTS).includes(x))]).filter(x => x[1].length);
   const busB = sec('bus', 'Business', 'Business unit › Sport › Pillar › Sales line.', [S.cat, S.pil, S.sl].filter(Boolean).join(' › ') || null, S.cat ? () => go({ cat: null, ct: null, pil: null, sl: null, scr: 'guides' }) : null,
     bus.map(([b, ss]) => { const one = ss.length === 1 && ss[0] === b; const kids = c => S.cat === c ? h(F, null,
         PILLARS[c] ? h(F, null, lvl('Pillar'), PILLARS[c].map(x => opt('p' + x, x, S.pil === x, null, () => set({ pil: S.pil === x ? null : x }), one ? 1 : 2))) : null,
@@ -795,6 +793,7 @@ function SportDiff({ S, go }) {
     same.length ? h('div', { className: 'sd-same' }, h('span', null, 'Only the ' + S.pt + ' guidelines:'), same.map((c, i) => h(F, { key: c }, h('button', { type: 'button', className: 'sd-link', onClick: () => open(c) }, c), i < same.length - 1 ? h('span', { 'aria-hidden': 'true' }, '·') : null))) : null);
 }
 function Guides({ S, go, set }) {
+  if (!S.pt && S.v === 4) return h(F, null, h(Top, { crumbs: [{ label: 'All e-com' }] }), h(Applies, { S, set, go, lvls: lvlsFor(Object.assign({}, S, { cat: null })), title: 'Applies to all of e-com' }));
   if (!S.pt) return h(F, null, h(Top, { crumbs: [{ label: 'All e-com' }] }), h(Card, { title: 'Guidelines' }, EmptyNote('Pick a division to see its guidelines.')));
   return h(F, null,
     h(Top, { crumbs: [{ label: 'All e-com' }, { label: S.pt }] }),
