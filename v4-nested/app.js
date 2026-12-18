@@ -176,7 +176,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-seg{display:inline-flex;border:1px solid var(--gray-400)}.vf-seg button{height:32px;padding:0 20px;border:0;background:#fff;font:inherit;font-size:14px;cursor:pointer}.vf-seg button.vf-on{background:var(--black);color:#fff}',
 '.vf-tree{display:flex;flex-direction:column}',
 '.vf-ti{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:0;background:none;font:inherit;font-size:15px;color:var(--gray-700);text-align:left;cursor:pointer}.vf-ti:hover{background:var(--gray-bg)}',
-'.vf-ti[aria-expanded="true"]:not(.vf-bu){color:var(--black);font-weight:600}.vf-ti.vf-bu{color:var(--gray-700)}.vf-ti.vf-d1{padding-left:36px}.vf-ti.vf-ct{font-size:14px;min-height:36px}.vf-ti.vf-ct.vf-d1{padding-left:36px}.vf-ti.vf-ct.vf-d2{padding-left:60px}.nf-o{width:100%;min-height:36px}.nf-d0{padding-left:12px}.nf-d1{padding-left:36px}.nf-d2{padding-left:60px}.nf-ck{width:16px;flex:none;display:inline-flex;color:var(--black)}.nf-l{flex:1;min-width:0}.nf-on{color:var(--black);font-weight:600}.nf-sub{font-size:12px;color:var(--gray-600)}.nf-lv{padding-left:36px}.nf-off .vf-st{color:var(--gray-400);cursor:default}.nf-need{margin:16px 0 0;font-size:13px;color:var(--gray-600)}.nf-reset{margin-top:16px}.nf-panel .vf-sec .vf-body{padding-top:4px}.vf-ti.vf-ct .vf-n{margin-left:auto;font-size:12px;color:var(--gray-600)}',
+'.vf-ti[aria-expanded="true"]:not(.vf-bu){color:var(--black);font-weight:600}.vf-ti.vf-bu{color:var(--gray-700)}.vf-ti.vf-d1{padding-left:36px}.vf-ti.vf-ct{font-size:14px;min-height:36px}.vf-ti.vf-ct.vf-d1{padding-left:36px}.vf-ti.vf-ct.vf-d2{padding-left:60px}.pt-fsplit{display:flex;flex-direction:column}.pt-fsplit .pt-fbar2{border-top:1px solid var(--gray-200)}.pt-fbl{display:flex;flex-direction:column;justify-content:center;width:150px;flex:none;font-size:14px;line-height:18px}.pt-fbl span{font-size:12px;color:var(--gray-600)}.vf-showing{display:flex;align-items:center;gap:12px;margin:0 0 8px;font-size:14px;color:var(--gray-700)}.vf-showing .vf-clr{color:var(--black)!important;text-decoration:underline;text-decoration-color:transparent}.vf-showing .vf-clr:hover{text-decoration-color:currentColor}.nf-o{width:100%;min-height:36px}.nf-d0{padding-left:12px}.nf-d1{padding-left:36px}.nf-d2{padding-left:60px}.nf-ck{width:16px;flex:none;display:inline-flex;color:var(--black)}.nf-l{flex:1;min-width:0}.nf-on{color:var(--black);font-weight:600}.nf-sub{font-size:12px;color:var(--gray-600)}.nf-lv{padding-left:36px}.nf-off .vf-st{color:var(--gray-400);cursor:default}.nf-need{margin:16px 0 0;font-size:13px;color:var(--gray-600)}.nf-reset{margin-top:16px}.nf-panel .vf-sec .vf-body{padding-top:4px}.vf-ti.vf-ct .vf-n{margin-left:auto;font-size:12px;color:var(--gray-600)}',
 '.vf-tm{font-size:12px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600);padding:12px 12px 4px}.vf-tm.vf-d1{padding-left:36px}.vf-tm.vf-d2{padding-left:60px}',
 '.vf-moreC{border-color:transparent;color:var(--blue-500);padding:0 8px}.vf-moreC:hover{border-color:transparent;text-decoration:none;background:var(--gray-bg)}',
 '.vf-ti[aria-current="true"]{background:var(--blue-100);box-shadow:inset 3px 0 0 var(--blue-500);color:var(--black);font-weight:600}',
@@ -637,6 +637,14 @@ function FilterBar({ S, go, set }) {
     fac('srcf', 'Source guide', 'All', ['FTW guide', 'FTW on-model guide', 'APP on-model guide']),
     fac('stat', 'Status', 'All', ['Published', 'Draft']),
     S.pt !== 'Footwear' ? fac('who', 'People or pets', 'All', ['People', 'Pets']) : null].filter(Boolean);
+  const SPLIT = !!window.PT_SPLIT, isShow = e => e && (e.key === 'subj' || e.key === 'tpc');
+  if (SPLIT) return h('div', { className: 'pt-fsplit' },
+    h('div', { className: 'pt-fbar', role: 'group', 'aria-label': 'Applies to' }, h('div', { className: 'pt-fbl' }, h('b', null, 'Applies to'), h('span', null, 'Changes which guidelines apply')),
+      main.filter(e => e && !isShow(e)), S.more ? more : null,
+      h('div', { className: 'vf-bact2' },
+        h(A.Button, { variant: 'tertiary', size: 'small', iconRight: S.more ? 'chevron-up' : 'chevron-down', onClick: () => set({ more: !S.more }) }, (S.more ? 'Fewer filters' : 'More filters') + ' · ' + more.length),
+        h(A.Button, { variant: 'tertiary', size: 'small', onClick: () => set(Object.assign({}, RESET, { closed: S.closed, pt: S.pt })) }, 'Reset filters'))),
+    h('div', { className: 'pt-fbar pt-fbar2', role: 'group', 'aria-label': 'Show only' }, h('div', { className: 'pt-fbl' }, h('b', null, 'Show only'), h('span', null, 'Hides the rest, rules stay')), main.filter(isShow)));
   return h('div', { className: 'pt-fbar', role: 'group', 'aria-label': 'Filters' },
     main, S.more ? more : null,
     h('div', { className: 'vf-bact2' },
@@ -837,7 +845,11 @@ function Applies({ S, set, go, lvls, title }) {
         byLvl.length ? byLvl.map(([l, rs]) => h('section', { key: l, className: 'vf-sj' }, head(l === lvls[lvls.length - 1] ? LV[l] + ' only' : 'From ' + LV[l], rs.length), rs.map(x => h(Row, { key: x.id, r: x, go }))))
           : EmptyNote('No guidelines for these filters.'));
     }
-    return h(Card, { title: 'Applies ' + where + ' · ' + rows.length, tip: whereTip + 'Grouped by subject. Pick a topic in each subject header. Each row says where it comes from. A market version replaces one global guideline in that market.', right: showSel },
+    const SPL = !!window.PT_SPLIT, tbS = S.tpcBy || {}, tpS = S.subj && tbS[S.subj] && tbS[S.subj] !== 'all' ? tbS[S.subj] : null;
+    const totAll = SPL ? R.filter(x => lvls.includes(x.lvl) && inScope(x, S) && fits(x, Object.assign({}, S, { subj: null })) && (!x.local || inMk(x))).filter(x => S.show === 'sel' ? x.type === 'sel' : S.show === 'guide' ? x.type !== 'sel' : true).length : rows.length;
+    const shownN = rows.filter(x => !tpS || stOf(x)[1] === tpS).length;
+    return h(Card, { title: 'Applies ' + where + ' · ' + totAll, tip: whereTip + (SPL ? 'Applies to sets which guidelines apply. Show only hides some of them; the rules stay. ' : '') + 'Grouped by subject. Pick a topic in each subject header. Each row says where it comes from. A market version replaces one global guideline in that market.', right: showSel },
+      SPL && S.subj ? h('p', { className: 'vf-showing' }, h('span', null, 'Showing ' + shownN + ' of ' + totAll + ' · only ' + S.subj + (tpS ? ' › ' + tpS : '')), h('button', { type: 'button', className: 'vf-clr', onClick: () => set({ subj: null }) }, 'Show all')) : null,
       mk && !hasLoc ? h('div', { className: 'vf-banner' }, h(A.InlineMessage, { type: 'info' }, h('b', null, (nC === 1 ? 'No local guidelines for ' + mkA[0] : 'No local guidelines for these ' + nC + ' markets') + '.'), ' Global guidelines apply.')) : null,
       bySubj.length ? bySubj.map(([sj, ic, rs]) => {
         const tps = (STOPICS[sj].concat(['Tech specs'])).map(t => [t, rs.filter(x => stOf(x)[1] === t)]).filter(x => x[1].length);
@@ -853,7 +865,7 @@ function Applies({ S, set, go, lvls, title }) {
         const tabsRow = TV === 'tabs' && tps.length > 1 ? h('div', { className: 'vf-ttabs' }, h(A.Tabs, { size: 'small', tabs: [{ label: 'All', value: 'all', count: rs.length }].concat(tps.map(([t, xs]) => ({ label: t, value: t, count: xs.length }))), value: cur, onChange: t => setT(t) }),
           curG.length ? h('div', { className: 'vf-gtabs', role: 'group', 'aria-label': cur + ' groups' }, [['', 'All', rs.filter(x => stOf(x)[1] === cur).length]].concat(curG.map(o => { const g = o.value.split('::')[1]; return [g, g, rs.filter(x => stOf(x)[1] === cur && TG_ID[x.id] === g).length]; })).map(([g, l, n]) =>
             h('button', { key: l, type: 'button', className: 'vf-gt' + ((gcur || '') === g ? ' on' : ''), 'aria-pressed': (gcur || '') === g, onClick: () => setT(cur, g) }, l, h('span', null, n)))) : null) : null;
-        return h('section', { key: sj, className: 'vf-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, shown.length === rs.length ? rs.length : shown.length + ' of ' + rs.length), TV === 'tabs' ? null : pick), tabsRow,
+        return h('section', { key: sj, className: 'vf-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, shown.length === rs.length ? rs.length : shown.length + ' of ' + rs.length), TV === 'tabs' || window.PT_SPLIT ? null : pick), tabsRow,
           shown.map(x => h(CmpRow, { key: x.id, r: x, go })));
       }) : EmptyNote('No guidelines for these filters.'));
   }
