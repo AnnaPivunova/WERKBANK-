@@ -298,7 +298,7 @@ function App() {
   const hash = location.hash.slice(1);
   const FIXED = +window.PT_VARIANT || 0;
   const test = FIXED > 0 || /^test-v[123]$/.test(hash);
-  const init = { v: FIXED || (/v[123]$/.test(hash) ? +hash.slice(-1) : 1), scr: MODE === 'test' ? 'guides' : 'home', pt: 'Footwear', cat: null, ct: null, view: null, g: null, q: '', show: 'all', more: false, mkts: [], grp: null, gen: null, fit: null, wear: null, who: null, med: 'Image', closed: {}, sq: '', addOpen: false, aq: '', tier: null, aud: null, mkt: 'All markets', topic: null, div: null, season: null, made: null, feat: null, pcat: null, sl: null, dtype: null, tab: 'overview', rq: { pt: 'Footwear', cat: 'Football', ct: 'pow', view: 'pdp', tier: 'Tier 3', mkt: 'All markets' } };
+  const init = { v: FIXED || (/v[123]$/.test(hash) ? +hash.slice(-1) : 1), scr: MODE === 'test' ? 'guides' : 'home', pt: null, cat: null, ct: null, view: null, g: null, q: '', show: 'all', more: false, mkts: [], grp: null, gen: null, fit: null, wear: null, who: null, med: 'Image', closed: {}, sq: '', addOpen: false, aq: '', tier: null, aud: null, mkt: 'All markets', topic: null, div: null, season: null, made: null, feat: null, pcat: null, sl: null, dtype: null, tab: 'overview', rq: { pt: 'Footwear', cat: 'Football', ct: 'pow', view: 'pdp', tier: 'Tier 3', mkt: 'All markets' } };
   const [S, setS] = useState(init);
   const hist = useRef([]);
   const [brief, setBrief] = useState(false);
@@ -322,7 +322,7 @@ function App() {
   const r = R.find(x => x.id === S.g);
   const ct = S.ct && CTYPES.find(t => t.id === S.ct);
   const v = S.view && VIEWS.find(x => x.id === S.view);
-  const title = { home: 'Home', guides: S.pt, level: (S.cat || '') + (ct ? ' · ' + ctl(ct) : ''), shot: (S.cat || '') + ' · ' + (v ? v.n : ''), detail: r ? r.t : '', search: 'Search', add: 'Add guidelines', health: 'Library health', test: 'Test a request', versions: 'Versions' }[S.scr];
+  const title = { home: 'Home', guides: S.pt || 'Guidelines', level: (S.cat || '') + (ct ? ' · ' + ctl(ct) : ''), shot: (S.cat || '') + ' · ' + (v ? v.n : ''), detail: r ? r.t : '', search: 'Search', add: 'Add guidelines', health: 'Library health', test: 'Test a request', versions: 'Versions' }[S.scr];
   const badge = S.scr === 'detail' && r ? h(F, null, h(A.Badge, { size: 'small', type: 'neutral' }, TYPE[r.type]), isLk(r) ? h(LkTag) : null) : null;
   const canBack = hist.current.length > 0 && !['home', 'health', 'test', 'versions'].includes(S.scr);
 
@@ -479,6 +479,7 @@ function GSearch({ S, go, set }) {
         : h('div', { className: 'vf-gh', style: { textTransform: 'none', letterSpacing: 0 } }, 'Nothing found for "' + S.gq + '". Try laces, Japan or Kids.')) : null);
 }
 function TreePanel({ S, go, set }) {
+  if (!S.pt) return h('aside', { className: 'pt-panel vf-panel', 'aria-label': 'Browse and refine' }, h('div', { className: 'vf-lbl' }, 'Division'), h(VChips, { items: PTYPES.map(x => x.v), cur: null, onPick: x => go({ pt: x, cat: null, ct: null, med: 'Image', scr: 'guides' }) }));
   const cts = ctFor(S.pt), hasVid = cts.some(t => t.med === 'Video');
   const med = hasVid ? (S.med || 'Image') : 'Image';
   const ctShown = cts.filter(t => (t.med === 'Video') === (med === 'Video'));
@@ -552,6 +553,7 @@ function TreePanelOld({ S, go, set }) {
     h(Refine, { S, set }));
 }
 function FilterBar({ S, go, set }) {
+  if (!S.pt) return h('div', { className: 'pt-fbar', role: 'group', 'aria-label': 'Filters' }, h('div', { className: 'pt-sel vf-bfield', style: { width: 170 } }, h(A.Select, { label: 'Division', size: 'small', placeholder: 'Select', options: PTYPES.map(p => ({ value: p.v, label: p.v })), value: '', onChange: x => go({ pt: x, cat: null, ct: null, scr: 'guides' }) })));
   /* V2: same facets and logic as V1, as one bar of quiet dropdowns. Counts only inside the open menu. */
   const n = q => { const T = Object.assign({}, S, q); return scopeRules(T).filter(r => fits(r, T)).length; };
   const dd = (key, label, options, value, onChange, disabled) => h('div', { key, className: 'pt-sel vf-bfield', style: { width: 170 } }, h(A.Select, { label, size: 'small', options, value: value == null ? '' : value, onChange, disabled }));
@@ -743,6 +745,7 @@ function SportDiff({ S, go }) {
     same.length ? h('div', { className: 'sd-same' }, h('span', null, 'Only the ' + S.pt + ' guidelines:'), same.map((c, i) => h(F, { key: c }, h('button', { type: 'button', className: 'sd-link', onClick: () => open(c) }, c), i < same.length - 1 ? h('span', { 'aria-hidden': 'true' }, '·') : null))) : null);
 }
 function Guides({ S, go, set }) {
+  if (!S.pt) return h(F, null, h(Top, { crumbs: [{ label: 'All e-com' }] }), h(Card, { title: 'Guidelines' }, EmptyNote('Pick a division to see its guidelines.')));
   return h(F, null,
     h(Top, { crumbs: [{ label: 'All e-com' }, { label: S.pt }] }),
     h(Applies, { S, set, go, lvls: lvlsFor(Object.assign({}, S, { cat: null })), title: 'Applies to all of ' + S.pt }));
