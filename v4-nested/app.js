@@ -336,7 +336,7 @@ function App() {
       onG && S.v === 2 ? h(FilterBar, { S, go, set }) : null,
       onG && S.v === 3 ? h(TabsBar, { S, go, set }) : null,
       h('div', { className: 'pt-row' },
-        onG && S.v === 1 ? h(DimPanel, { S, go, set }) : null,
+        onG && S.v === 1 ? h(TreePanel, { S, go, set }) : null,
         onG && S.v === 4 ? h(NestPanel, { S, go, set }) : null,
         h('main', { className: 'pt-body' }, h(Screen, { S, go, set, openBrief: () => setBrief(true) })))),
     test ? null : h('div', { className: 'pt-proto' },
@@ -495,9 +495,9 @@ function TreePanel({ S, go, set }) {
   };
   const om = isOM(S);
   return h('aside', { className: 'pt-panel vf-panel', 'aria-label': 'Browse and refine' },
-    h('div', { className: 'vf-lbl' }, 'Division'),
+    h('div', { className: 'vf-lbl' }, 'Product division'),
     h(VChips, { items: PTYPES.map(x => x.v), cur: S.pt, onPick: x => { const keep = S.cat && (x === S.pt || CATS[x].includes(S.cat)); go(x === S.pt ? { pt: null, scr: S.cat ? 'level' : 'guides' } : { pt: x, cat: keep ? S.cat : null, ct: keep ? S.ct : null, med: 'Image', scr: keep ? 'level' : 'guides' }); } }),
-    h('div', { className: 'vf-lbl' }, 'Sport'),
+    h('div', { className: 'vf-lbl' }, 'Business unit'),
     h('div', { className: 'vf-tree', role: 'tree' }, bus.map(([b, ss]) => {
       if (ss.length === 1) return sportBtn(ss[0]);
       const shut = (S.buShut || {})[b] && !ss.includes(S.cat);
@@ -507,11 +507,11 @@ function TreePanel({ S, go, set }) {
     h('div', { className: 'vf-rf' }, h('span', { className: 'vf-lbl', style: { margin: 0 } }, 'Refine'), h('button', { type: 'button', className: 'vf-clr', onClick: () => set(Object.assign({}, RESET, { closed: S.closed, addOpen: false })) }, 'Reset filters')),
     S.note ? h('div', { style: { margin: '8px 0' } }, h(A.InlineMessage, { type: 'info' }, S.note)) : null,
     h(MarketF, { S, set }),
-    h(Facet, { S, set, k: 'season', title: 'Season', all: 'All seasons', vals: ['SS27', 'FW26', 'Evergreen'], tip: 'Starts on the current season, SS27. Evergreen: guidelines with no season, they apply in every season.' }),
+    h(Facet, { S, set, k: 'season', title: 'Season', all: 'All seasons', vals: ['SS27', 'FW26', 'Evergreen'], tip: 'Evergreen: no season. It applies in every season.' }),
     h(Facet, { S, set, k: 'gen', title: 'Gender', all: 'All', vals: ['Women', 'Men', 'Unisex'] }),
     h(Facet, { S, set, k: 'aud', title: 'Age group', all: 'All', vals: ['Adult', 'Teen', 'Junior', 'Kids', 'Infant'] }),
     S.pt === 'Apparel' && om ? h(Facet, { S, set, k: 'fit', title: 'Fit', all: 'All', vals: ['Fitted', 'Skinny', 'Relaxed', 'Baggy', 'Oversized'], tip: 'How the garment sits. Apparel only.' }) : null,
-    om ? h(Facet, { S, set, k: 'wear', title: 'Wearer', all: 'All', vals: ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive'], tip: 'Who it is made for. On-model only.' }) : null,
+    om ? h(Facet, { S, set, k: 'wear', title: 'Fit and wearer', all: 'All', vals: ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive'], tip: 'Who it is made for. On-model only.' }) : null,
     QUIET ? null : h(Sec, { S, set, k: 'subj', title: 'Subject', tip: 'What a guideline is about: Shot, Product, Outfit, Talent or Scene.', value: S.subj || 'All', onClear: S.subj ? () => set({ subj: null, tpc: null }) : null },
       h(VChips, { items: ['All'].concat(SUBJ.map(x => x[0]).filter(x => S.subj === x || nIn(S, { subj: x, tpc: null }) > 0)), cur: S.subj || 'All', n: v => nIn(S, { subj: v === 'All' ? null : v, tpc: null }), onPick: v => set({ subj: v === 'All' || v === S.subj ? null : v, tpc: null }) })),
     /* Topic: same state as the dropdown in each subject header (S.tpcBy). Shows once a subject is picked. */
@@ -523,13 +523,13 @@ function TreePanel({ S, go, set }) {
         !S.subj ? h('div', { className: 'vf-hint' }, 'Pick a subject to see its topics.')
           : h(VChips, { items: ['All'].concat(tops.map(x => x[0])), cur: cur === 'all' ? 'All' : cur, n: v => v === 'All' ? pool0.length : (tops.find(x => x[0] === v) || [0, 0])[1], onPick: v => set({ tpcBy: Object.assign({}, tb, { [S.subj]: v === 'All' || v === cur ? 'all' : v }) }) }));
     })(),
-    h(Facet, { S, set, k: 'chan', title: 'Channel', all: 'All', vals: ['eCom', 'Wholesale'], always: true, tip: 'Channel sits above tier. Wholesale tiers: to confirm (taxonomy 5.7).' }),
+    h(Facet, { S, set, k: 'chan', title: 'Channel', all: 'All', vals: ['eCom', 'Wholesale'], always: true }),
     S.chan === 'Wholesale' ? null : h(Facet, { S, set, k: 'tier', title: 'Tier', all: 'All tiers', vals: ['Tier 3', 'Tier 2', 'Tier 1'] }),
     (() => {
       const mf = [
-        PILLARS[S.cat] ? h(Facet, { key: 'pil', S, set, k: 'pil', title: 'Pillar', all: 'All', vals: PILLARS[S.cat], tip: 'Examples from the taxonomy. The product metadata holds the full list.' }) : null,
+        PILLARS[S.cat] ? h(Facet, { key: 'pil', S, set, k: 'pil', title: 'Pillar', all: 'All', vals: PILLARS[S.cat] }) : null,
         SLINES[S.cat] ? h(Facet, { key: 'sl', S, set, k: 'sl', title: 'Sales line', all: 'All', vals: SLINES[S.cat] }) : null,
-        PGROUPS[S.pt] ? h(Facet, { key: 'pgrp', S, set, k: 'pgrp', title: 'Product group', all: 'All', vals: Object.keys(PGROUPS[S.pt]), tip: 'Division › Group › Type. Footwear has no group.' }) : null,
+        PGROUPS[S.pt] ? h(Facet, { key: 'pgrp', S, set, k: 'pgrp', title: 'Product group', all: 'All', vals: Object.keys(PGROUPS[S.pt]) }) : null,
         !S.pt ? null : h(Facet, { key: 'pcat', S, set, k: 'pcat', title: 'Product type', all: 'All', vals: S.pt === 'Footwear' ? ['Shoes', 'Boots', 'Sandals', 'Slippers'] : S.pgrp ? PGROUPS[S.pt][S.pgrp] : [].concat(...Object.values(PGROUPS[S.pt] || {})) }),
         h(Facet, { key: 'feat', S, set, k: 'feat', title: 'Technology and feature', all: 'All', vals: TECH }),
         h(Facet, { key: 'made', S, set, k: 'made', title: 'Production method', all: 'All', vals: ['Studio shoot', 'GenAI', 'CGI/3D'] }),
