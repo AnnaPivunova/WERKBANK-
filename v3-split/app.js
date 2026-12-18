@@ -110,7 +110,7 @@ const FEATS = ['Reflective / glow', 'LED lights', 'Velcro', 'BOA', 'Soft sole', 
 const MAIN_F = [['tier', 'Tier', ['Tier 3', 'Tier 2', 'Tier 1']], ['aud', 'Consumer', ['Adult', 'Teen', 'Junior', 'Kids', 'Infant', 'Women', 'Men', 'Unisex', 'Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive', 'Pets']], ['mkt', 'Market', ['All markets', 'Japan', 'South Korea', 'Latin America']], ['topic', 'Topic', null]];
 const MORE_F = [['scope', 'Global / local', ['Global', 'Local']], ['div', 'Business unit', ['Football', 'Running', 'Specialty sports', 'Outdoor (Terrex)', 'Originals', 'Sportswear', 'Y-3']], ['season', 'Season', ['SS27', 'FW26']], ['made', 'Made with', ['Photo', 'GenAI', '3D / CG']], ['feat', 'Technology and feature', null], ['pcat', 'Product type', null], ['sl', 'Sales line', null], ['dtype', 'Detail type', null]];
 const isOM = S => S.ct === 'om' || S.ct === 'vid' || S.ct === 'man';
-const facetVals = (k, S) => k === 'topic' ? TOPICS.concat(TOPICS_OM) : k === 'feat' ? FEATS : k === 'pcat' ? PCATS[S.pt] : k === 'sl' ? ['Predator'] : k === 'dtype' ? ['Features', 'Technology', 'Branding', 'Material']
+const facetVals = (k, S) => k === 'topic' ? TOPICS.concat(TOPICS_OM) : k === 'feat' ? FEATS : k === 'pcat' ? P(CATS[S.pt] || SPORTS) : k === 'sl' ? ['Predator'] : k === 'dtype' ? ['Features', 'Technology', 'Branding', 'Material']
   : (MAIN_F.concat(MORE_F).find(f => f[0] === k) || [])[2];
 /* "Narrowed by" rules from the Facets board. A value that can't apply is greyed out with the reason, never hidden. */
 const DEP = (k, v, S) =>
@@ -480,12 +480,11 @@ function GSearch({ S, go, set }) {
         : h('div', { className: 'vf-gh', style: { textTransform: 'none', letterSpacing: 0 } }, 'Nothing found for "' + S.gq + '". Try laces, Japan or Kids.')) : null);
 }
 function TreePanel({ S, go, set }) {
-  if (!S.pt) return h('aside', { className: 'pt-panel vf-panel', 'aria-label': 'Browse and refine' }, h('div', { className: 'vf-lbl' }, 'Division'), h(VChips, { items: PTYPES.map(x => x.v), cur: null, onPick: x => go({ pt: x, cat: null, ct: null, med: 'Image', scr: 'guides' }) }));
   const cts = ctFor(S.pt), hasVid = cts.some(t => t.med === 'Video');
   const med = hasVid ? (S.med || 'Image') : 'Image';
   const ctShown = cts.filter(t => (t.med === 'Video') === (med === 'Video'));
   const q = (S.sq || '').trim().toLowerCase();
-  const bus = BUS.map(([b, ss]) => [b, ss.filter(x => CATS[S.pt].includes(x) && (!q || x.toLowerCase().includes(q) || b.toLowerCase().includes(q)))]).filter(x => x[1].length);
+  const bus = BUS.map(([b, ss]) => [b, ss.filter(x => (CATS[S.pt] || SPORTS).includes(x) && (!q || x.toLowerCase().includes(q) || b.toLowerCase().includes(q)))]).filter(x => x[1].length);
   const sportBtn = (c, l2) => {
     const sel = c === S.cat, d = l2 ? 1 : 0;
     return h(F, { key: c },
@@ -496,7 +495,7 @@ function TreePanel({ S, go, set }) {
   const om = isOM(S);
   return h('aside', { className: 'pt-panel vf-panel', 'aria-label': 'Browse and refine' },
     h('div', { className: 'vf-lbl' }, 'Division'),
-    h(VChips, { items: PTYPES.map(x => x.v), cur: S.pt, onPick: x => go({ pt: x, cat: null, ct: null, med: 'Image', scr: 'guides' }) }),
+    h(VChips, { items: PTYPES.map(x => x.v), cur: S.pt, onPick: x => { const keep = S.cat && (x === S.pt || CATS[x].includes(S.cat)); go(x === S.pt ? { pt: null, scr: S.cat ? 'level' : 'guides' } : { pt: x, cat: keep ? S.cat : null, ct: keep ? S.ct : null, med: 'Image', scr: keep ? 'level' : 'guides' }); } }),
     h('div', { className: 'vf-lbl' }, 'Sport'),
     h('div', { className: 'vf-tree', role: 'tree' }, bus.map(([b, ss]) => {
       if (ss.length === 1) return sportBtn(ss[0]);
@@ -530,7 +529,7 @@ function TreePanel({ S, go, set }) {
         PILLARS[S.cat] ? h(Facet, { key: 'pil', S, set, k: 'pil', title: 'Pillar', all: 'All', vals: PILLARS[S.cat], tip: 'Examples from the taxonomy. The product metadata holds the full list.' }) : null,
         SLINES[S.cat] ? h(Facet, { key: 'sl', S, set, k: 'sl', title: 'Sales line', all: 'All', vals: SLINES[S.cat] }) : null,
         PGROUPS[S.pt] ? h(Facet, { key: 'pgrp', S, set, k: 'pgrp', title: 'Product group', all: 'All', vals: Object.keys(PGROUPS[S.pt]), tip: 'Division › Group › Type. Footwear has no group.' }) : null,
-        h(Facet, { key: 'pcat', S, set, k: 'pcat', title: 'Product type', all: 'All', vals: S.pt === 'Footwear' ? ['Shoes', 'Boots', 'Sandals', 'Slippers'] : S.pgrp ? PGROUPS[S.pt][S.pgrp] : [].concat(...Object.values(PGROUPS[S.pt] || {})) }),
+        !S.pt ? null : h(Facet, { key: 'pcat', S, set, k: 'pcat', title: 'Product type', all: 'All', vals: S.pt === 'Footwear' ? ['Shoes', 'Boots', 'Sandals', 'Slippers'] : S.pgrp ? PGROUPS[S.pt][S.pgrp] : [].concat(...Object.values(PGROUPS[S.pt] || {})) }),
         h(Facet, { key: 'feat', S, set, k: 'feat', title: 'Technology and feature', all: 'All', vals: TECH }),
         h(Facet, { key: 'made', S, set, k: 'made', title: 'Production method', all: 'All', vals: ['Studio shoot', 'GenAI', 'CGI/3D'] }),
         h(Facet, { key: 'conf', S, set, k: 'conf', title: 'Confidential', all: 'All', vals: ['No', 'Yes'], always: true, tip: 'Confidential guidelines are only visible to people with access.' }),
@@ -563,7 +562,7 @@ function NestPanel({ S, go, set }) {
         : PCATS[pt].map(t => opt('t' + t, t, S.pcat === t, null, () => set({ pcat: S.pcat === t ? null : t }), 1))) : null)));
   /* 2 Business: Business unit › Sport › Pillar › Sales line */
   const sportPick = c => go(S.cat === c ? { cat: null, ct: null, pil: null, sl: null, scr: 'guides' } : { cat: c, ct: null, pil: null, sl: null, scr: 'level' });
-  const bus = BUS.map(([b, ss]) => [b, ss.filter(x => (S.pt ? CATS[S.pt] : SPORTS).includes(x))]).filter(x => x[1].length);
+  const bus = BUS.map(([b, ss]) => [b, ss.filter(x => (S.pt ? (CATS[S.pt] || SPORTS) : SPORTS).includes(x))]).filter(x => x[1].length);
   const busB = sec('bus', 'Business', 'Business unit › Sport › Pillar › Sales line.', [S.cat, S.pil, S.sl].filter(Boolean).join(' › ') || null, S.cat ? () => go({ cat: null, ct: null, pil: null, sl: null, scr: 'guides' }) : null,
     bus.map(([b, ss]) => { const one = ss.length === 1 && ss[0] === b; const kids = c => S.cat === c ? h(F, null,
         PILLARS[c] ? h(F, null, lvl('Pillar'), PILLARS[c].map(x => opt('p' + x, x, S.pil === x, null, () => set({ pil: S.pil === x ? null : x }), one ? 1 : 2))) : null,
@@ -594,14 +593,13 @@ function TreePanelOld({ S, go, set }) {
     h('div', { className: 'pt-lbl', style: { marginTop: 0 } }, 'Division'),
     h(Chips, { items: PTYPES, cur: S.pt, onPick: x => go({ pt: x, cat: null, ct: null, scr: 'guides' }) }),
     h('div', { className: 'pt-lbl' }, 'Sport · set-up'),
-    h('div', { className: 'pt-tree', role: 'tree' }, CATS[S.pt].map(c => h(F, { key: c },
+    h('div', { className: 'pt-tree', role: 'tree' }, (CATS[S.pt] || SPORTS).map(c => h(F, { key: c },
       h('button', { 'aria-current': c === S.cat && !S.ct ? 'true' : 'false', onClick: () => go({ cat: c, ct: null, scr: 'level' }) }, h(A.Icon, { name: c === S.cat ? 'chevron-down' : 'chevron-right', size: 16 }), c),
       c === S.cat ? MEDIA.filter(m => ctFor(S.pt).some(t => t.med === m)).map(m => h(F, { key: m }, h('div', { className: 'pt-tree-med' }, m), ctFor(S.pt).filter(t => t.med === m).map(t => h('button', { key: t.id, className: 'l3', 'aria-current': S.ct === t.id ? 'true' : 'false', onClick: () => go({ ct: t.id, scr: 'level' }) }, t.n)))) : null))),
     h('div', { className: 'pt-lbl' }, h('span', null, 'Refine'), h(A.Button, { variant: 'tertiary', size: 'mini', onClick: () => set(RESET) }, 'Clear all')),
     h(Refine, { S, set }));
 }
 function FilterBar({ S, go, set }) {
-  if (!S.pt) return h('div', { className: 'pt-fbar', role: 'group', 'aria-label': 'Filters' }, h('div', { className: 'pt-sel vf-bfield', style: { width: 170 } }, h(A.Select, { label: 'Division', size: 'small', placeholder: 'Select', options: PTYPES.map(p => ({ value: p.v, label: p.v })), value: '', onChange: x => go({ pt: x, cat: null, ct: null, scr: 'guides' }) })));
   /* V2: same facets and logic as V1, as one bar of quiet dropdowns. Counts only inside the open menu. */
   const n = q => { const T = Object.assign({}, S, q); return scopeRules(T).filter(r => fits(r, T)).length; };
   const dd = (key, label, options, value, onChange, disabled) => h('div', { key, className: 'pt-sel vf-bfield', style: { width: 170 } }, h(A.Select, { label, size: 'small', options, value: value == null ? '' : value, onChange, disabled }));
@@ -611,8 +609,8 @@ function FilterBar({ S, go, set }) {
   const pool0 = scopeRules(S).filter(r => fits(r, S));
   const mk = S.mkts && S.mkts.length ? S.mkts[0] : '';
   const main = [
-    dd('pt', 'Division', PTYPES.map(p => ({ value: p.v, label: optL(p.v, n({ pt: p.v, cat: null, ct: null })) })), S.pt, x => go({ pt: x, cat: null, ct: null, scr: 'guides' })),
-    dd('cat', 'Sport', [{ value: '', label: optL('All sports', n({ cat: null, ct: null })) }].concat(CATS[S.pt].filter(c => S.cat === c || n({ cat: c, ct: null }) > 0).map(c => ({ value: c, label: optL(c, n({ cat: c, ct: null })) }))), S.cat || '', x => go(x ? { cat: x, ct: null, scr: 'level' } : { cat: null, ct: null, scr: 'guides' })),
+    dd('pt', 'Division', [{ value: '', label: optL('All divisions', null) }].concat(PTYPES.map(p => ({ value: p.v, label: optL(p.v, n({ pt: p.v, cat: S.cat && CATS[p.v].includes(S.cat) ? S.cat : null })) }))), S.pt || '', x => { const keep = S.cat && (!x || CATS[x].includes(S.cat)); go({ pt: x || null, cat: keep ? S.cat : null, ct: keep ? S.ct : null, scr: keep ? 'level' : 'guides' }); }),
+    dd('cat', 'Sport', [{ value: '', label: optL('All sports', n({ cat: null, ct: null })) }].concat((CATS[S.pt] || SPORTS).filter(c => S.cat === c || n({ cat: c, ct: null }) > 0).map(c => ({ value: c, label: optL(c, n({ cat: c, ct: null })) }))), S.cat || '', x => go(x ? { cat: x, ct: null, scr: 'level' } : { cat: null, ct: null, scr: 'guides' })),
     dd('ct', 'Content type', [{ value: '', label: optL('All content types', n({ ct: null })) }].concat(ctFor(S.pt).filter(t => S.ct === t.id || n({ ct: t.id }) > 0).map(t => ({ value: t.id, label: optL((t.med === 'Imagery' ? 'Image' : t.med) + ' · ' + t.n, n({ ct: t.id })) }))), S.ct || '', x => go({ ct: x || null, scr: S.cat ? 'level' : 'guides' })),
     dd('mkt', 'Market', [{ value: '', label: optL('All markets', null) }, { value: 'Global', label: optL('Global only', null) }].concat([].concat(...REGIONS.map(r => r[1])).map(c => ({ value: c, label: optL(c, null) }))), mk, x => set({ mkts: x ? [x] : [] })),
     fac('season', 'Season', 'All seasons', ['SS27', 'FW26', 'Evergreen']),
@@ -629,7 +627,7 @@ function FilterBar({ S, go, set }) {
     PILLARS[S.cat] ? fac('pil', 'Pillar', 'All', PILLARS[S.cat]) : null,
     SLINES[S.cat] ? fac('sl', 'Sales line', 'All', SLINES[S.cat]) : null,
     PGROUPS[S.pt] ? fac('pgrp', 'Product group', 'All', Object.keys(PGROUPS[S.pt])) : null,
-    fac('pcat', 'Product type', 'All', S.pt === 'Footwear' ? ['Shoes', 'Boots', 'Sandals', 'Slippers'] : S.pgrp ? PGROUPS[S.pt][S.pgrp] : [].concat(...Object.values(PGROUPS[S.pt] || {}))),
+    !S.pt ? null : fac('pcat', 'Product type', 'All', S.pt === 'Footwear' ? ['Shoes', 'Boots', 'Sandals', 'Slippers'] : S.pgrp ? PGROUPS[S.pt][S.pgrp] : [].concat(...Object.values(PGROUPS[S.pt] || {}))),
     fac('feat', 'Technology and feature', 'All', TECH),
     fac('made', 'Production method', 'All', ['Studio shoot', 'GenAI', 'CGI/3D']),
     fac('conf', 'Confidential', 'All', ['No', 'Yes']),
@@ -654,7 +652,7 @@ function FilterBar({ S, go, set }) {
 function TabsBar({ S, go, set }) {
   return h('div', { className: 'pt-tabsbar' },
     h(A.Tabs, { tabs: PTYPES.map(p => ({ label: p.v, value: p.v, icon: p.icon })), value: S.pt, onChange: x => go({ pt: x, cat: null, ct: null, scr: 'guides' }) }),
-    h('div', { style: { padding: '16px 0 8px' } }, h(Chips, { items: CATS[S.pt], cur: S.cat, onPick: x => go({ cat: x, ct: null, scr: 'level' }) })),
+    h('div', { style: { padding: '16px 0 8px' } }, h(Chips, { items: (CATS[S.pt] || SPORTS), cur: S.cat, onPick: x => go({ cat: x, ct: null, scr: 'level' }) })),
     h('div', { className: 'pt-fbar', style: { padding: '8px 0 16px', border: 0 } }, h(RefineSelects, { S, set })));
 }
 
@@ -789,7 +787,7 @@ try { if (!document.getElementById('sd-css')) { const st = document.createElemen
 const sportOwn = (pt, c) => scopeRules({ pt, cat: c }).filter(r => r.sport === c || (r.lvl === 'fb' && c === 'Football'));
 function SportDiff({ S, go }) {
   const open = c => go({ cat: c, ct: null, scr: 'level' });
-  const diff = CATS[S.pt].filter(c => sportOwn(S.pt, c).length), same = CATS[S.pt].filter(c => !sportOwn(S.pt, c).length);
+  const diff = (CATS[S.pt] || SPORTS).filter(c => sportOwn(S.pt, c).length), same = (CATS[S.pt] || SPORTS).filter(c => !sportOwn(S.pt, c).length);
   return h(Card, { title: 'Sports in ' + S.pt, tip: 'Every sport gets the ' + S.pt + ' guidelines below. Some sports also add their own.' },
     h('div', { className: 'pt-meta', style: { margin: '4px 0 8px' } }, 'Every sport gets the ' + S.pt + ' guidelines below. ' + (diff.length ? diff.length + (diff.length === 1 ? ' sport adds its own on top.' : ' sports add their own on top.') : '')),
     diff.length ? diff.map(c => { const rs = sportOwn(S.pt, c), tps = Array.from(new Set(rs.map(r => r.topic)));
@@ -801,8 +799,7 @@ function SportDiff({ S, go }) {
     same.length ? h('div', { className: 'sd-same' }, h('span', null, 'Only the ' + S.pt + ' guidelines:'), same.map((c, i) => h(F, { key: c }, h('button', { type: 'button', className: 'sd-link', onClick: () => open(c) }, c), i < same.length - 1 ? h('span', { 'aria-hidden': 'true' }, '·') : null))) : null);
 }
 function Guides({ S, go, set }) {
-  if (!S.pt && S.v === 4) return h(F, null, h(Top, { crumbs: [{ label: 'All e-com' }] }), h(Applies, { S, set, go, lvls: lvlsFor(Object.assign({}, S, { cat: null })), title: 'Applies to all of e-com' }));
-  if (!S.pt) return h(F, null, h(Top, { crumbs: [{ label: 'All e-com' }] }), h(Card, { title: 'Guidelines' }, EmptyNote('Pick a division to see its guidelines.')));
+  if (!S.pt) return h(F, null, h(Top, { crumbs: [{ label: 'All e-com' }] }), h(Applies, { S, set, go, lvls: lvlsFor(Object.assign({}, S, { cat: null })), title: 'Applies to all of e-com' }));
   return h(F, null,
     h(Top, { crumbs: [{ label: 'All e-com' }, { label: S.pt }] }),
     h(Applies, { S, set, go, lvls: lvlsFor(Object.assign({}, S, { cat: null })), title: 'Applies to all of ' + S.pt }));
