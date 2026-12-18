@@ -123,6 +123,7 @@ const DEP = (k, v, S) =>
   : k === 'sl' && S.cat !== 'Football' ? 'Football only'
   : k === 'dtype' && !(S.view === 'd1' || S.view === 'd2') ? 'Only for Detail 1 and Detail 2'
   : null;
+const QUIET = (() => { try { return new URLSearchParams(location.search).has('quiet') || !!window.PT_QUIET || (window.PT_VARIANT || 1) === 1; } catch (e) { return false; } })();
 const lvlsFor = S => !S.pt ? (S.cat === 'Football' ? ['ecom', 'ftw', 'app', 'fb'] : ['ecom', 'ftw', 'app']) : S.pt === 'Apparel' ? ['ecom', 'app'] : S.pt !== 'Footwear' ? ['ecom'] : S.cat === 'Football' ? ['ecom', 'ftw', 'fb'] : ['ecom', 'ftw'];
 const inScope = (r, S) => lvlsFor(S).includes(r.lvl) && (!r.pts || !S.pt || r.pts.includes(S.pt)) && (!r.sport || r.sport === S.cat)
   && (!r.div || !SPORTDIV[S.cat] || r.div.some(d => SPORTDIV[S.cat].includes(d)));
@@ -385,7 +386,7 @@ function RefineSelects({ S, set }) {
 const clear = RESET;
 const CHV = open => h('svg', { className: 'vf-chv' + (open ? ' vf-dn' : ''), width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, 'aria-hidden': true }, h('path', { d: 'M9 6l6 6-6 6' }));
 const SRCH = (value, ph, onChange, label) => h('label', { className: 'vf-srch' }, h(A.Icon, { name: 'search', size: 16 }), h('input', { value, placeholder: ph, 'aria-label': label || ph, onChange: e => onChange(e.target.value) }));
-const nIn = (S, patch) => scopeRules(Object.assign({}, S, patch)).filter(r => fits(r, Object.assign({}, S, patch))).length;
+const nIn = (S, patch) => { const Q = Object.assign({}, S, QUIET && !('subj' in patch) ? { subj: null } : null, patch); return scopeRules(Q).filter(r => fits(r, Q)).length; }; /* quiet: left counts ignore Show only */
 function VChips({ items, cur, onPick, n, tag, max, open, onMore }) {
   const lim = max && !open && items.length > max ? max - 1 : items.length;
   const vis = items.filter((v, i) => i < lim || (Array.isArray(cur) ? cur.includes(v) : cur === v));
@@ -511,10 +512,10 @@ function TreePanel({ S, go, set }) {
     h(Facet, { S, set, k: 'aud', title: 'Age group', all: 'All', vals: ['Adult', 'Teen', 'Junior', 'Kids', 'Infant'] }),
     S.pt === 'Apparel' && om ? h(Facet, { S, set, k: 'fit', title: 'Fit', all: 'All', vals: ['Fitted', 'Skinny', 'Relaxed', 'Baggy', 'Oversized'], tip: 'How the garment sits. Apparel only.' }) : null,
     om ? h(Facet, { S, set, k: 'wear', title: 'Wearer', all: 'All', vals: ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive'], tip: 'Who it is made for. On-model only.' }) : null,
-    h(Sec, { S, set, k: 'subj', title: 'Subject', tip: 'What a guideline is about: Shot, Product, Outfit, Talent or Scene.', value: S.subj || 'All', onClear: S.subj ? () => set({ subj: null, tpc: null }) : null },
+    QUIET ? null : h(Sec, { S, set, k: 'subj', title: 'Subject', tip: 'What a guideline is about: Shot, Product, Outfit, Talent or Scene.', value: S.subj || 'All', onClear: S.subj ? () => set({ subj: null, tpc: null }) : null },
       h(VChips, { items: ['All'].concat(SUBJ.map(x => x[0]).filter(x => S.subj === x || nIn(S, { subj: x, tpc: null }) > 0)), cur: S.subj || 'All', n: v => nIn(S, { subj: v === 'All' ? null : v, tpc: null }), onPick: v => set({ subj: v === 'All' || v === S.subj ? null : v, tpc: null }) })),
     /* Topic: same state as the dropdown in each subject header (S.tpcBy). Shows once a subject is picked. */
-    (() => {
+    QUIET ? null : (() => {
       const tb = S.tpcBy || {}, cur = S.subj ? (tb[S.subj] || 'all') : null;
       const pool0 = scopeRules(S).filter(r => fits(r, S));
       const tops = S.subj ? STOPICS[S.subj].concat(['Tech specs']).map(t => [t, pool0.filter(r => stOf(r)[1] === t).length]).filter(x => x[1] || x[0] === cur) : [];
@@ -821,7 +822,7 @@ function Applies({ S, set, go, lvls, title }) {
   const locM = mk ? loc.filter(inMk) : loc;
 
   const tabs = h('div', { style: { marginTop: 16 } }, h(A.Tabs, { size: 'small', tabs: [{ label: 'Global · ' + glob.length, value: 'global' }, { label: 'Local · ' + loc.length, value: 'local' }], value: gl, onChange: x => set({ gl: x }) }));
-  const showSel = h('div', { className: 'pt-sel', style: { width: 200 } }, h(A.Select, { label: S.mkts ? undefined : 'Show', 'aria-label': 'Show', size: 'small', value: S.show, onChange: x => set({ show: x }), options: [{ value: 'all', label: optL('All', all.length) }, { value: 'guide', label: optL('Creative guidelines', all.filter(x => x.type !== 'sel').length) }, { value: 'sel', label: optL('Rules', all.filter(x => x.type === 'sel').length) }] }));
+  const showSel = h('div', { className: 'pt-sel', style: { width: 200 } }, h(A.Select, { label: S.mkts ? undefined : 'Show', 'aria-label': 'Show', size: 'small', value: S.show, onChange: x => set({ show: x }), options: [{ value: 'all', label: optL(QUIET ? 'All types' : 'All', all.length) }, { value: 'guide', label: optL('Creative guidelines', all.filter(x => x.type !== 'sel').length) }, { value: 'sel', label: optL('Rules', all.filter(x => x.type === 'sel').length) }] }));
   const nC = mkA ? mkA.length : 0;
   const where = anyMk ? 'in all markets' : !mkA ? 'globally' : nC === 1 ? 'in ' + mkA[0] : 'in ' + nC + ' markets';
   const whereTip = nC > 1 ? mkParts(mkA).join(', ') + '. ' : '';
@@ -842,10 +843,11 @@ function Applies({ S, set, go, lvls, title }) {
         byLvl.length ? byLvl.map(([l, rs]) => h('section', { key: l, className: 'vf-sj' }, head(l === lvls[lvls.length - 1] ? LV[l] + ' only' : 'From ' + LV[l], rs.length), rs.map(x => h(Row, { key: x.id, r: x, go }))))
           : EmptyNote('No guidelines for these filters.'));
     }
-    const SPL = !!window.PT_SPLIT, tbS = S.tpcBy || {}, tpS = S.subj && tbS[S.subj] && tbS[S.subj] !== 'all' ? tbS[S.subj] : null;
+    const SPL = !!window.PT_SPLIT || QUIET, tbS = S.tpcBy || {}, tpS = S.subj && tbS[S.subj] && tbS[S.subj] !== 'all' ? tbS[S.subj] : null;
     const totAll = SPL ? R.filter(x => lvls.includes(x.lvl) && inScope(x, S) && fits(x, Object.assign({}, S, { subj: null })) && (!x.local || inMk(x))).filter(x => S.show === 'sel' ? x.type === 'sel' : S.show === 'guide' ? x.type !== 'sel' : true).length : rows.length;
     const shownN = rows.filter(x => !tpS || stOf(x)[1] === tpS).length;
-    return h(Card, { title: 'Applies ' + where + ' · ' + totAll, tip: whereTip + (SPL ? 'Applies to sets which guidelines apply. Show only hides some of them; the rules stay. ' : '') + 'Grouped by subject. Pick a topic in each subject header. Each row says where it comes from. A market version replaces one global guideline in that market.', right: showSel },
+    const subjSel = QUIET ? h('div', { className: 'pt-sel', style: { width: 180 } }, h(A.Select, { 'aria-label': 'Subject', size: 'small', value: S.subj || '', onChange: x => set({ subj: x || null }), options: [{ value: '', label: optL('All subjects', totAll) }].concat(SUBJ.map(x => x[0]).filter(x => S.subj === x || nIn(S, { subj: x, tpc: null }) > 0).map(x => ({ value: x, label: optL(x, nIn(S, { subj: x, tpc: null })) }))) })) : null;
+    return h(Card, { title: 'Applies ' + where + ' · ' + totAll, right: QUIET ? h('div', { style: { display: 'flex', gap: 8 } }, subjSel, showSel) : showSel, tip: whereTip + (SPL ? 'Applies to sets which guidelines apply. Show only hides some of them; the rules stay. ' : '') + 'Grouped by subject. Pick a topic in each subject header. Each row says where it comes from. A market version replaces one global guideline in that market.' },
       SPL && S.subj ? h('p', { className: 'vf-showing' }, h('span', null, 'Showing ' + shownN + ' of ' + totAll + ' · only ' + S.subj + (tpS ? ' › ' + tpS : '')), h('button', { type: 'button', className: 'vf-clr', onClick: () => set({ subj: null }) }, 'Show all')) : null,
       mk && !hasLoc ? h('div', { className: 'vf-banner' }, h(A.InlineMessage, { type: 'info' }, h('b', null, (nC === 1 ? 'No local guidelines for ' + mkA[0] : 'No local guidelines for these ' + nC + ' markets') + '.'), ' Global guidelines apply.')) : null,
       bySubj.length ? bySubj.map(([sj, ic, rs]) => {
