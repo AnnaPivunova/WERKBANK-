@@ -413,9 +413,10 @@ function Facet({ S, set, k, title, all, vals, tip, tag, always }) {
   const cnt = v => nIn(S, { [k]: v });
   const keep = vals.filter(v => always || S[k] === v || cnt(v) > 0);
   if (keep.length < 2 && !S[k]) return null;
-  const items = all ? [all].concat(keep) : keep;
-  return h(Sec, { S, set, k, title, tip, value: S[k] || all, onClear: S[k] ? () => set({ [k]: null }) : null },
-    h(VChips, { items, cur: S[k] || all, tag, max: 6, open: (S.exp || {})[k], onMore: () => set({ exp: Object.assign({}, S.exp, { [k]: !(S.exp || {})[k] }) }), n: v => v === all ? nIn(S, { [k]: null }) : cnt(v), onPick: v => set({ [k]: v === all || v === S[k] ? null : v }) }));
+  const V1P = (window.PT_VARIANT || 1) === 1; /* V1: no "All" chip and no chip counts; nothing picked = all */
+  const items = all && !V1P ? [all].concat(keep) : keep;
+  return h(Sec, { S, set, k, title, tip, value: S[k] || (V1P ? 'All' : all), onClear: S[k] ? () => set({ [k]: null }) : null },
+    h(VChips, { items, cur: S[k] || (V1P ? null : all), tag, max: 6, open: (S.exp || {})[k], onMore: () => set({ exp: Object.assign({}, S.exp, { [k]: !(S.exp || {})[k] }) }), n: V1P ? null : v => v === all ? nIn(S, { [k]: null }) : cnt(v), onPick: v => set({ [k]: v === all || v === S[k] ? null : v }) }));
 }
 function MarketF({ S, set }) {
   const mk = S.mkts || [];
@@ -491,7 +492,7 @@ function TreePanel({ S, go, set }) {
     return h(F, { key: c },
       h('button', { type: 'button', className: 'vf-ti vf-d' + d, 'aria-expanded': sel, 'aria-current': sel && !S.ct ? 'true' : 'false', onClick: () => go({ cat: c, ct: null, med: 'Image', scr: 'level' }) }, CHV(sel), h('span', null, c)),
       sel ? MEDIA.filter(m => cts.some(t => t.med === m)).map(m => h(F, { key: m }, h('div', { className: 'vf-tm vf-d' + (d + 1) }, m === 'Imagery' ? 'Image' : 'Video'),
-        cts.filter(t => t.med === m).map(t => h('button', { key: t.id, type: 'button', className: 'vf-ti vf-ct vf-d' + (d + 1), 'aria-current': S.ct === t.id ? 'true' : 'false', onClick: () => go({ ct: t.id, med: m === 'Video' ? 'Video' : 'Image', scr: 'level' }) }, t.n, h('span', { className: 'vf-n' }, nIn(S, { ct: t.id })))))) : null);
+        cts.filter(t => t.med === m).map(t => h('button', { key: t.id, type: 'button', className: 'vf-ti vf-ct vf-d' + (d + 1), 'aria-current': S.ct === t.id ? 'true' : 'false', onClick: () => go({ ct: t.id, med: m === 'Video' ? 'Video' : 'Image', scr: 'level' }) }, t.n)))) : null);
   };
   const om = isOM(S);
   return h('aside', { className: 'pt-panel vf-panel', 'aria-label': 'Browse and refine' },
@@ -509,7 +510,7 @@ function TreePanel({ S, go, set }) {
     h(Facet, { S, set, k: 'season', title: 'Season', all: 'All seasons', vals: ['SS27', 'FW26', 'Evergreen'], tip: 'Evergreen: no season. It applies in every season.' }),
     h(Sec, { S, set, k: 'cons', title: 'Consumer', value: [S.gen, S.aud, S.wear].filter(Boolean).join(' · ') || 'All', onClear: S.gen || S.aud || S.wear ? () => set({ gen: null, aud: null, wear: null }) : null },
       h('div', { className: 'vf-tm vf-sl' }, 'Gender'), h(VChips, { items: ['Women', 'Men', 'Unisex'], cur: S.gen, onPick: v => set({ gen: S.gen === v ? null : v }) }),
-      h('div', { className: 'vf-tm vf-sl' }, 'Age group'), h(VChips, { items: ['Adult', 'Teen', 'Junior', 'Kids', 'Infant'].filter(v => S.aud === v || nIn(S, { aud: v }) > 0), cur: S.aud, n: v => nIn(S, { aud: v }), onPick: v => set({ aud: S.aud === v ? null : v }) }),
+      h('div', { className: 'vf-tm vf-sl' }, 'Age group'), h(VChips, { items: ['Adult', 'Teen', 'Junior', 'Kids', 'Infant'].filter(v => S.aud === v || nIn(S, { aud: v }) > 0), cur: S.aud, onPick: v => set({ aud: S.aud === v ? null : v }) }),
       om ? h(F, null, h('div', { className: 'vf-tm vf-sl' }, 'Fit and wearer'), h(VChips, { items: ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive'], cur: S.wear, onPick: v => set({ wear: S.wear === v ? null : v }) })) : null),
     QUIET ? null : h(Sec, { S, set, k: 'subj', title: 'Subject', tip: 'What a guideline is about: Shot, Product, Outfit, Talent or Scene.', value: S.subj || 'All', onClear: S.subj ? () => set({ subj: null, tpc: null }) : null },
       h(VChips, { items: ['All'].concat(SUBJ.map(x => x[0]).filter(x => S.subj === x || nIn(S, { subj: x, tpc: null }) > 0)), cur: S.subj || 'All', n: v => nIn(S, { subj: v === 'All' ? null : v, tpc: null }), onPick: v => set({ subj: v === 'All' || v === S.subj ? null : v, tpc: null }) })),
