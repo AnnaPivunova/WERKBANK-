@@ -252,6 +252,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.c5-sh{cursor:pointer}.c5-sh .vf-tg{display:flex;color:var(--gray-700)}',
 '.c5-t .v2t-h{grid-template-columns:40px minmax(0,1fr) 160px 88px!important}.c5-colh{grid-template-columns:40px minmax(0,1fr) 160px 88px!important}.c5-t .v2t-b{padding-right:24px!important}.c5-colh{padding-right:32px!important}.c5-t .v2t-b .pt-r{grid-template-columns:minmax(0,1fr) 160px 72px!important}',
 '.sg-rules{display:flex;flex-wrap:wrap;gap:8px 24px;margin:-8px 0 24px;padding:0;list-style:none;font-size:14px;color:var(--gray-700)}.sg-rules li{display:flex;align-items:center;gap:8px}.sg-rules li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gray-500)}',
+'.c5-note{margin:-12px 0 8px;font-size:14px;line-height:20px;color:var(--gray-600)}',
 '@media (prefers-reduced-motion:reduce){.vf-chv{transition:none}}'].join(''); document.head.appendChild(st); } } catch (e) {}
 try { if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = '.pt-lk{display:inline-flex;align-items:center;margin-left:6px;color:var(--gray-700);vertical-align:-1px}.pt-lk svg{flex:none}.pt-ic,.pt-ic.sel,.pt-ic.hard{background:var(--gray-100)!important;color:var(--gray-700)!important;box-shadow:none!important}.pt-r .pt-th{min-width:120px;justify-content:flex-end}.pt-r>.pt-th{margin-left:16px}'; document.head.appendChild(st); } } catch (e) {}
 /* Real PDF images only where they match: Product on white, football boots. Everything else is a grey placeholder. */
@@ -299,7 +300,7 @@ const Tiles = ({ items }) => h('section', { className: 'pt-tiles' }, items.map((
   h('div', null, h('div', { className: 'pt-tl-l' }, l, tip ? h(Info, { tip }) : null), h('div', { className: 'pt-tl-v' }, v)))));
 const Card = ({ title, tip, right, children }) => h('section', { className: 'pt-card' },
   h('div', { className: 'pt-head' }, h('h2', { className: 'pt-h2' }, title, tip ? h(Info, { tip }) : null), right || null), children);
-const Top = ({ crumbs, meta }) => h('div', { className: 'pt-top' }, h(A.Breadcrumb, { items: crumbs }), meta ? h('div', { className: 'pt-meta' }, meta) : null);
+const Top = ({ crumbs, meta }) => h('div', { className: 'pt-top' }, h(A.Breadcrumb, { items: crumbs, maxItems: 8 }), meta ? h('div', { className: 'pt-meta' }, meta) : null);
 
 /* ---------- app ---------- */
 /* ---------- V5 · Christopher's side panel (Werkbank dashboard ideas, board N1 "Variant A") in the clean look ----------
@@ -675,7 +676,7 @@ function CPanel5({ S, go, set }) {
         openB ? ss.map(c => node(c, c, 1, S.cat === c, false, false, () => sportPick(c))) : null);
     })));
   const dyn = S.cat ? [['partner', 'Partner', PARTNERS[S.cat]], ['pil', 'Pillar', PILLARS[S.cat]], ['sl', 'Sales line', SLINES[S.cat]]].filter(x => x[2]).map(([k, t, vals]) =>
-    h(CSec, { key: k, S, set, k: 'dyn' + k, title: t, value: S[k], onClear: S[k] ? () => set({ [k]: null }) : null }, h(VChips, { items: vals, cur: S[k], onPick: v => set({ [k]: S[k] === v ? null : v }) }))) : null;
+    h(CSec, { key: k, S, set, k: 'dyn' + k, title: t, value: S[k], onClear: S[k] ? () => set({ [k]: null }) : null }, h(VChips, { items: vals, cur: S[k], max: 6, open: (S.exp || {})[k], onMore: () => set({ exp: Object.assign({}, S.exp, { [k]: !(S.exp || {})[k] }) }), onPick: v => set({ [k]: S[k] === v ? null : v }) }))) : null;
   const tech = h(CSec, { S, set, k: 'feat', title: 'Technology', value: S.feat, onClear: S.feat ? () => set({ feat: null }) : null }, chips('feat', TECH));
   const cons = h(CSec, { S, set, k: 'cons', title: 'Consumer', value: [S.gen, S.aud, S.wear].filter(Boolean).join(' · '), onClear: S.gen || S.aud || S.wear ? () => set({ gen: null, aud: null, wear: null }) : null },
     sub('Gender'), chips('gen', ['Women', 'Men', 'Unisex']), sub('Age group'), chips('aud', ['Adult', 'Teen', 'Junior', 'Kids', 'Infant']), sub('Fit and wearer'), chips('wear', ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive']));
@@ -927,7 +928,7 @@ function TreePanel({ S, go, set }) {
     }))),
     /* Dynamic next levels: they show once a business unit is picked, with only the values that apply to it (APP on-model guide: pillars per sport, p.126, 183, 302). */
     S.cat && !BUTREE ? [['partner', 'Partner', PARTNERS[S.cat]], ['pil', 'Pillar', PILLARS[S.cat]], ['sl', 'Sales line', SLINES[S.cat]]].filter(x => x[2]).map(([k, t, vals]) =>
-      h(Sec, { key: k, S, set, k: 'dyn' + k, title: t, value: S[k] || 'All', onClear: S[k] ? () => set({ [k]: null }) : null }, h(VChips, { items: vals, cur: S[k], onPick: v => set({ [k]: S[k] === v ? null : v }) }))) : null,
+      h(Sec, { key: k, S, set, k: 'dyn' + k, title: t, value: S[k] || 'All', onClear: S[k] ? () => set({ [k]: null }) : null }, h(VChips, { items: vals, cur: S[k], max: 6, open: (S.exp || {})[k], onMore: () => set({ exp: Object.assign({}, S.exp, { [k]: !(S.exp || {})[k] }) }), onPick: v => set({ [k]: S[k] === v ? null : v }) }))) : null,
     (() => { const all = ctFor(S.pt), fm = t => t.med === 'Video' ? 'Video' : 'Image', fmts = ['Image', 'Video'].filter(f => all.some(t => fm(t) === f));
       const types = all.filter(t => !S.fmt || fm(t) === S.fmt), cur = S.ct && all.find(t => t.id === S.ct);
       const lab = t => t.n + (fm(t) === 'Video' && !S.fmt ? ' video' : '');
@@ -1348,13 +1349,13 @@ function Applies({ S, set, go, lvls, title }) {
       const gen5 = [['gen', S.gen], ['aud', S.aud], ['wear', S.wear], ['season', S.season], ['made', S.made], ['feat', S.feat]].filter(x => x[1] && !(SPEC[x[0]] && rows.some(SPEC[x[0]]))).map(x => x[1]);
       const drT = RM === 'c' && S.c5dr ? grpsT.flatMap(g => g[2]).find(x => x[0] === S.c5dr) : null;
       return h(Card, { title: (V5 ? 'Guidelines' : 'Applies ' + where) + ' · ' + totAll, tip: whereTip + 'One row per topic. Open a topic to see its guidelines.' + (V5 ? ' “From” says which level a guideline comes from: All e-com is the broadest, then division, business unit and sport. A narrower one wins.' : ''), right: h('div', { className: 'v2-ctl' }, subjSelT, showSel) },
-        V5 && gen5.length ? h('div', { className: 'vf-banner' }, h(A.InlineMessage, { type: 'info' }, 'No guidelines just for ' + gen5.join(', ') + ' yet. The general ones apply.')) : null,
+        V5 && gen5.length ? h('p', { className: 'c5-note' }, 'No guidelines just for ' + gen5.join(', ') + ' yet. The general ones apply.') : null,
         drT ? h('div', { className: 'c5-dr', role: 'dialog', 'aria-label': drT[0] }, h('div', { className: 'c5-drh' }, h('div', null, h('div', { className: 'pt-meta' }, stOf(drT[1][0])[0]), h('h3', null, drT[0])), h(A.IconButton, { icon: 'close', label: 'Close', size: 'small', onClick: () => set({ c5dr: null }) })),
           h('p', { className: 'pt-meta' }, (TINC[drT[0]] || '') + ' · ' + drT[1].length + (drT[1].length === 1 ? ' guideline' : ' guidelines')), drT[1].map(x => h(Row, { key: x.id, r: x, go }))) : null,
 
         mk && !hasLoc ? h('div', { className: 'vf-banner' }, h(A.InlineMessage, { type: 'info' }, (nC === 1 ? 'No local guidelines for ' + mkA[0] : 'No local guidelines for these ' + nC + ' markets') + '. Global guidelines apply.')) : null,
-        h('div', { className: 'v2-leg', 'aria-label': 'Colour key' }, h('span', null, h('i', { style: { background: 'var(--blue-500)' } }), 'Creative guideline'), h('span', null, h('i', { style: { background: 'var(--yellow-700)' } }), 'Rule')),
-        V5 ? h('div', { className: 'c5-colh', 'aria-hidden': true }, h('span'), h('span', null, 'Topic'), h('span', null, 'Comes from'), h('span')) : null,
+        V5 ? null : h('div', { className: 'v2-leg', 'aria-label': 'Colour key' }, h('span', null, h('i', { style: { background: 'var(--blue-500)' } }), 'Creative guideline'), h('span', null, h('i', { style: { background: 'var(--yellow-700)' } }), 'Rule')),
+
         grpsT.length ? h('div', { className: 'v2-list' }, grpsT.map(([sj, ic, tps]) => h('section', { key: sj, className: 'vf-sj v2-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, tps.length)), tps.map(topicRow))))
           : EmptyNote('No guidelines for these filters.'));
     }
