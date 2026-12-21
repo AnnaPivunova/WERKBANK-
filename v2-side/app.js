@@ -251,6 +251,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-srch:focus-within{border-color:var(--black)!important;box-shadow:none!important}.vf-panel .vf-sec{border-bottom:0!important;padding:16px 0 8px!important}.vf-panel .c5-gh2{border-top:0}',
 '.c5-sh{cursor:pointer}.c5-sh .vf-tg{display:flex;color:var(--gray-700)}',
 '.c5-t .v2t-h{grid-template-columns:40px minmax(0,1fr) 160px 88px!important}.c5-colh{grid-template-columns:40px minmax(0,1fr) 160px 88px!important}.c5-t .v2t-b{padding-right:24px!important}.c5-colh{padding-right:32px!important}.c5-t .v2t-b .pt-r{grid-template-columns:minmax(0,1fr) 160px 72px!important}',
+'.sg-rules{display:flex;flex-wrap:wrap;gap:8px 24px;margin:-8px 0 24px;padding:0;list-style:none;font-size:14px;color:var(--gray-700)}.sg-rules li{display:flex;align-items:center;gap:8px}.sg-rules li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gray-500)}',
 '@media (prefers-reduced-motion:reduce){.vf-chv{transition:none}}'].join(''); document.head.appendChild(st); } } catch (e) {}
 try { if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = '.pt-lk{display:inline-flex;align-items:center;margin-left:6px;color:var(--gray-700);vertical-align:-1px}.pt-lk svg{flex:none}.pt-ic,.pt-ic.sel,.pt-ic.hard{background:var(--gray-100)!important;color:var(--gray-700)!important;box-shadow:none!important}.pt-r .pt-th{min-width:120px;justify-content:flex-end}.pt-r>.pt-th{margin-left:16px}'; document.head.appendChild(st); } } catch (e) {}
 /* Real PDF images only where they match: Product on white, football boots. Everything else is a grey placeholder. */
@@ -658,13 +659,13 @@ function CPanel5({ S, go, set }) {
         S.pgrp === g ? PGROUPS[pt][g].map(t => node('t' + t, t, 2, S.pcat === t, false, false, () => set({ pcat: S.pcat === t ? null : t }))) : null))
         : PCATS[pt].map(t => node('t' + t, t, 1, S.pcat === t, false, false, () => set({ pcat: S.pcat === t ? null : t })))) : null))));
   /* Business unit: Business unit › Sport › Pillar › Sales line */
-  const sportPick = (c, ex) => go(Object.assign(S.cat === c && !ex ? { cat: null, ct: null, pil: null, sl: null, partner: null, scr: 'guides' } : { cat: c, ct: null, pil: null, sl: null, partner: null, scr: 'level' }, ex || {}));
+  const sportPick = (c, ex) => go(Object.assign(S.cat === c && !ex ? { cat: null, pil: null, sl: null, partner: null, scr: 'guides' } : { cat: c, pil: null, sl: null, partner: null, scr: 'level' }, ex || {}));
   const bus = BUS.map(([b, ss]) => [b, ss.filter(x => (S.pt ? (CATS[S.pt] || SPORTS) : SPORTS).includes(x))]).filter(x => x[1].length);
   const bIdx = [].concat(...bus.map(([b, ss]) => ss.flatMap(c => [[c, b === c ? 'Business unit' : b, () => sportPick(c, clrQ('biz'))]].concat((PILLARS[c] || []).map(x => [x, c + ' · Pillar', () => go(Object.assign({ cat: c, pil: x, sl: null, scr: 'level' }, clrQ('biz')))]), (SLINES[c] || []).map(x => [x, c + ' · Sales line', () => go(Object.assign({ cat: c, sl: x, scr: 'level' }, clrQ('biz')))])))));
   const kids = (c, d) => S.cat === c ? h(F, null,
     PILLARS[c] ? h(F, null, h('div', { className: 'vf-tm c5-lv vf-d' + d }, 'Pillar'), PILLARS[c].map(x => node('p' + x, x, d, S.pil === x, false, false, () => set({ pil: S.pil === x ? null : x })))) : null,
     SLINES[c] ? h(F, null, h('div', { className: 'vf-tm c5-lv vf-d' + d }, 'Sales line'), SLINES[c].map(x => node('s' + x, x, d, S.sl === x, false, false, () => set({ sl: S.sl === x ? null : x })))) : null) : null;
-  const business = h(CSec, { S, set, k: 'biz', title: 'Business unit', value: S.cat, onClear: S.cat ? () => go({ cat: null, ct: null, pil: null, sl: null, partner: null, scr: 'guides' }) : null },
+  const business = h(CSec, { S, set, k: 'biz', title: 'Business unit', value: S.cat, onClear: S.cat ? () => go({ cat: null, pil: null, sl: null, partner: null, scr: 'guides' }) : null },
     srch('biz', 'Search business unit'),
     q('biz') ? h('div', { className: 'c5-hits' }, hits('biz', bIdx)) :
     h('div', { className: 'vf-tree', role: 'tree' }, bus.map(([b, ss]) => {
@@ -1279,7 +1280,8 @@ function SportDiff({ S, go }) {
 function Guides({ S, go, set }) {
   if (!S.pt) return h(F, null, h(Top, { crumbs: [{ label: 'All e-com' }] }), h(Applies, { S, set, go, lvls: lvlsFor(Object.assign({}, S, { cat: null })), title: 'Applies to all of e-com' }));
   return h(F, null,
-    h(Top, { crumbs: [{ label: 'All e-com' }, { label: S.pt }] }),
+    h(Top, { crumbs: [{ label: 'All e-com' }, { label: S.pt }].concat(S.ct ? [{ label: (CTYPES.find(t => t.id === S.ct) || {}).n }] : []).filter(c => c.label) }),
+    h(ShotGrid, { S, set, go }),
     h(Applies, { S, set, go, lvls: lvlsFor(Object.assign({}, S, { cat: null })), title: 'Applies to all of ' + S.pt }));
 }
 
@@ -1401,23 +1403,31 @@ function Applies({ S, set, go, lvls, title }) {
       : h('div', { style: { marginTop: 16 } }, h(A.InlineMessage, { type: 'info' }, S.topic || S.feat ? 'No guidelines for this filter yet.' : 'Nothing of this type here.')));
 }
 
+/* Shot grid: only where the Shot Overview guide has a shot list for this division and content type (eCom_ShotOverview_Guide_V04.pdf: Footwear on white). The list itself is the rule for the group. */
+function ShotGrid({ S, set, go }) {
+  const ct = S.ct && CTYPES.find(t => t.id === S.ct);
+  const views = !ct ? [] : ct.id === 'vid' ? VIEWS.filter(x => x.video) : ct.id === 'om' && S.pt === 'Footwear' ? VIEWS.filter(x => x.id === 'onmodel') : ct.id === 'pow' ? VIEWS.filter(x => !x.video && x.id !== 'onmodel') : [];
+  if (!ct || !views.length) return null;
+  const fb = S.cat === 'Football';
+  const rules = ['Right shoe', fb ? 'PLP is a combined view' : null, 'Pair shot only for different left and right designs', 'Reflective view only for reflective or glow'].filter(Boolean);
+  return h(Card, { title: 'Shot grid', tip: 'The shots to deliver for this group and tier. Pick a shot to see the guidelines for it.',
+      right: S.mkts && S.v !== 5 ? null : h(A.Tabs, { size: 'small', tabs: [{ label: 'Tier 3', value: 'Tier 3' }, { label: 'Tier 2', value: 'Tier 2' }], value: S.tier || 'Tier 3', onChange: x => set({ tier: x }) }) },
+    h('ul', { className: 'sg-rules', 'aria-label': 'Rules for this grid' }, rules.map(x => h('li', { key: x }, x))),
+    h('div', { className: 'pt-grid' }, views.map(x => { const no = !x.t3 && !x.opt && (S.tier || 'Tier 3') === 'Tier 3';
+      return h('button', { key: x.id, className: 'pt-tile', 'aria-disabled': no ? 'true' : undefined, onClick: () => { if (!no) go({ view: x.id, scr: 'shot' }); } },
+        h('div', { className: 'pt-img' }, viewImg(x, S.ct) ? h('img', { src: IMG(viewImg(x, S.ct)), alt: '' }) : h(Ph, { size: 24 })),
+        h('span', null, x.n, x.opt ? ' · if any' : '', no ? ' · Tier 2 only' : '')); })));
+}
 function Level({ S, set, go }) {
   const ct = S.ct && CTYPES.find(t => t.id === S.ct);
   const crumbs = [{ label: 'All e-com', onClick: () => go({ scr: 'guides', cat: null, ct: null }) }, { label: S.pt, onClick: () => go({ scr: 'guides', cat: null, ct: null }) }, { label: S.cat, onClick: ct ? () => go({ ct: null }) : undefined }].concat(ct ? [{ label: ct.med === 'Imagery' ? 'Image' : ct.med }, { label: ct.n }] : []).filter(c => c.label);
-  const views = !ct ? [] : ct.id === 'vid' ? VIEWS.filter(x => x.video) : ct.id === 'om' && S.pt === 'Footwear' ? VIEWS.filter(x => x.id === 'onmodel') : ct.id === 'pow' ? VIEWS.filter(x => !x.video && x.id !== 'onmodel') : [];
   const own = S.cat === 'Football' && (!S.pt || S.pt === 'Footwear');
   return h(F, null,
     h(Top, { crumbs, meta: S.v === 5 ? null : scopeLine(S) }),
     own ? null : h(A.InlineMessage, { type: 'info' }, 'No ' + S.cat + ' guidelines yet. ' + (S.pt === 'Footwear' ? 'Footwear and All e-com guidelines apply.' : 'All e-com guidelines apply.')),
     !ct && !S.mkts ? h(Card, { title: 'Set-up', tip: 'Pick imagery or video, then the set-up' },
       MEDIA.filter(m => ctFor(S.pt).some(t => t.med === m)).map(m => h(F, { key: m }, h('div', { className: 'pt-grp', style: { marginTop: m === 'Imagery' ? 16 : 32 } }, m), h('div', { className: 'pt-cts', style: { marginTop: 0 } }, ctFor(S.pt).filter(t => t.med === m).map(t => h('button', { key: t.id, className: 'pt-ct', onClick: () => go({ ct: t.id }) }, h('span', { className: 'pt-ic' }, h(A.Icon, { name: t.icon, size: 20 })), h('span', null, h('b', null, t.n)))))))) : null,
-    /* Shot grid only where the docs have a shot list (FTW guide: Footwear). Apparel and Accessories have none, so no card. */
-    ct && views.length ? h(Card, { title: 'Shot grid', tip: 'Pick a view to see everything that applies to it',
-        right: S.mkts ? null : h(A.Tabs, { size: 'small', tabs: [{ label: 'Tier 3', value: 'Tier 3' }, { label: 'Tier 2', value: 'Tier 2' }], value: S.tier, onChange: x => set({ tier: x }) }) },
-      h('div', { className: 'pt-grid' }, views.map(x => { const no = !x.t3 && !x.opt && S.tier === 'Tier 3';
-        return h('button', { key: x.id, className: 'pt-tile', 'aria-disabled': no ? 'true' : undefined, onClick: () => { if (!no) go({ view: x.id, scr: 'shot' }); } },
-          h('div', { className: 'pt-img' }, viewImg(x, S.ct) ? h('img', { src: IMG(viewImg(x, S.ct)), alt: '' }) : h(Ph, { size: 24 })),
-          h('span', null, x.n, x.opt ? ' · if any' : '', no ? ' · Tier 2 only' : '')); }))) : null,
+    h(ShotGrid, { S, set, go }),
     h(Applies, { S, set, go, lvls: lvlsFor(S), title: 'Applies to all of ' + S.cat }));
 }
 
