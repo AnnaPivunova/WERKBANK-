@@ -149,9 +149,9 @@ const ALL = { tier: 'All tiers', aud: 'All consumers', topic: 'All topics', scop
 const allCount = (k, S) => scopeRules(S).filter(r => fits(r, Object.assign({}, S, { [k]: null }))).length;
 /* Medium first (Imagery / Video), then content type. Video: only on-model video is in the FTW guide. */
 /* Set-up by product type (board): FTW product views, on-model, video; ACC on-table / on-mannequin; APP on-mannequin / lay-down. */
-const CTYPES = [{ id: 'pow', n: 'On white', icon: 'product', med: 'Imagery', pts: ['Footwear'] }, { id: 'om', n: 'On-model', icon: 'profile', med: 'Imagery', pts: ['Footwear', 'Apparel'] },
+const CTYPES = [{ id: 'pow', n: 'On white', icon: 'product', med: 'Imagery', pts: ['Footwear'] }, { id: 'om', n: 'On-model', icon: 'profile', med: 'Imagery', pts: ['Footwear', 'Apparel', 'Accessories'] },
   { id: 'man', n: 'On-mannequin', icon: 'profile', med: 'Imagery', pts: ['Apparel', 'Accessories'] }, { id: 'lay', n: 'Lay-down', icon: 'grid', med: 'Imagery', pts: ['Apparel'] },
-  { id: 'table', n: 'On-table', icon: 'store', med: 'Imagery', pts: ['Accessories'] }, { id: 'vid', n: 'On-model', icon: 'medialibrary', med: 'Video', pts: ['Footwear'] }];
+  { id: 'table', n: 'On-table', icon: 'store', med: 'Imagery', pts: ['Accessories'] }, { id: 'vid', n: 'On-model', icon: 'medialibrary', med: 'Video', pts: ['Footwear', 'Apparel'] }];
 const ctFor = pt => CTYPES.filter(t => !pt ? true : t.pts.includes(pt)).filter((t, i, a) => a.findIndex(x => x.id === t.id) === i);
 const MEDIA = ['Imagery', 'Video'];
 const ctl = t => (t.med === 'Imagery' ? 'Image' : t.med) + ' · ' + t.n;
@@ -246,6 +246,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.pt-card>p{font-size:14px!important;line-height:22px!important}.aui-tab{font-size:14px!important}',
 '.pt-th img.pt-thimg{object-fit:contain;background:#EEF0F0}.pt-big:has(.pt-bigimg){display:flex!important;flex-wrap:wrap;gap:16px}.pt-big:has(.pt-bigimg) figure{flex:0 1 auto;max-width:100%}.pt-big:has(.pt-bigimg) figure:not(:has(.pt-bigimg)){width:200px}.pt-big:has(.pt-bigimg) figure:not(:has(.pt-bigimg)) .pt-imgw{height:200px!important;background:var(--gray-100)!important}.pt-big .pt-imgw:has(.pt-bigimg){height:auto!important;background:none!important}.pt-big img.pt-bigimg{height:200px!important;width:auto!important;max-width:100%;object-fit:contain!important;display:block;background:#fff}.pt-big .pt-imgw{background:#EBEFEF}.pt-zoom{all:unset;display:block;width:100%;height:100%;cursor:zoom-in}.pt-zoom:focus-visible{box-shadow:var(--focus-ring)}.pt-th img.pt-thimg{object-fit:contain!important;object-position:center!important;background:#EBEFEF}.pt-lb{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;transition:background .2s}.pt-lb .pt-lbimg{width:100%;height:100%;object-fit:contain;display:block}.pt-lbtop{position:absolute;top:24px;left:24px;display:flex;align-items:center;gap:8px}.pt-lb .pt-lbb{background:var(--white);color:var(--black)}.pt-lb .pt-lbb:hover{background:var(--gray-100)}.pt-lbtag{background:var(--white);color:var(--gray-900);font-size:14px;line-height:20px;padding:10px 12px;max-width:50vw}.pt-lb .pt-lbprev,.pt-lb .pt-lbnext{position:absolute;top:50%;margin-top:-20px}.pt-lb .pt-lbprev{left:24px}.pt-lb .pt-lbnext{right:24px}.pt-lbs{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:8px;max-width:calc(100vw - 48px);overflow-x:auto}.pt-lbs button{all:unset;cursor:pointer;width:64px;height:64px;box-sizing:border-box;border:1px solid var(--gray-300);background:var(--white);flex:0 0 auto}.pt-lbs button.on{border:2px solid var(--black);box-shadow:0 0 0 2px var(--white)}.pt-lbs button:focus-visible{box-shadow:var(--focus-ring)}.pt-lbs img{width:100%;height:100%;object-fit:cover;display:block}',
 '.vf-tpm .aui-select-value{flex:1!important;justify-content:flex-start!important;text-align:left!important}.vf-tpm .aui-menu{width:360px!important;min-width:360px!important;max-height:440px!important;left:auto!important;right:0!important;padding:0 0 8px!important}.vf-strow .pt-sel .aui-menu{left:auto!important;right:0!important;margin-top:4px}.vf-tpm .aui-menu-item{padding:0 16px 0 12px!important;gap:8px!important;min-height:36px!important;border:0!important;color:var(--black)!important;font-size:14px!important;font-weight:400!important}.vf-tpm .aui-menu-item{justify-content:flex-start!important}.vf-tpm .aui-menu-label{flex:1!important;min-width:0;text-align:left!important}.vf-tpm .vf-ol{white-space:normal!important}.vf-tpm .vf-ol{display:flex!important;align-items:center;width:100%;min-width:0;gap:12px;font-size:14px!important;box-shadow:none!important;margin:0!important}.vf-tpm .vf-optn{margin-left:auto;font-size:12px!important;font-weight:400!important;color:var(--gray-500)!important;letter-spacing:0!important;text-transform:none!important}.vf-tpm .aui-menu-item:first-child{border-bottom:1px solid var(--gray-200)!important}.vf-tpm .aui-menu-item:has(.vf-osj){min-height:44px!important;padding-top:8px!important;border-top:1px solid var(--gray-200)!important;cursor:pointer}.vf-tpm .aui-menu-item:has(.vf-osj)::before{display:block!important}.vf-tpm .aui-menu-item:first-child+.aui-menu-item:has(.vf-osj){border-top:0!important}.vf-tpm .vf-osj{font-size:14px!important;line-height:20px;font-weight:700!important;letter-spacing:.04em;text-transform:uppercase;color:var(--black)!important}.vf-tpm .vf-tp{padding-left:16px!important;font-weight:400!important;color:var(--black)!important}.vf-tpm .aui-menu-item:has(.vf-og){min-height:32px!important;padding-top:0!important;padding-bottom:0!important}.vf-tpm .vf-og{padding-left:32px!important;color:var(--gray-600)!important;font-weight:400!important}.vf-tpm .aui-menu-item:hover{background:var(--gray-100)!important}.vf-tpm .aui-menu:not(:has(.vf-osj)) .vf-tp{padding-left:0!important}.vf-tpm .aui-menu:not(:has(.vf-osj)) .vf-og{padding-left:16px!important}.vf-strow .pt-sel .aui-menu{background:var(--white)!important;padding:0 0 8px!important}.vf-strow .pt-sel .aui-menu-item{border:0!important;background:var(--white);min-height:36px!important;padding:0 16px 0 12px!important;font-size:14px!important}.vf-strow .pt-sel .aui-menu-item:first-child{border-bottom:1px solid var(--gray-200)!important}.vf-strow .pt-sel .aui-menu-item:hover{background:var(--gray-100)!important}.vf-strow .pt-sel .aui-menu-item[aria-selected=true]{background:var(--blue-100)!important}.vf-tpm .aui-menu-item[aria-selected=true]{background:var(--blue-100)!important}.vf-tpm .aui-menu-item[aria-selected=true] .vf-og{color:var(--black)!important}.vf-tpm .aui-select-value .vf-og,.vf-tpm .aui-select-value .vf-ol,.vf-tpm .aui-select-value .vf-tp{padding-left:0!important;gap:4px!important;color:var(--black)!important;display:inline!important}.vf-tpm .aui-select-value .vf-optn{display:none!important}.vf-tpm .aui-select-value .vf-ogp{display:inline!important;color:var(--gray-600)}.v2-leg{display:flex;gap:20px;margin:-8px 0 8px;font-size:13px;color:var(--gray-700)}.v2-leg span{display:inline-flex;align-items:center;gap:6px}.v2-leg i{width:10px;height:10px;border-radius:50%;display:inline-block}.v2-list .pt-ic{background:var(--blue-100)!important;color:var(--blue-700)!important}.v2-list .pt-ic.sel{background:var(--yellow-100)!important;color:var(--yellow-700)!important}.v2t-h{grid-template-columns:40px minmax(0,1fr) 120px 170px 24px!important}.v2t-var{font-size:13px;color:var(--gray-700);display:flex;gap:6px;align-items:center;white-space:nowrap}.v2t-var.none{color:var(--gray-500)}.v2t-var .cx-lnk{all:unset;cursor:pointer;color:var(--black);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gray-400)}.v2t-var .cx-lnk:hover{text-decoration-color:currentColor}.v2t-var .cx-lnk:focus-visible{box-shadow:var(--focus-ring)}',
+'.c5-gh{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-900)}.c5-gh .vf-clr1{margin-left:auto}.c5-gh2{margin-top:24px;padding-top:24px;border-top:1px solid var(--gray-200)}.c5-sec .vf-val{margin-left:auto;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c5-sp{width:16px;flex:none}.vf-ti.c5-ti{width:100%;box-sizing:border-box}.vf-ti.c5-ti[aria-current=true]{color:var(--black);font-weight:600;background:var(--gray-100)}.vf-ti.vf-d3{padding-left:84px}.c5-lv{padding-top:8px}.c5-hits{display:flex;flex-direction:column;margin-top:8px}.c5-panel .vf-srch{margin-bottom:8px}.c5-path{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-8px 0 16px;font-size:14px;color:var(--gray-700)}.c5-k{font-size:13px;color:var(--gray-600);margin-right:4px}.c5-here{color:var(--black);font-weight:700}.c5-sep{color:var(--gray-400)}.c5-o{padding-left:12px;border-left:1px solid var(--gray-300);color:var(--black)}.c5-colh{display:grid;grid-template-columns:40px minmax(0,1fr) 120px 170px 24px;gap:16px;padding:24px 8px 0;font-size:12px;line-height:16px;color:var(--gray-600)}.c5-titles .pt-r .pt-rt>span,.c5-titles .pt-r .pt-th{display:none!important}.c5-titles .pt-r{min-height:48px!important;padding-top:8px!important;padding-bottom:8px!important}.c5-titles .pt-rt b{font-weight:500}.c5-cvr .vf-chv{transform:none!important}.c5-dr{position:fixed;top:64px;right:0;bottom:0;width:520px;max-width:100vw;background:#fff;box-shadow:-8px 0 24px rgba(10,13,18,.12);z-index:7;overflow:auto;padding:24px 32px 48px;box-sizing:border-box}.c5-drh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.c5-drh h3{margin:4px 0 0;font-size:20px;line-height:26px}.c5-dr .pt-r{grid-template-columns:minmax(0,1fr) auto 64px!important;gap:16px!important}.c5-dr .pt-r>.pt-ic{display:none}',
 '@media (prefers-reduced-motion:reduce){.vf-chv{transition:none}}'].join(''); document.head.appendChild(st); } } catch (e) {}
 try { if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = '.pt-lk{display:inline-flex;align-items:center;margin-left:6px;color:var(--gray-700);vertical-align:-1px}.pt-lk svg{flex:none}.pt-ic,.pt-ic.sel,.pt-ic.hard{background:var(--gray-100)!important;color:var(--gray-700)!important;box-shadow:none!important}.pt-r .pt-th{min-width:120px;justify-content:flex-end}.pt-r>.pt-th{margin-left:16px}'; document.head.appendChild(st); } } catch (e) {}
 /* Real PDF images only where they match: Product on white, football boots. Everything else is a grey placeholder. */
@@ -594,11 +595,98 @@ const CV_CSS = '.vf-fs{padding:8px 0 16px;border-bottom:1px solid var(--gray-200
 
 (() => { const st = document.createElement('style'); st.textContent = CV_CSS; document.head.appendChild(st); })();
 
+/* V2 · side panel (Christopher's board N1, "Variant A"): his filters 1:1 in his order, in the V1 look.
+   Filter: Type, Subject. Scope: Season, Market, Production, Content, Product, Business unit, Technology, Consumer.
+   Values come from the guideline PDFs (same data and engine as V1). A value with no guidelines here is not shown. */
+function CSec({ S, set, k, title, value, onClear, children }) {
+  const open = !!(S.copen || {})[k];
+  const tog = () => set({ copen: Object.assign({}, S.copen, { [k]: !open }) });
+  return h('section', { className: 'vf-sec c5-sec' },
+    h('div', { className: 'vf-sh' },
+      h('button', { type: 'button', className: 'vf-st', 'aria-expanded': open, onClick: tog }, title),
+      h('span', { className: 'vf-val' }, value || 'All'),
+      onClear ? h('button', { type: 'button', className: 'vf-clr1', onClick: onClear }, 'Clear') : null,
+      h('button', { type: 'button', className: 'vf-tg', 'aria-label': (open ? 'Close ' : 'Open ') + title, 'aria-expanded': open, onClick: tog }, CHV(open))),
+    open ? h('div', { className: 'vf-body' }, children) : null);
+}
+function CPanel5({ S, go, set }) {
+  const n = q => nIn(S, q);
+  const has = (k, v) => S[k] === v || n({ [k]: v }) > 0;
+  const chips = (k, vals) => h(VChips, { items: vals.filter(v => !DEP(k, v, S) && has(k, v)), cur: S[k], onPick: v => set({ [k]: S[k] === v ? null : v }) });
+  const sub = t => h('div', { className: 'vf-tm vf-sl' }, t);
+  const node = (key, label, d, on, open, kids, pick) => h('button', { key, type: 'button', className: 'vf-ti vf-d' + d + ' c5-ti' + (kids ? '' : ' c5-leaf'), 'aria-expanded': kids ? open : undefined, 'aria-current': on ? 'true' : 'false', onClick: pick }, kids ? CHV(open) : h('span', { className: 'c5-sp' }), h('span', null, label));
+  const q = k => ((S.cq || {})[k] || '').trim().toLowerCase();
+  const srch = (k, ph) => SRCH((S.cq || {})[k] || '', ph, v => set({ cq: Object.assign({}, S.cq, { [k]: v }) }), ph);
+  const hits = (k, list) => list.filter(x => x[0].toLowerCase().includes(q(k))).slice(0, 12).map(x => h('button', { key: x[1] + x[0], type: 'button', className: 'vf-op', onClick: () => { x[2](); } }, h('span', { className: 'vf-ot' }, x[0]), h('span', { className: 'vf-os' }, x[1])));
+  const clrQ = k => ({ cq: Object.assign({}, S.cq, { [k]: '' }) });
+
+  /* Filter */
+  const types = [['guide', 'Creative'], ['sel', 'Decision']].filter(([v]) => S.show === v || R.some(r => (v === 'sel') === (r.type === 'sel') && inScope(r, S) && fits(r, S)));
+  const typeSec = h(CSec, { S, set, k: 'type', title: 'Type', value: S.show && S.show !== 'all' ? (S.show === 'sel' ? 'Decision' : 'Creative') : null, onClear: S.show && S.show !== 'all' ? () => set({ show: 'all' }) : null },
+    h(VChips, { items: types.map(x => x[1]), cur: S.show === 'sel' ? 'Decision' : S.show === 'guide' ? 'Creative' : null, onPick: v => { const val = v === 'Decision' ? 'sel' : 'guide'; set({ show: S.show === val ? 'all' : val }); } }));
+  const subjSec = h(CSec, { S, set, k: 'subj', title: 'Subject', value: S.subj, onClear: S.subj ? () => set({ subj: null, tpcBy: {} }) : null },
+    h(VChips, { items: SUBJ.map(x => x[0]).filter(x => S.subj === x || nIn(S, { subj: x }) > 0), cur: S.subj, onPick: v => set({ subj: S.subj === v ? null : v, tpcBy: {} }) }));
+
+  /* Scope */
+  const season = h(CSec, { S, set, k: 'season', title: 'Season', value: S.season, onClear: S.season ? () => set({ season: null }) : null }, chips('season', ['SS27', 'FW26', 'Evergreen']));
+  const market = h(MarketF, { S, set });
+  const prodM = h(CSec, { S, set, k: 'made', title: 'Production', value: S.made, onClear: S.made ? () => set({ made: null }) : null }, chips('made', ['Studio shoot', 'GenAI', 'CGI/3D']));
+  /* Content: Category › Format › Content type */
+  const cts = ctFor(S.pt);
+  const ctN = S.ct ? (cts.find(t => t.id === S.ct) || {}).n : null;
+  const fmtOf = t => t.med === 'Video' ? 'Video' : 'Photo';
+  const fmts = ['Photo', 'Video'].filter(f => cts.some(t => fmtOf(t) === f));
+  const curF = S.ct ? fmtOf(cts.find(t => t.id === S.ct) || {}) : (S.cfmt || null);
+  const content = h(CSec, { S, set, k: 'cont', title: 'Content', value: S.ct ? 'Product presentation › ' + curF + ' › ' + ctN : S.cfmt ? 'Product presentation › ' + S.cfmt : S.ccat ? 'Product presentation' : null, onClear: S.ct || S.cfmt || S.ccat ? () => go({ ct: null, cfmt: null, ccat: null, scr: S.cat ? 'level' : 'guides' }) : null },
+    h('div', { className: 'vf-tree', role: 'tree' },
+      node('pp', 'Product presentation', 0, !!S.ccat && !S.cfmt && !S.ct, !!S.ccat || !!S.ct, true, () => set(S.ccat || S.ct ? { ccat: null, cfmt: null, ct: null } : { ccat: true })),
+      S.ccat || S.ct ? fmts.map(f => h(F, { key: f }, node('f' + f, f, 1, curF === f && !S.ct, curF === f, true, () => go(curF === f ? { cfmt: null, ct: null, ccat: true, scr: S.cat ? 'level' : 'guides' } : { cfmt: f, ct: null, ccat: true, med: f === 'Video' ? 'Video' : 'Image', scr: S.cat ? 'level' : 'guides' })),
+        curF === f ? cts.filter(t => fmtOf(t) === f && (S.ct === t.id || n({ ct: t.id }) > 0)).map(t => node('t' + t.id, t.n, 2, S.ct === t.id, false, false, () => go(S.ct === t.id ? { ct: null, scr: S.cat ? 'level' : 'guides' } : { ct: t.id, cfmt: f, ccat: true, med: t.med === 'Video' ? 'Video' : 'Image', scr: S.cat ? 'level' : 'guides' }))) : null)) : null));
+  /* Product: Division › Product group › Product type */
+  const pickPt = (pt, ex) => { const keepC = S.cat && CATS[pt].includes(S.cat), keepT = S.ct && ctFor(pt).some(t => t.id === S.ct); go(Object.assign(S.pt === pt && !ex ? { pt: null, pgrp: null, pcat: null, scr: S.cat ? 'level' : 'guides' } : { pt, pgrp: null, pcat: null, cat: keepC ? S.cat : null, ct: keepC && keepT ? S.ct : null, scr: keepC ? 'level' : 'guides' }, ex || {})); };
+  const pIdx = [].concat(...PTYPES.map(p => [[p.v, 'Division', () => pickPt(p.v, clrQ('prod'))]].concat(
+    PGROUPS[p.v] ? Object.keys(PGROUPS[p.v]).flatMap(g => [[g, p.v, () => go(Object.assign({ pt: p.v, pgrp: g, pcat: null }, clrQ('prod')))]].concat(PGROUPS[p.v][g].map(t => [t, p.v + ' › ' + g, () => go(Object.assign({ pt: p.v, pgrp: g, pcat: t }, clrQ('prod')))]))) : PCATS[p.v].map(t => [t, p.v, () => go(Object.assign({ pt: p.v, pcat: t }, clrQ('prod')))]))));
+  const product = h(CSec, { S, set, k: 'prod', title: 'Product', value: [S.pt, S.pgrp, S.pcat].filter(Boolean).slice(-1)[0], onClear: S.pt ? () => go({ pt: null, pgrp: null, pcat: null, scr: S.cat ? 'level' : 'guides' }) : null },
+    srch('prod', 'Search product'),
+    q('prod') ? h('div', { className: 'c5-hits' }, hits('prod', pIdx)) :
+    h('div', { className: 'vf-tree', role: 'tree' }, PTYPES.map(p => p.v).map(pt => h(F, { key: pt }, node(pt, pt, 0, S.pt === pt && !S.pgrp && !S.pcat, S.pt === pt, true, () => pickPt(pt)),
+      S.pt === pt ? (PGROUPS[pt] ? Object.keys(PGROUPS[pt]).map(g => h(F, { key: g }, node('g' + g, g, 1, S.pgrp === g && !S.pcat, S.pgrp === g, true, () => set({ pgrp: S.pgrp === g ? null : g, pcat: null })),
+        S.pgrp === g ? PGROUPS[pt][g].map(t => node('t' + t, t, 2, S.pcat === t, false, false, () => set({ pcat: S.pcat === t ? null : t }))) : null))
+        : PCATS[pt].map(t => node('t' + t, t, 1, S.pcat === t, false, false, () => set({ pcat: S.pcat === t ? null : t })))) : null))));
+  /* Business unit: Business unit › Sport › Pillar › Sales line */
+  const sportPick = (c, ex) => go(Object.assign(S.cat === c && !ex ? { cat: null, ct: null, pil: null, sl: null, scr: 'guides' } : { cat: c, ct: null, pil: null, sl: null, scr: 'level' }, ex || {}));
+  const bus = BUS.map(([b, ss]) => [b, ss.filter(x => (S.pt ? (CATS[S.pt] || SPORTS) : SPORTS).includes(x))]).filter(x => x[1].length);
+  const bIdx = [].concat(...bus.map(([b, ss]) => ss.flatMap(c => [[c, b === c ? 'Business unit' : b, () => sportPick(c, clrQ('biz'))]].concat((PILLARS[c] || []).map(x => [x, c + ' · Pillar', () => go(Object.assign({ cat: c, pil: x, sl: null, scr: 'level' }, clrQ('biz')))]), (SLINES[c] || []).map(x => [x, c + ' · Sales line', () => go(Object.assign({ cat: c, sl: x, scr: 'level' }, clrQ('biz')))])))));
+  const kids = (c, d) => S.cat === c ? h(F, null,
+    PILLARS[c] ? h(F, null, h('div', { className: 'vf-tm c5-lv vf-d' + d }, 'Pillar'), PILLARS[c].map(x => node('p' + x, x, d, S.pil === x, false, false, () => set({ pil: S.pil === x ? null : x })))) : null,
+    SLINES[c] ? h(F, null, h('div', { className: 'vf-tm c5-lv vf-d' + d }, 'Sales line'), SLINES[c].map(x => node('s' + x, x, d, S.sl === x, false, false, () => set({ sl: S.sl === x ? null : x })))) : null) : null;
+  const business = h(CSec, { S, set, k: 'biz', title: 'Business unit', value: [S.cat, S.pil, S.sl].filter(Boolean).slice(-1)[0], onClear: S.cat ? () => go({ cat: null, ct: null, pil: null, sl: null, scr: 'guides' }) : null },
+    srch('biz', 'Search business unit'),
+    q('biz') ? h('div', { className: 'c5-hits' }, hits('biz', bIdx)) :
+    h('div', { className: 'vf-tree', role: 'tree' }, bus.map(([b, ss]) => {
+      if (ss.length === 1 && ss[0] === b) return h(F, { key: b }, node(b, b, 0, S.cat === b && !S.pil && !S.sl, S.cat === b, !!(PILLARS[b] || SLINES[b]), () => sportPick(b)), kids(b, 1));
+      const openB = ss.includes(S.cat) || (S.c5bu || {})[b];
+      return h(F, { key: b }, node(b, b, 0, false, !!openB, true, () => set({ c5bu: Object.assign({}, S.c5bu, { [b]: !openB }) })),
+        openB ? ss.map(c => h(F, { key: c }, node(c, c, 1, S.cat === c && !S.pil && !S.sl, S.cat === c, !!(PILLARS[c] || SLINES[c]), () => sportPick(c)), kids(c, 2))) : null);
+    })));
+  const tech = h(CSec, { S, set, k: 'feat', title: 'Technology', value: S.feat, onClear: S.feat ? () => set({ feat: null }) : null }, chips('feat', TECH));
+  const cons = h(CSec, { S, set, k: 'cons', title: 'Consumer', value: [S.gen, S.aud, S.wear].filter(Boolean).join(' · '), onClear: S.gen || S.aud || S.wear ? () => set({ gen: null, aud: null, wear: null }) : null },
+    sub('Gender'), chips('gen', ['Women', 'Men', 'Unisex']), sub('Age group'), chips('aud', ['Adult', 'Teen', 'Junior', 'Kids', 'Infant']), sub('Fit and wearer'), chips('wear', ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive']));
+  const anyF = (S.show && S.show !== 'all') || S.subj;
+  const anyS = S.season || (S.mkts || []).length || S.made || S.ct || S.cfmt || S.ccat || S.pt || S.cat || S.feat || S.gen || S.aud || S.wear;
+  return h('aside', { className: 'pt-panel vf-panel c5-panel', 'aria-label': 'Narrow down guidelines' },
+    h('div', { className: 'c5-gh' }, h('span', null, 'Filter'), h(Info, { tip: 'Hides guidelines by their type or subject.' }), anyF ? h('button', { type: 'button', className: 'vf-clr1', onClick: () => set({ show: 'all', subj: null, tpcBy: {} }) }, 'Clear') : null),
+    typeSec, subjSec,
+    h('div', { className: 'c5-gh c5-gh2' }, h('span', null, 'Scope'), h(Info, { tip: 'Sets where guidelines come from: what applies to this product, sport, market and consumer.' }), anyS ? h('button', { type: 'button', className: 'vf-clr1', onClick: () => go(Object.assign({}, RESET, { closed: S.closed, copen: S.copen, show: S.show, subj: S.subj, pt: null, cat: null, ct: null, cfmt: null, ccat: null, pil: null, sl: null, pgrp: null, pcat: null, chan: null, gen: null, wear: null, scr: 'guides' })) }, 'Clear') : null),
+    season, market, prodM, content, product, business, tech, cons);
+}
+
 function App() {
   const hash = location.hash.slice(1);
   const FIXED = +window.PT_VARIANT || 0;
   const test = FIXED > 0 || /^test-v[123]$/.test(hash);
   const init = { v: FIXED || (/v[123]$/.test(hash) ? +hash.slice(-1) : 1), scr: MODE === 'test' ? 'guides' : 'home', pt: null, cat: null, ct: null, view: null, g: null, q: '', show: 'all', more: false, mkts: [], grp: null, gen: null, fit: null, wear: null, who: null, med: 'Image', closed: {}, sq: '', addOpen: false, aq: '', tier: null, aud: null, mkt: 'All markets', topic: null, div: null, season: null, made: null, feat: null, pcat: null, sl: null, dtype: null, tab: 'overview', rq: { pt: 'Footwear', cat: 'Football', ct: 'pow', view: 'pdp', tier: 'Tier 3', mkt: 'All markets' } };
+  if (FIXED === 5) init.closed = { mkt: true };
   const [S, setS] = useState(init);
   const hist = useRef([]);
   const [brief, setBrief] = useState(false);
@@ -622,7 +710,7 @@ function App() {
   const r = R.find(x => x.id === S.g);
   const ct = S.ct && CTYPES.find(t => t.id === S.ct);
   const v = S.view && VIEWS.find(x => x.id === S.view);
-  const title = { home: 'Home', guides: S.v === 5 ? 'Guidelines' : S.pt || 'Guidelines', level: (S.cat || '') + (ct ? ' · ' + ctl(ct) : ''), shot: (S.cat || '') + ' · ' + (v ? v.n : ''), detail: r ? r.t : '', cdetail: (CV.TOPICS.find(x => x.id === S.cg) || {}).label || '', search: 'Search', add: 'Add guidelines', health: 'Library health', test: 'Test a request', versions: 'Versions' }[S.scr];
+  const title = { home: 'Home', guides: S.pt || 'Guidelines', level: (S.cat || '') + (ct ? ' · ' + ctl(ct) : ''), shot: (S.cat || '') + ' · ' + (v ? v.n : ''), detail: r ? r.t : '', cdetail: (CV.TOPICS.find(x => x.id === S.cg) || {}).label || '', search: 'Search', add: 'Add guidelines', health: 'Library health', test: 'Test a request', versions: 'Versions' }[S.scr];
   const badge = S.scr === 'detail' && r ? h(F, null, h(A.Badge, { size: 'small', type: 'neutral' }, TYPE[r.type]), isLk(r) ? h(LkTag) : null) : null;
   const canBack = hist.current.length > 0 && !['home', 'health', 'test', 'versions'].includes(S.scr);
 
@@ -637,7 +725,7 @@ function App() {
       h('div', { className: 'pt-row' },
         onG && S.v === 1 ? h(TreePanel, { S, go, set }) : null,
         onG && S.v === 4 ? h(NestPanel, { S, go, set }) : null,
-        onG && S.v === 5 && S.scr !== 'cdetail' ? h(CPanel, { S, go, set }) : null,
+        onG && S.v === 5 ? h(CPanel5, { S, go, set }) : null,
         h('main', { className: 'pt-body' }, h(Screen, { S, go, set, openBrief: () => setBrief(true) })))),
     test ? null : h('div', { className: 'pt-proto' },
       proto ? h('div', { className: 'pt-proto-panel', role: 'dialog', 'aria-label': 'Prototype settings' }, h('h3', null, 'Prototype settings'),
@@ -806,6 +894,7 @@ function FSearch({ S, go, set }) {
     q ? h('div', { className: 'vf-fsr', role: 'list', 'aria-label': 'Matching filters' }, hits.length ? hits.map(x => h('button', { key: x[1] + x[0], type: 'button', className: 'vf-op', role: 'listitem', onClick: () => (x[2][0] === 'go' ? go : set)(Object.assign({}, x[2][1], { fq: '' })) }, h('span', { className: 'vf-ot' }, x[0]), h('span', { className: 'vf-os' }, x[1])))
       : h('div', { className: 'vf-hint' }, 'No filter called "' + S.fq + '". Try Kids, Japan or Tier 2.')) : null);
 }
+const BUTREE = (() => { try { return new URLSearchParams(location.search).get('bu') === 'tree'; } catch (e) { return false; } })();
 function TreePanel({ S, go, set }) {
   const cts = ctFor(S.pt), hasVid = cts.some(t => t.med === 'Video');
   const med = hasVid ? (S.med || 'Image') : 'Image';
@@ -815,9 +904,8 @@ function TreePanel({ S, go, set }) {
   const sportBtn = (c, l2) => {
     const sel = c === S.cat, d = l2 ? 1 : 0;
     return h(F, { key: c },
-      h('button', { type: 'button', className: 'vf-ti vf-d' + d, 'aria-expanded': sel, 'aria-current': sel && !S.ct ? 'true' : 'false', onClick: () => go({ cat: c, ct: null, med: 'Image', scr: 'level' }) }, CHV(sel), h('span', null, c)),
-      sel ? MEDIA.filter(m => cts.some(t => t.med === m)).map(m => h(F, { key: m }, h('div', { className: 'vf-tm vf-d' + (d + 1) }, m === 'Imagery' ? 'Image' : 'Video'),
-        cts.filter(t => t.med === m).map(t => h('button', { key: t.id, type: 'button', className: 'vf-ti vf-ct vf-d' + (d + 1), 'aria-current': S.ct === t.id ? 'true' : 'false', onClick: () => go({ ct: t.id, med: m === 'Video' ? 'Video' : 'Image', scr: 'level' }) }, t.n)))) : null);
+      h('button', { type: 'button', className: 'vf-ti vf-d' + d, 'aria-expanded': BUTREE && SLINES[c] ? sel : undefined, 'aria-current': sel && !(BUTREE && S.sl) ? 'true' : 'false', onClick: () => go(sel ? { cat: null, sl: null, pil: null, scr: 'guides' } : { cat: c, sl: SLINES[c] && SLINES[c].includes(S.sl) ? S.sl : null, pil: null, scr: 'level' }) }, BUTREE && SLINES[c] ? CHV(sel) : h('span', { className: 'c5-sp' }), h('span', null, c)),
+      sel && BUTREE && SLINES[c] ? SLINES[c].map(x => h('button', { key: x, type: 'button', className: 'vf-ti vf-ct vf-d' + (d + 2), 'aria-current': S.sl === x ? 'true' : 'false', onClick: () => set({ sl: S.sl === x ? null : x }) }, x)) : null);
   };
   const om = isOM(S);
   return h('aside', { className: 'pt-panel vf-panel', 'aria-label': 'Browse and refine' },
@@ -825,13 +913,22 @@ function TreePanel({ S, go, set }) {
     (S.fq || '').trim() ? null : h(F, null,
     h(Sec, { S, set, k: 'pdiv', title: 'Product division', value: S.pt || 'All', onClear: S.pt ? () => go({ pt: null, scr: S.cat ? 'level' : 'guides' }) : null },
     h(VChips, { items: PTYPES.map(x => x.v), cur: S.pt, onPick: x => { const keep = S.cat && (x === S.pt || CATS[x].includes(S.cat)); go(x === S.pt ? { pt: null, scr: S.cat ? 'level' : 'guides' } : { pt: x, cat: keep ? S.cat : null, ct: keep ? S.ct : null, med: 'Image', scr: keep ? 'level' : 'guides' }); } })),
-    h(Sec, { S, set, k: 'bunit', title: 'Business unit', value: S.cat ? S.cat + (S.ct ? ' · ' + ((cts.find(t => t.id === S.ct) || {}).n || '') : '') : 'All', onClear: S.cat ? () => go({ cat: null, ct: null, scr: 'guides' }) : null },
+    h(Sec, { S, set, k: 'bunit', title: 'Business unit', value: S.cat ? S.cat + (BUTREE && S.sl ? ' › ' + S.sl : '') : 'All', onClear: S.cat ? () => go({ cat: null, sl: null, pil: null, scr: 'guides' }) : null },
     h('div', { className: 'vf-tree', role: 'tree' }, bus.map(([b, ss]) => {
       if (ss.length === 1) return sportBtn(ss[0]);
       const shut = (S.buShut || {})[b] && !ss.includes(S.cat);
       return h(F, { key: b }, h('button', { type: 'button', className: 'vf-ti vf-bu', 'aria-expanded': !shut, onClick: () => set({ buShut: Object.assign({}, S.buShut, { [b]: !shut }) }) }, CHV(!shut), h('span', null, b)),
         shut ? null : ss.map(c => sportBtn(c, true)));
     }))),
+    BUTREE ? null : (() => { const sps = (S.cat ? [S.cat] : Object.keys(SLINES)).filter(c => SLINES[c] && (CATS[S.pt] || SPORTS).includes(c));
+      return sps.length ? h(Sec, { S, set, k: 'slsec', title: 'Sales line', tip: 'Sales lines belong to a business unit. Picking one also picks its business unit.', value: S.sl || 'All', onClear: S.sl ? () => set({ sl: null }) : null },
+        sps.map(c => h(F, { key: c }, S.cat ? null : h('div', { className: 'vf-tm vf-sl' }, c), h(VChips, { items: SLINES[c], cur: S.sl, onPick: v => S.sl === v ? set({ sl: null }) : go({ cat: c, sl: v, pil: null, scr: 'level' }) })))) : null; })(),
+    (() => { const all = ctFor(S.pt), fm = t => t.med === 'Video' ? 'Video' : 'Image', fmts = ['Image', 'Video'].filter(f => all.some(t => fm(t) === f));
+      const types = all.filter(t => !S.fmt || fm(t) === S.fmt), cur = S.ct && all.find(t => t.id === S.ct);
+      const lab = t => t.n + (fm(t) === 'Video' && !S.fmt ? ' video' : '');
+      return h(Sec, { S, set, k: 'ctsec', title: 'Content type', tip: 'Image or video first, then the type. The types depend on the product division.', value: [S.fmt, cur ? cur.n : null].filter(Boolean).join(' · ') || 'All', onClear: S.fmt || S.ct ? () => go({ fmt: null, ct: null, scr: S.cat ? 'level' : 'guides' }) : null },
+        h('div', { className: 'vf-tm vf-sl' }, 'Image or video'), h(VChips, { items: fmts, cur: S.fmt, onPick: v => go({ fmt: S.fmt === v ? null : v, ct: cur && fm(cur) !== v ? null : S.ct, scr: S.cat ? 'level' : 'guides' }) }),
+        h('div', { className: 'vf-tm vf-sl' }, 'Type'), h(VChips, { items: types.map(lab), cur: cur ? lab(cur) : null, onPick: v => { const t = types.find(x => lab(x) === v); go(S.ct === t.id ? { ct: null, scr: S.cat ? 'level' : 'guides' } : { ct: t.id, med: fm(t), scr: S.cat ? 'level' : 'guides' }); } })); })(),
     S.note ? h('div', { style: { margin: '8px 0' } }, h(A.InlineMessage, { type: 'info' }, S.note)) : null,
     h(MarketF, { S, set }),
     h(Facet, { S, set, k: 'season', title: 'Season', all: 'All', vals: ['SS27', 'FW26', 'Evergreen'], tip: 'Evergreen: no season. It applies in every season.' }),
@@ -858,7 +955,7 @@ function TreePanel({ S, go, set }) {
     (() => {
       const mf = [
         PILLARS[S.cat] ? h(Facet, { key: 'pil', S, set, k: 'pil', title: 'Pillar', all: 'All', vals: PILLARS[S.cat] }) : null,
-        SLINES[S.cat] ? h(Facet, { key: 'sl', S, set, k: 'sl', title: 'Sales line', all: 'All', vals: SLINES[S.cat] }) : null,
+
         PGROUPS[S.pt] ? h(Facet, { key: 'pgrp', S, set, k: 'pgrp', title: 'Product group', all: 'All', vals: Object.keys(PGROUPS[S.pt]) }) : null,
         !S.pt ? null : h(Facet, { key: 'pcat', S, set, k: 'pcat', title: 'Product type', all: 'All', vals: S.pt === 'Footwear' ? ['Shoes', 'Boots', 'Sandals', 'Slippers'] : S.pgrp ? PGROUPS[S.pt][S.pgrp] : [].concat(...Object.values(PGROUPS[S.pt] || {})) }),
         S.pt === 'Apparel' && om ? h(Facet, { key: 'fit', S, set, k: 'fit', title: 'Fit', all: 'All', vals: ['Fitted', 'Skinny', 'Relaxed', 'Baggy', 'Oversized'] }) : null,
@@ -869,7 +966,7 @@ function TreePanel({ S, go, set }) {
         S.pt !== 'Footwear' ? h(Facet, { key: 'who', S, set, k: 'who', title: 'People or pets', all: 'All', vals: ['People', 'Pets'] }) : null].filter(Boolean);
       return h(F, null, h('button', { type: 'button', className: 'vf-more', 'aria-expanded': !!S.more, onClick: () => set({ more: !S.more }) }, h('span', null, 'More filters'), h('span', { className: 'vf-cnt' }, mf.length), CHV(S.more)),
         S.more ? h('div', { className: 'vf-morebody' }, mf) : null,
-        h('button', { type: 'button', className: 'vf-clr vf-reset1', onClick: () => go(Object.assign({}, RESET, { closed: S.closed, addOpen: false, pt: null, cat: null, ct: null, chan: null, gen: null, wear: null, scr: 'guides' })) }, 'Reset filters'));
+        h('button', { type: 'button', className: 'vf-clr vf-reset1', onClick: () => go(Object.assign({}, RESET, { closed: S.closed, addOpen: false, pt: null, cat: null, ct: null, fmt: null, sl: null, pil: null, chan: null, gen: null, wear: null, scr: 'guides' })) }, 'Reset filters'));
     })()));
 }
 
@@ -1136,8 +1233,6 @@ try { if (!document.getElementById('cx-css')) { const st = document.createElemen
 '.cx-leg{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--gray-700)}.cx-key{width:14px;height:14px;background:var(--blue-100)}.cx-ovl{all:unset;cursor:pointer;font-size:13px;color:var(--gray-900);text-decoration:underline;text-underline-offset:3px;text-transform:none;letter-spacing:0;font-weight:400;margin-left:12px}.cx-ovl:hover{text-decoration:underline}'].join(''); document.head.appendChild(st); } } catch (e) {}
 
 function Screen(p) {
-  if (p.S.v === 5 && p.S.scr === 'cdetail') return h(CDetail, p);
-  if (p.S.v === 5 && ['guides', 'level'].includes(p.S.scr)) return h(CList, p);
   const f = { home: Home, guides: Guides, level: Level, shot: Shot, detail: Detail, shotov: ShotOv, search: SearchRes, add: Add, health: Health, test: TestReq, versions: Versions }[p.S.scr];
   return h(f || Guides, p);
 }
@@ -1224,7 +1319,8 @@ function Applies({ S, set, go, lvls, title }) {
     const SPL = !!window.PT_SPLIT || QUIET, tbS = S.tpcBy || {}, tpS = S.subj && tbS[S.subj] && tbS[S.subj] !== 'all' ? tbS[S.subj] : null;
     const totAll = SPL ? R.filter(x => lvls.includes(x.lvl) && inScope(x, S) && fits(x, Object.assign({}, S, { subj: null })) && (!x.local || inMk(x))).filter(x => S.show === 'sel' ? x.type === 'sel' : S.show === 'guide' ? x.type !== 'sel' : true).length : rows.length;
     const shownN = rows.filter(x => !tpS || stOf(x)[1] === tpS).length;
-    if (S.v === 4) {
+    if (S.v === 4 || S.v === 5) {
+      const V5 = S.v === 5, RM = V5 ? (new URLSearchParams(location.search).get('row') || 'a') : 'a';
       /* V2 (Christopher): one row per topic, grouped by subject. A topic opens to its guidelines. */
       const tbT = S.tpcBy || {}, ordL = l => ({ ecom: 0, ftw: 1, app: 1, fb: 2 })[l] || 0;
       const grpsT = SUBJ.map(([sj, ic]) => { const rs = rows.filter(x => stOf(x)[0] === sj && (!tbT[sj] || tbT[sj] === 'all' || stOf(x)[1] === tbT[sj]));
@@ -1232,18 +1328,27 @@ function Applies({ S, set, go, lvls, title }) {
       const varCell = vr => { if (!vr) return h('span', { className: 'v2t-var none' }, 'No variations');
         const c = cmpOf(vr.id), n = c && c.rows ? c.rows.filter(x => x[2] && x[0] !== 'Default').length : 0, by = vr.id === 'shotsel' ? 'tier' : (c && c.by ? c.by.toLowerCase() : '');
         return h('span', { className: 'v2t-var' }, h('span', null, (n ? n + ' by ' : 'By ') + by), h('span', { 'aria-hidden': true }, '·'), h('button', { type: 'button', className: 'cx-lnk', onClick: e => { e.stopPropagation(); go({ scr: 'detail', g: vr.id, tab: vr.id === 'shotsel' ? 'vars' : 'others' }); } }, 'Compare')); };
-      const topicRow = ([t, rs]) => { const open = !!(S.tOpen || {})[t], deep = rs.reduce((a, x) => ordL(x.lvl) > ordL(a.lvl) ? x : a, rs[0]), lk = rs.every(isLk), vr = rs.find(x => x.id === 'shotsel' || cmpOf(x.id));
+      const topicRow = ([t, rs]) => { const open = RM === 'c' ? S.c5dr === t : !!(S.tOpen || {})[t], deep = rs.reduce((a, x) => ordL(x.lvl) > ordL(a.lvl) ? x : a, rs[0]), lk = rs.every(isLk), vr = rs.find(x => x.id === 'shotsel' || cmpOf(x.id));
         return h('div', { key: t, className: 'v2t' + (open ? ' v2t-on' : '') },
-          h('div', { role: 'button', tabIndex: 0, className: 'v2t-h', 'aria-expanded': open, onClick: () => set({ tOpen: Object.assign({}, S.tOpen, { [t]: !open }) }), onKeyDown: e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); (() => set({ tOpen: Object.assign({}, S.tOpen, { [t]: !open }) }))(); } } },
+          h('div', { role: 'button', tabIndex: 0, className: 'v2t-h', 'aria-expanded': open, onClick: () => RM === 'c' ? set({ c5dr: open ? null : t }) : set({ tOpen: Object.assign({}, S.tOpen, { [t]: !open }) }), onKeyDown: e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); RM === 'c' ? set({ c5dr: open ? null : t }) : set({ tOpen: Object.assign({}, S.tOpen, { [t]: !open }) }); } } },
             h(Ic, { r: rs.every(x => x.type === 'sel') ? rs[0] : (rs.find(x => x.type !== 'sel') || rs[0]) }), h('span', { className: 'pt-rt' }, h('b', null, t, lk ? h(LkTag) : null), h('span', null, (TINC[t] ? TINC[t] + ' · ' : '') + rs.length + (rs.length === 1 ? ' guideline' : ' guidelines'))),
-            h('span', { className: 'vf-from' }, 'from ' + LV[deep.lvl]), varCell(vr), h('span', { className: 'v2t-cv' }, CHV(open))),
-          open ? h('div', { className: 'v2t-b' },
+            h('span', { className: 'vf-from' }, 'from ' + LV[deep.lvl]), varCell(vr), h('span', { className: 'v2t-cv' + (RM === 'c' ? ' c5-cvr' : '') }, CHV(RM === 'c' ? false : open))),
+          open && RM !== 'c' ? h('div', { className: 'v2t-b' + (RM === 'b' ? ' c5-titles' : '') },
             rs.map(x => h(Row, { key: x.id, r: x, go }))) : null); };
       const nT = grpsT.reduce((a, g) => a + g[2].length, 0);
       const subjSelT = h('div', { className: 'pt-sel vf-tsel', style: { width: 170 } }, h(A.Select, { 'aria-label': 'Subject', size: 'small', value: S.subj || '', onChange: x => set({ subj: x || null, tpcBy: {} }), options: [{ value: '', label: optL('All subjects', null) }].concat(SUBJ.map(x => x[0]).filter(x => S.subj === x || rows.some(y => stOf(y)[0] === x) || nIn(S, { subj: x }) > 0).map(x => ({ value: x, label: optL(x, null) }))) }));
-      return h(Card, { title: 'Applies ' + where + ' · ' + totAll, tip: whereTip + 'One row per topic. Open a topic to see its guidelines.', right: h('div', { className: 'v2-ctl' }, subjSelT, showSel) },
+      const path = [['All e-com', true], [S.pt], [S.pgrp], [S.pcat], [S.cat], [S.pil], [S.sl]].filter(x => x[0] && x[0] !== true ? true : x[1]).map(x => x[0]);
+      const SPEC = { aud: r => r.aud, season: r => r.season, feat: r => r.feat };
+      const gen5 = [['gen', S.gen], ['aud', S.aud], ['wear', S.wear], ['season', S.season], ['made', S.made], ['feat', S.feat]].filter(x => x[1] && !(SPEC[x[0]] && rows.some(SPEC[x[0]]))).map(x => x[1]);
+      const drT = RM === 'c' && S.c5dr ? grpsT.flatMap(g => g[2]).find(x => x[0] === S.c5dr) : null;
+      return h(Card, { title: (V5 ? 'Guidelines' : 'Applies ' + where) + ' · ' + totAll, tip: whereTip + 'One row per topic. Open a topic to see its guidelines.' + (V5 ? ' “From” says which level a guideline comes from: All e-com is the broadest, then division, business unit and sport. A narrower one wins.' : ''), right: V5 ? null : h('div', { className: 'v2-ctl' }, subjSelT, showSel) },
+        V5 && gen5.length ? h('div', { className: 'vf-banner' }, h(A.InlineMessage, { type: 'info' }, 'No guidelines just for ' + gen5.join(', ') + ' yet. The general ones apply.')) : null,
+        drT ? h('div', { className: 'c5-dr', role: 'dialog', 'aria-label': drT[0] }, h('div', { className: 'c5-drh' }, h('div', null, h('div', { className: 'pt-meta' }, stOf(drT[1][0])[0]), h('h3', null, drT[0])), h(A.IconButton, { icon: 'close', label: 'Close', size: 'small', onClick: () => set({ c5dr: null }) })),
+          h('p', { className: 'pt-meta' }, (TINC[drT[0]] || '') + ' · ' + drT[1].length + (drT[1].length === 1 ? ' guideline' : ' guidelines')), drT[1].map(x => h(Row, { key: x.id, r: x, go }))) : null,
+
         mk && !hasLoc ? h('div', { className: 'vf-banner' }, h(A.InlineMessage, { type: 'info' }, (nC === 1 ? 'No local guidelines for ' + mkA[0] : 'No local guidelines for these ' + nC + ' markets') + '. Global guidelines apply.')) : null,
-        h('div', { className: 'v2-leg', 'aria-label': 'Colour key' }, h('span', null, h('i', { style: { background: 'var(--blue-500)' } }), 'Creative guideline'), h('span', null, h('i', { style: { background: 'var(--yellow-700)' } }), 'Rule')),
+        h('div', { className: 'v2-leg', 'aria-label': 'Colour key' }, h('span', null, h('i', { style: { background: 'var(--blue-500)' } }), V5 ? 'Creative' : 'Creative guideline'), h('span', null, h('i', { style: { background: 'var(--yellow-700)' } }), V5 ? 'Decision' : 'Rule')),
+        V5 ? h('div', { className: 'c5-colh', 'aria-hidden': true }, h('span'), h('span', null, 'Topic'), h('span', null, 'Comes from'), h('span', null, 'Variations'), h('span')) : null,
         grpsT.length ? h('div', { className: 'v2-list' }, grpsT.map(([sj, ic, tps]) => h('section', { key: sj, className: 'vf-sj v2-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, tps.length)), tps.map(topicRow))))
           : EmptyNote('No guidelines for these filters.'));
     }
