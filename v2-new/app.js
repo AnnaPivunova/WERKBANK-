@@ -296,6 +296,304 @@ const Card = ({ title, tip, right, children }) => h('section', { className: 'pt-
 const Top = ({ crumbs, meta }) => h('div', { className: 'pt-top' }, h(A.Breadcrumb, { items: crumbs }), meta ? h('div', { className: 'pt-meta' }, meta) : null);
 
 /* ---------- app ---------- */
+/* ---------- V5 · Christopher's side panel (Werkbank dashboard ideas, board N1 "Variant A") in the clean look ----------
+   Data and resolution logic follow his board: one row per topic, the narrowest guideline wins, later in the order wins.
+   Changes vs his board: nothing picked at the start, one panel style, "Comes from" said in words, real images where we have them. */
+const CV = (() => {
+  const L = a => a.map(x => typeof x === 'string' ? { label: x } : x);
+  const CONTENT = [{ label: 'Product presentation', kids: [{ label: 'Photo', kids: L(['Standard', 'Flat', 'On model', 'In situ']) }, { label: 'Video', kids: L(['On model', '360']) }] }, { label: 'Campaign', kids: L(['Photo', 'Video']) }];
+  const MARKET = [{ label: 'EU', kids: L(['Germany', 'France', 'UK', 'Spain', 'Italy']) }, { label: 'LAM', kids: L(['Brazil', 'Mexico', 'Argentina']) }, { label: 'NAM', kids: L(['US', 'Canada']) }, { label: 'EM', kids: L(['Turkey', 'India', 'South Africa']) }, { label: 'JP', kids: L(['Japan']) }, { label: 'KR', kids: L(['Korea']) }];
+  const PROD = [{ label: 'Footwear', kids: [{ label: 'Boots', kids: L(['Firm-ground', 'Soft-ground', 'Artificial-ground']) }, { label: 'Shoes', kids: L(['Turf', 'Indoor', 'Running']) }, { label: 'Sandals', kids: L(['Slides']) }] },
+    { label: 'Apparel', kids: [{ label: 'Tops', kids: L(['T-shirt', 'Jersey', 'Hoodie', 'Jacket']) }, { label: 'Bottoms', kids: L(['Shorts', 'Pants', 'Tights']) }] },
+    { label: 'Accessories', kids: [{ label: 'Equipment', kids: L(['Balls', 'Gloves']) }, { label: 'Bags & socks', kids: L(['Bags', 'Socks']) }] }];
+  const BIZ = [{ label: 'Performance', kids: [{ label: 'Football', kids: [{ label: 'Control', kids: L(['Predator']) }, { label: 'Speed', kids: L(['F50']) }, { label: 'Touch', kids: L(['Copa']) }, { label: 'Teamwear', kids: L(['Tiro']) }] },
+    { label: 'Running', kids: [{ label: 'Race', kids: L(['Adizero']) }, { label: 'Everyday', kids: L(['Supernova']) }] }] },
+    { label: 'Lifestyle', kids: [{ label: 'Sportswear', kids: [{ label: 'Classics', kids: L(['Samba', 'Gazelle']) }] }] },
+    { label: 'Outdoor', kids: [{ label: 'Hiking', kids: [{ label: 'Trail', kids: L(['Terrex']) }] }] }];
+  const TECH = ['Gore-Tex', 'Reflective', 'LED', 'Primeknit'];
+  const TYPES = [['cg', 'Creative'], ['dc', 'Decision'], ['va', 'Validation']];
+  const SUBJECTS = ['Foundation', 'Shot', 'Product', 'Outfit', 'Talent', 'Scene'];
+  const T = (id, label, subj, grp, inc, when) => ({ id, label, subj, grp, inc, when });
+  const TOPICS = [
+    T('brand', 'Brand integrity', 'Foundation', 'cg', 'No competitor branding in frame'), T('setcons', 'Set consistency', 'Foundation', 'cg', 'One colour grade per set; same light and weather'), T('genai', 'GenAI behaviour', 'Foundation', 'cg', 'Product and talent 1:1 to references; no invented features, logos or text', 'genai'),
+    T('comp', 'Composition', 'Shot', 'cg', 'Crop, placement, whitespace, camera angle, lens, focus'), T('light', 'Lighting', 'Shot', 'cg', 'Set-up, shadow, exposure, special light'), T('mood', 'Mood & aesthetic', 'Shot', 'cg', 'Attitude, colour and grade, moment'),
+    T('post', 'Post-production', 'Shot', 'cg', 'Shadow and clean-up, colour fidelity, skin, compositing'), T('people', 'Additional people', 'Shot', 'cg', 'Count, arrangement, overlap'), T('motion', 'Motion and edit', 'Shot', 'cg', 'Camera move, speed, beats', 'video'),
+    T('shot', 'Shot selection', 'Shot', 'dc', 'Required, optional and conditional views; detail count'), T('setrules', 'Set rules', 'Shot', 'dc', 'Same outfit, talent and scene across the set; shot limits'), T('outcheck', 'Output check', 'Shot', 'va', 'Scene matches the brief; no frames or white space'),
+    T('treat', 'Product treatment', 'Product', 'cg', 'Closures, laces, fill, straps, trims'), T('fit', 'Fit and drape', 'Product', 'cg', 'True fit, wrinkles, symmetry'), T('brandvis', 'Branding visibility', 'Product', 'cg', 'Logo orientation; hero never covered'),
+    T('feature', 'Feature demonstration', 'Product', 'cg', 'How a feature is shown: dial closure, sole flex, LED on'), T('accuracy', 'Product accuracy', 'Product', 'va', 'Brand mark, spelling, colour and silhouette match'),
+    T('styling', 'Styling', 'Outfit', 'cg', 'Tuck, layering, hem, socks, garment state'), T('pair', 'Article pairing', 'Outfit', 'dc', 'Outfit slots, colour limits, mandatory companions'), T('multi', 'Multi-person pairing', 'Outfit', 'dc', 'Outfit rules across people'),
+    T('pose', 'Pose', 'Talent', 'cg', 'Stance, arms and hands, product interaction, sport move'), T('movement', 'Movement', 'Talent', 'cg', 'One gesture then settle; tempo', 'video'), T('expr', 'Expression and gaze', 'Talent', 'cg', 'Expression, gaze, head and chin'),
+    T('hair', 'Hair and make-up', 'Talent', 'cg', 'Hair, headwear, make-up, skin'), T('groom', 'Grooming and jewellery', 'Talent', 'cg', 'Body hair, nails, jewellery'), T('model', 'Talent selection', 'Talent', 'dc', 'Casting profile, count, exclusivity'), T('identity', 'Identity accuracy', 'Talent', 'va', 'Same person as the references; never beautified'),
+    T('bg', 'Background and set', 'Scene', 'cg', 'Background tone, set, location, no readable signs'), T('props', 'Props', 'Scene', 'cg', 'Third-party props: allowed, handling, no text'), T('fx', 'Effects and weather', 'Scene', 'cg', 'Water drops, wind, weather'),
+    T('scenesel', 'Scene selection', 'Scene', 'dc', 'Allowed scenes'), T('propsel', 'Prop selection', 'Scene', 'dc', 'Allowed third-party props')];
+  /* Real images we have, per topic (prototype only). Others show an empty image slot. */
+  const PIC = { comp: ['cropad', 'plpkid', 'plp'], light: ['setup', 'light', 'shadow'], post: ['shadow', 'medial'], shot: ['plp', 'pdp', 'd1'], treat: ['laces', 'top', 'skdo'], styling: ['stysp', 'stysw', 'styor'], model: ['castfb', 'onmodel', 'kidom'], feature: ['refl', 'wp', 'led'], pose: ['onmodel', 'kidom'], pair: ['stysp', 'combo'], brandvis: ['d2', 'top'], fx: ['wp'], movement: ['kidom'] };
+  const g = (sum, imgs, x) => Object.assign({ sum, imgs }, x || {});
+  const G = {
+    ecom: { brand: g('No competitor branding in frame.', ['In frame', 'Avoid'], { locked: true }), setcons: g('One colour grade per set. Same light and weather. Warm and cool never mixed.', ['Grade', 'Light', 'Weather'], { locked: true }), genai: g('Product and talent 1:1 to references. No invented features, logos or text.', ['Reference', 'Result', 'Avoid'], { locked: true }),
+      comp: g('Product centred, 10% margin, horizon at hip height.', ['Framing', 'Margin', 'Crop']), light: g('Soft daylight from top left. No hard shadows.', ['Set-up', 'Shadow', 'Result']), mood: g('Bright and energetic. Neutral colours, no filters.', ['Mood', 'Colour']),
+      post: g('Clean shadows, true product colour, natural skin.', ['Shadow', 'Colour']), people: g('At most 2 additional people, never overlapping the hero product.', ['Count', 'Overlap']), motion: g('Slow camera moves, still background, nothing new revealed.', ['Camera move', 'Beat']),
+      shot: g('Front, 3/4, side, back and one detail.', ['Front', '3/4', 'Detail']), setrules: g('Same outfit, talent and scene across the set.', ['Outfit', 'Talent', 'Scene']), outcheck: g('Scene matches the brief. No frames or white space.', ['Pass', 'Major']),
+      treat: g('Closures done up, laces tucked in, straps flat.', ['Laces', 'Closures', 'Straps']), fit: g('True fit. No unwanted wrinkles, symmetric drape.', ['Fit', 'Wrinkles']), brandvis: g('Logo upright and readable. Hero never covered.', ['Logo', 'Hero']),
+      feature: g('One feature per detail view, e.g. sole flex or dial closure.', ['Reflective', 'Water', 'LED on']), accuracy: g('Brand mark count and shape, spelling, colour and silhouette match the product.', ['Brand mark', 'Colour']),
+      styling: g('Tuck and layer as in the styling guide. Clean hems, socks visible.', ['Sport', 'Sportswear', 'Originals']), pair: g('Pair with neutral basics. No competitor brands in shot.', ['Top + bottom', 'Shoes']), multi: g('Outfits of several people never clash in colour or brand.', ['Two people', 'Group']),
+      pose: g('Relaxed, natural stance. Hands visible, no crossed arms.', ['Stance', 'Walking']), movement: g('One gesture, then settle. Calm breathing.', ['Gesture']), expr: g('Natural expression, gaze slightly off camera.', ['Expression', 'Gaze']),
+      hair: g('Natural hair and make-up. Hair kept clear of the product.', ['Hair', 'Make-up']), groom: g('Minimal jewellery. Natural marks kept.', ['Nails', 'Jewellery']), model: g('Mixed casting. Natural hair and make-up.', ['Casting', 'Styling', 'Pose']), identity: g('Same person as the references. Skin tone and build kept.', ['Reference', 'Result']),
+      bg: g('Seamless light grey, no readable signs.', ['Background', 'Avoid']), props: g('Third-party props only without text, never covering the hero.', ['Allowed', 'Avoid']), fx: g('No effects unless a narrower guideline asks for them.', ['Dry']), scenesel: g('Studio or approved outdoor locations only.', ['Studio', 'Street']), propsel: g('Allowed props: ball, bench, cones.', ['Ball', 'Bench', 'Cones']) },
+    'biz:Football': { shot: g('Front packshot first, then 3/4, side and detail.', ['Front', '3/4', 'Side']), model: g('Athletic, player-like build. Mixed casting.', ['Casting', 'Styling', 'Pose']), comp: g('Product fills 80% of the frame. Ball allowed as a prop.', ['Framing', 'With ball', 'Crop']), pair: g('Boots with matching socks and shin guards from the same season.', ['Boots + socks', 'Full kit']) },
+    'biz:Predator': { shot: g('Sole plate first (the hero feature), then front and 3/4.', ['Sole plate', 'Front', '3/4']), light: g('Hard spot from the side. Dark grey background allowed.', ['Set-up', 'Shadow', 'Result']), pose: g('Strike pose, weight on the standing leg.', ['Strike', 'Standing leg']), pair: g('Pair with Predator gloves when hands are in shot.', ['Boots + gloves', 'Full look']) },
+    'biz:F50': { light: g('Daylight plus a rim light for the speed cage texture.', ['Set-up', 'Rim', 'Result']) },
+    'prod:Firm-ground': { shot: g('Side first, then front, back and sole plate.', ['Side', 'Front', 'Sole plate']), comp: g('Boot tilted 15°, studs visible, on grass edge.', ['Tilt', 'Studs', 'Grass edge']) },
+    'prod:Jersey': { shot: g('Front, back with name and number, crest detail.', ['Front', 'Back', 'Crest']), pose: g('Arms slightly away from the body, print visible.', ['Front pose', 'Back pose']), pair: g('Always with the shorts and socks of the same kit.', ['Full kit', 'Socks']) },
+    'con:Kids': { pose: g('Playful, natural movement. No strike or tackle poses.', ['Play', 'Run']) },
+    'tech:Gore-Tex': { light: g('Overcast and wet. Rain must be visible in the light.', ['Set-up', 'Rain']), fx: g('Rain must be visible. Water drops on the upper, puddle allowed.', ['Rain set', 'Drops']) },
+    'tech:Reflective': { light: g('Add one dark shot with flash so the reflective parts light up.', ['Daylight', 'Flash', 'Result']) },
+    'mkt:Japan': { model: g('Local casting where possible. Talent approved by the Japan market team.', ['Casting', 'Approval']) }
+  };
+  /* Topic icons: Christopher's line icons (24px, stroke). */
+  const IP = { brand: 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z', setcons: 'M12 3l9 5-9 5-9-5z M3 13l9 5 9-5', genai: 'M12 3v4 M12 17v4 M3 12h4 M17 12h4 M6.5 6.5L9 9 M15 15l2.5 2.5 M17.5 6.5L15 9 M9 15l-2.5 2.5', comp: 'M4 4h16v16H4z M4 10h16 M4 14h16 M10 4v16 M14 4v16',
+    light: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M12 2v2 M12 20v2 M2 12h2 M20 12h2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M19.1 4.9l-1.4 1.4 M6.3 17.7l-1.4 1.4', mood: 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-.8-.5-1.2-.5-2 0-.8.7-1.5 1.5-1.5H17a4 4 0 0 0 4-4c0-5-4-9-9-9z', post: 'M4 20l10-10 M14 10l3-3 3 3-3 3z M6 4v3 M4.5 5.5h3', people: 'M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 1 0 0 7z M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5 M16 4.5a3.5 3.5 0 0 1 0 6.5',
+    motion: 'M3 6h12v12H3z M15 10l6-3v10l-6-3', shot: 'M3 7h4l2-2h6l2 2h4v12H3z M12 10a3 3 0 1 0 0 6a3 3 0 1 0 0-6z', setrules: 'M9 6h11 M9 12h11 M9 18h11 M4 6l1 1 2-2 M4 12l1 1 2-2 M4 18l1 1 2-2', outcheck: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',
+    treat: 'M3 17V9h4l2 3 4 1 6 2a2 2 0 0 1 2 2v1H3z', fit: 'M8 3L3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c0 2-1.8 3-4 3S8 5 8 3z', brandvis: 'M3 12V4h8l10 10-8 8z M7.5 7.5h.01', feature: 'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z M21 21l-5-5 M11 8v6 M8 11h6', accuracy: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M8 12l3 3 5-6',
+    styling: 'M10 5a2 2 0 1 1 2 2v1 M12 8L3 15h18z', pair: 'M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1 M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1', multi: 'M7 4a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z M17 4a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z M3 20v-5a4 4 0 0 1 8 0v5 M13 20v-5a4 4 0 0 1 8 0v5',
+    pose: 'M12 3a2 2 0 1 0 0 4a2 2 0 1 0 0-4z M6 10l6-1 6 1 M12 9v6 M12 15l-3 6 M12 15l3 6', movement: 'M14 3a2 2 0 1 0 0 4a2 2 0 1 0 0-4z M6 12l3-3 4 1 2 3 3 1 M9 21l3-5-2-3', expr: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M8.5 14.5c1 1 2.2 1.5 3.5 1.5s2.5-.5 3.5-1.5 M9 9.5h.01 M15 9.5h.01', hair: 'M6 3.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z M6 15.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z M8 7.5L20 18 M8 16.5L20 6',
+    groom: 'M6 3h12l3 6-9 12L3 9z M3 9h18', model: 'M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M4 21c.8-4 4-6 8-6s7.2 2 8 6', identity: 'M3 5h18v14H3z M8 9a2 2 0 1 0 0 4a2 2 0 1 0 0-4z M14 10h4 M14 14h4', bg: 'M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6',
+    props: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7l4 3-1.5 4.5h-5L8 10z', fx: 'M7 15a4 4 0 0 1-.5-8A6 6 0 0 1 18 8a3.5 3.5 0 0 1 0 7z M8 18l-1 2 M12 18l-1 2 M16 18l-1 2', scenesel: 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z M12 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z', propsel: 'M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5L12 12l8-4.5 M12 12v9' };
+  return { CONTENT, MARKET, PROD, BIZ, TECH, TYPES, SUBJECTS, TOPICS, PIC, G, IP };
+})();
+const CVS = { cProd: [], cBiz: [], cMkt: [], cSeason: null, cMethod: null, cContent: [], cTech: [], cGen: null, cAge: null, cFit: null, cTypes: [], cSubj: [], cOpen: {}, cQ: {}, cRow: {}, cFold: {}, cDraft: {} };
+const cv = (S, k) => S[k] === undefined ? CVS[k] : S[k];
+const TIcon = ({ t }) => h('span', { className: 'cv-ic cv-' + t.grp, title: { cg: 'Creative guideline', dc: 'Decision', va: 'Validation' }[t.grp] },
+  h('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('path', { d: CV.IP[t.id] || '' })));
+const UPARR = h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('path', { d: 'M7 17L17 7 M9 7h8v8' }));
+
+/* The scope chain: broad -> narrow, the later one wins. Market comes last. */
+function cvChain(S) {
+  const prod = cv(S, 'cProd'), biz = cv(S, 'cBiz'), tech = cv(S, 'cTech'), mkt = cv(S, 'cMkt');
+  const ch = [{ id: 'ecom', label: 'All e-com', kind: 'root' }];
+  if (prod[0]) ch.push({ id: 'prod:' + prod[0], label: prod[0], kind: 'division' });
+  biz.forEach((b, i) => ch.push({ id: 'biz:' + b, label: b, kind: ['bu', 'sport', 'pillar', 'sl'][i] }));
+  if (prod[1]) ch.push({ id: 'prod:' + prod[1], label: prod[1], kind: 'group' });
+  if (prod[2]) ch.push({ id: 'prod:' + prod[2], label: prod[2], kind: 'type' });
+  [cv(S, 'cGen'), cv(S, 'cAge'), cv(S, 'cFit')].filter(Boolean).forEach(c => ch.push({ id: 'con:' + c, label: c, kind: 'consumer' }));
+  CV.TECH.filter(t => tech.includes(t)).forEach(t => ch.push({ id: 'tech:' + t, label: t, kind: 'tech' }));
+  if (mkt.length) ch.push({ id: 'mkt:' + mkt[mkt.length - 1], label: mkt[mkt.length - 1], kind: 'market' });
+  return ch;
+}
+/* One topic: which level's guideline wins here, which ones it overrules, and where it is locked. */
+function cvResolve(S, t, chain) {
+  let win = null, lockedAt = null; const beaten = [], steps = [];
+  chain.forEach(c => {
+    const gg = CV.G[c.id] && CV.G[c.id][t.id];
+    if (!gg) { steps.push({ c, st: 'none' }); return; }
+    if (lockedAt) { steps.push({ c, st: 'blocked' }); return; }
+    if (win) { beaten.push(win.c.label); steps.forEach(s => { if (s.st === 'win') s.st = 'over'; }); }
+    win = { c, g: gg }; steps.push({ c, st: 'win' });
+    if (gg.locked) lockedAt = c;
+  });
+  const scope = chain.filter(c => c.kind !== 'market'), here = scope[scope.length - 1];
+  const draft = !!cv(S, 'cDraft')[here.id + '|' + t.id] && !lockedAt;
+  const st = lockedAt ? 'lock' : draft ? 'draft' : win.c.kind === 'market' ? 'mkt' : win.c.id === here.id ? 'own' : 'inh';
+  return { t, win, beaten, steps, here, st, draft, locked: !!lockedAt };
+}
+const cvSrc = (x) => {
+  const w = x.win.c.label, here = x.here.label;
+  return {
+    lock: ['Locked', w, 'Applies to everything below. No one can change it.'],
+    own: ['Own', w, x.here.kind === 'root' ? 'The base guideline for all of e-com.' : 'Written for ' + here + '.'],
+    inh: ['Inherited', w, 'No ' + here + ' version, so ' + w + ' applies.'],
+    mkt: ['Market', w, 'Adapted for ' + w + '. Replaces the global one there.'],
+    draft: ['Draft', here, 'Draft for ' + here + '. Not published yet.']
+  }[x.st];
+};
+const SrcPill = ({ x, sub }) => {
+  const [kind, label, tip] = cvSrc(x);
+  const path = x.steps.filter(s => s.st !== 'none').map(s => s.c.label).join(' › ');
+  return h('span', { className: 'cv-src' },
+    h(A.Tooltip, { content: tip + (path ? ' Order: ' + path + '.' : ''), position: 'bottom' },
+      h('span', { className: 'cv-pill cv-p-' + x.st, tabIndex: 0 }, x.st === 'lock' ? LOCK(14) : x.st === 'inh' ? UPARR : h('i', { 'aria-hidden': true }), h('span', null, label))),
+    sub === false ? null : h('span', { className: 'cv-sub' }, kind === 'Own' ? (x.here.kind === 'root' ? 'Base guideline' : 'Own') : kind));
+};
+
+/* ---------- panel ---------- */
+function CvTree({ tree, path, onSet, q }) {
+  const flat = (ns, pre, out) => { ns.forEach(n => { const p = pre.concat([n.label]); out.push(p); if (n.kids) flat(n.kids, p, out); }); return out; };
+  if (q) {
+    const hits = flat(tree, [], []).filter(p => p[p.length - 1].toLowerCase().includes(q)).slice(0, 30);
+    if (!hits.length) return h('div', { className: 'cv-none' }, 'No matches');
+    return h('div', { role: 'list' }, hits.map(p => h('button', { key: p.join('/'), type: 'button', className: 'vf-ti cv-hit', 'aria-current': JSON.stringify(p) === JSON.stringify(path) ? 'true' : 'false', onClick: () => onSet(p) },
+      h('span', null, p.slice(0, -1).map(x => h('span', { key: x, className: 'cv-hp' }, x + ' › ')), h('b', null, p[p.length - 1])))));
+  }
+  const rows = [];
+  const walk = (ns, d) => ns.forEach(n => {
+    const inPath = path[d] === n.label, sel = inPath && path.length === d + 1;
+    rows.push(h('button', { key: d + n.label, type: 'button', className: 'vf-ti cv-d' + d + (sel ? ' cv-sel' : inPath ? ' cv-path' : ''), 'aria-pressed': sel, 'aria-expanded': n.kids ? inPath : undefined,
+      onClick: () => onSet(sel ? path.slice(0, d) : path.slice(0, d).concat([n.label])) }, n.kids ? CHV(inPath) : h('span', { className: 'cv-sp' }), h('span', null, n.label)));
+    if (inPath && n.kids) walk(n.kids, d + 1);
+  });
+  walk(tree, 0);
+  return h('div', { role: 'tree' }, rows);
+}
+function CPanel({ S, set }) {
+  const open = cv(S, 'cOpen'), Q = cv(S, 'cQ');
+  const tog = k => set({ cOpen: Object.assign({}, open, { [k]: !open[k] }) });
+  const last = (p, d) => p.length ? p[p.length - 1] : d;
+  const many = (a) => !a.length ? 'All' : a.length > 2 ? a[0] + ' +' + (a.length - 1) : a.join(', ');
+  const ctl = (k, label, value, clear, body, search) => {
+    const isOpen = !!open[k], q = (Q[k] || '').trim().toLowerCase();
+    return h('div', { key: k, className: 'cv-ctl' + (isOpen ? ' cv-open' : '') },
+      h('button', { type: 'button', className: 'cv-row', 'aria-expanded': isOpen, onClick: () => tog(k) },
+        h('span', { className: 'cv-rl' }, label), h('span', { className: 'cv-rv' + (value === 'All' ? '' : ' cv-set') }, value), CHV(isOpen)),
+      isOpen ? h('div', { className: 'cv-body' },
+        search ? h('div', { className: 'cv-sch' }, SRCH(Q[k] || '', 'Search ' + label.toLowerCase(), v => set({ cQ: Object.assign({}, Q, { [k]: v }) }), 'Search ' + label.toLowerCase())) : null,
+        body(q),
+        clear ? h('button', { type: 'button', className: 'vf-clr1 cv-clr', onClick: clear }, 'Clear') : null) : null);
+  };
+  const chipsOne = (k, vals) => q => h(VChips, { items: vals.filter(v => !q || v.toLowerCase().includes(q)), cur: cv(S, k), onPick: v => set({ [k]: cv(S, k) === v ? null : v }) });
+  const chipsMany = (k, vals, lab) => q => h('div', { className: 'vf-chips' }, vals.filter(v => !q || (lab ? lab(v) : v).toLowerCase().includes(q)).map(v => {
+    const cur = cv(S, k), on = cur.includes(v);
+    return h('button', { key: v, type: 'button', className: 'vf-c' + (on ? ' vf-on' : ''), 'aria-pressed': on, onClick: () => set({ [k]: on ? cur.filter(x => x !== v) : cur.concat([v]) }) }, lab ? lab(v) : v);
+  }));
+  const tree = (k, data) => q => h(CvTree, { tree: data, path: cv(S, k), q, onSet: p => set({ [k]: p, cQ: Object.assign({}, Q, { [k]: '' }) }) });
+  const prod = cv(S, 'cProd'), biz = cv(S, 'cBiz'), mkt = cv(S, 'cMkt'), con = cv(S, 'cContent'), tech = cv(S, 'cTech'), types = cv(S, 'cTypes'), subj = cv(S, 'cSubj');
+  const cons = [cv(S, 'cGen'), cv(S, 'cAge'), cv(S, 'cFit')].filter(Boolean);
+  const tyL = v => CV.TYPES.find(x => x[0] === v)[1];
+  const filt = [
+    ctl('types', 'Type', types.length ? types.map(tyL).join(', ') : 'All', types.length ? () => set({ cTypes: [] }) : null, chipsMany('cTypes', CV.TYPES.map(x => x[0]), tyL)),
+    ctl('subj', 'Subject', many(subj), subj.length ? () => set({ cSubj: [] }) : null, chipsMany('cSubj', CV.SUBJECTS))];
+  const scope = [
+    ctl('prod', 'Product', last(prod, 'All'), prod.length ? () => set({ cProd: [] }) : null, tree('cProd', CV.PROD), true),
+    ctl('biz', 'Business unit', last(biz, 'All'), biz.length ? () => set({ cBiz: [] }) : null, tree('cBiz', CV.BIZ), true),
+    ctl('mkt', 'Market', last(mkt, 'All'), mkt.length ? () => set({ cMkt: [] }) : null, tree('cMkt', CV.MARKET), true),
+    ctl('season', 'Season', cv(S, 'cSeason') || 'All', cv(S, 'cSeason') ? () => set({ cSeason: null }) : null, chipsOne('cSeason', ['SS27', 'FW27'])),
+    ctl('cons', 'Consumer', cons.join(' · ') || 'All', cons.length ? () => set({ cGen: null, cAge: null, cFit: null }) : null, () => h(F, null,
+      h('div', { className: 'vf-tm vf-sl' }, 'Gender'), h(VChips, { items: ['Women', 'Men', 'Unisex'], cur: cv(S, 'cGen'), onPick: v => set({ cGen: cv(S, 'cGen') === v ? null : v }) }),
+      h('div', { className: 'vf-tm vf-sl' }, 'Age group'), h(VChips, { items: ['Adult', 'Teen', 'Junior', 'Kids', 'Infant'], cur: cv(S, 'cAge'), onPick: v => set({ cAge: cv(S, 'cAge') === v ? null : v }) }),
+      h('div', { className: 'vf-tm vf-sl' }, 'Fit and wearer'), h(VChips, { items: ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive'], cur: cv(S, 'cFit'), onPick: v => set({ cFit: cv(S, 'cFit') === v ? null : v }) }))),
+    ctl('cont', 'Content', con.length ? con.slice(-2).join(' · ') : 'All', con.length ? () => set({ cContent: [] }) : null, tree('cContent', CV.CONTENT)),
+    ctl('tech', 'Technology', many(tech), tech.length ? () => set({ cTech: [] }) : null, chipsMany('cTech', CV.TECH)),
+    ctl('meth', 'Production', cv(S, 'cMethod') || 'All', cv(S, 'cMethod') ? () => set({ cMethod: null }) : null, chipsOne('cMethod', ['Studio shoot', 'GenAI', 'CGI/3D']))];
+  const anyScope = prod.length || biz.length || mkt.length || cv(S, 'cSeason') || cons.length || con.length || tech.length || cv(S, 'cMethod');
+  return h('aside', { className: 'pt-panel vf-panel cv-panel', 'aria-label': 'Narrow down guidelines' },
+    h('div', { className: 'cv-gh' }, h('span', null, 'Filter'), h(Info, { tip: 'Hides guidelines by type or subject.' }), types.length || subj.length ? h('button', { type: 'button', className: 'vf-clr1', onClick: () => set({ cTypes: [], cSubj: [] }) }, 'Clear') : null), filt,
+    h('div', { className: 'cv-gh cv-gh2' }, h('span', null, 'Scope'), h(Info, { tip: 'Changes which guideline applies and where it comes from. It never hides a topic.' }), anyScope ? h('button', { type: 'button', className: 'vf-clr1', onClick: () => set({ cProd: [], cBiz: [], cMkt: [], cSeason: null, cGen: null, cAge: null, cFit: null, cContent: [], cTech: [], cMethod: null }) }, 'Clear') : null), scope);
+}
+
+/* ---------- list ---------- */
+function CList({ S, go, set }) {
+  const chain = cvChain(S), rows0 = CV.TOPICS.map(t => cvResolve(S, t, chain));
+  const con = cv(S, 'cContent'), meth = cv(S, 'cMethod'), types = cv(S, 'cTypes'), subj = cv(S, 'cSubj'), openR = cv(S, 'cRow'), fold = cv(S, 'cFold');
+  const vis = rows0.filter(x => (x.t.when !== 'video' || con[1] === 'Video') && (x.t.when !== 'genai' || !meth || meth === 'GenAI') && (!types.length || types.includes(x.t.grp)) && (!subj.length || subj.includes(x.t.subj)));
+  const scopeC = chain.filter(c => c.kind !== 'market'), here = scopeC[scopeC.length - 1];
+  const mk = cv(S, 'cMkt'), country = mk.length ? mk[mk.length - 1] : null;
+  const ORD = { cg: 0, dc: 1, va: 2 };
+  const varsOf = t => [['biz:', 'sales line', ['Predator', 'F50', 'Copa', 'Tiro']], ['prod:', 'product type', ['Firm-ground', 'Jersey']]].map(([pre, by, xs]) => [by, xs.filter(x => CV.G[pre + x] && CV.G[pre + x][t.id] && !chain.some(c => c.id === pre + x))]).filter(x => x[1].length);
+  const row = x => {
+    const t = x.t, isOpen = !!openR[t.id], vs = varsOf(t), canCustom = !x.locked && x.st === 'inh';
+    const tg = () => set({ cRow: Object.assign({}, openR, { [t.id]: !isOpen }) });
+    return h('div', { key: t.id, className: 'cv-item' + (isOpen ? ' cv-item-open' : '') },
+      h('div', { role: 'button', tabIndex: 0, className: 'v2t-h cv-h', 'aria-expanded': isOpen, onClick: tg, onKeyDown: e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tg(); } } },
+        h(TIcon, { t }), h('span', { className: 'vf-tt' }, h('b', null, t.label), h('span', { className: 'pt-meta' }, t.inc)),
+        h(SrcPill, { x }), h('span', { className: 'v2t-cv' }, CHV(isOpen))),
+      isOpen ? h('div', { className: 'cv-b' },
+        h('p', { className: 'cv-sum' }, x.win.g.sum),
+        h('div', { className: 'cv-thumbs' }, x.win.g.imgs.map((n, i) => { const k = (CV.PIC[t.id] || [])[i]; return h('figure', { key: i }, k ? h('img', { src: IMG(k), alt: n, onClick: () => openLb(IMG(k), n, (CV.PIC[t.id] || []).map((k, j) => ({ src: IMG(k), cap: x.win.g.imgs[j] || '' }))) }) : h(Ph), h('figcaption', null, n)); })),
+        x.beaten.length ? h('div', { className: 'cv-note' }, UPARR, 'Replaces ' + x.beaten.join(' and ') + ', which comes earlier in the order') : null,
+        vs.length && !x.locked ? h('div', { className: 'cv-note' }, h(A.Icon, { name: 'list', size: 14 }), 'Varies by ' + vs.map(v => v[0] + ': ' + v[1].join(', ')).join(' · ')) : null,
+        h('div', { className: 'cv-acts' },
+          h(A.Button, { size: 'small', variant: 'secondary', iconRight: 'chevron-right', onClick: () => go({ scr: 'cdetail', cg: t.id, ctab: 'guide' }) }, 'View full guideline'),
+          vs.length && !x.locked ? h(A.Button, { size: 'small', variant: 'tertiary', onClick: () => go({ scr: 'cdetail', cg: t.id, ctab: 'cmp' }) }, 'Compare variations') : null,
+          canCustom ? h(A.Button, { size: 'small', variant: 'tertiary', iconLeft: 'pencil', onClick: () => set({ cDraft: Object.assign({}, cv(S, 'cDraft'), { [here.id + '|' + t.id]: true }) }) }, 'Customise for ' + here.label) : null)) : null);
+  };
+  const groups = CV.SUBJECTS.map(sj => [sj, vis.filter(x => x.t.subj === sj).sort((a, b) => ORD[a.t.grp] - ORD[b.t.grp])]).filter(g => g[1].length);
+  const techWins = vis.filter(x => x.win.c.kind === 'tech' && !x.locked);
+  const cnt = k => vis.filter(x => x.st === k).length;
+  return h(Card, { title: 'Guidelines · ' + vis.length, tip: 'Every scope shows the same topics. Each topic shows the narrowest guideline that exists. Order, broad to narrow: All e-com, division, business unit, sport, pillar, sales line, product group, product type, consumer, technology, then market. The later one wins.' },
+    h('div', { className: 'cv-scope' }, h('span', { className: 'cv-k' }, 'Showing'), chain.map((c, i) => h(F, { key: c.id }, i ? h('span', { className: 'cv-sep', 'aria-hidden': true }, '›') : null, h('span', { className: i === chain.length - 1 ? 'cv-here' : '' }, c.label)))),
+    h('div', { className: 'cv-leg' },
+      h('span', { className: 'cv-lg' }, h('span', { className: 'cv-k' }, 'Type'), CV.TYPES.map(([k, l]) => h('span', { key: k, className: 'cv-li' }, h('i', { className: 'cv-dot cv-' + k }), l))),
+      h('span', { className: 'cv-lg' }, h('span', { className: 'cv-k' }, 'Comes from'), [['own', 'Own · ' + cnt('own')], ['inh', 'Inherited · ' + cnt('inh')], ['lock', 'Locked · ' + cnt('lock')]].concat(cnt('mkt') ? [['mkt', 'Market · ' + cnt('mkt')]] : []).map(([k, l]) => h('span', { key: k, className: 'cv-li' }, h('i', { className: 'cv-sw cv-p-' + k }), l)))),
+    country && !CV.G['mkt:' + country] ? h('div', { className: 'cv-ban' }, h(A.InlineMessage, { type: 'info' }, 'No local guidelines for ' + country + '. Global guidelines apply.')) : null,
+    cv(S, 'cSeason') === 'FW27' ? h('div', { className: 'cv-ban' }, h(A.InlineMessage, { type: 'info' }, 'FW27 starts as a copy of SS27. No FW27 changes yet.')) : null,
+    techWins.length ? h('div', { className: 'cv-ban' }, h(A.InlineMessage, { type: 'warning' }, techWins[0].win.c.label + ' replaces ' + techWins.map(x => x.t.label).join(', ') + '. Technology comes late in the order, so it wins.')) : null,
+    vis.length ? null : EmptyNote('No topics match these filters.'),
+    h('div', { className: 'cv-colh' }, h('span'), h('span', null, 'Topic'), h('span', null, 'Comes from'), h('span')),
+    groups.map(([sj, xs]) => {
+      const shut = !!fold[sj];
+      return h('section', { key: sj, className: 'v2-sec cv-sec' },
+        h('button', { type: 'button', className: 'vf-sjh cv-gb', 'aria-expanded': !shut, onClick: () => set({ cFold: Object.assign({}, fold, { [sj]: !shut }) }) }, h('span', null, sj), h('span', { className: 'vf-n' }, xs.length), h('span', { className: 'cv-gch' }, CHV(!shut))),
+        shut ? null : xs.map(row));
+    }));
+}
+
+/* ---------- detail ---------- */
+function CDetail({ S, go, set }) {
+  const t = CV.TOPICS.find(x => x.id === S.cg) || CV.TOPICS[3], chain = cvChain(S), x = cvResolve(S, t, chain);
+  const tab = S.ctab || 'guide';
+  const pics = CV.PIC[t.id] || [];
+  const covers = t.inc.split(/[;:]/).map(s => s.trim()).filter(Boolean);
+  const stack = h(Card, { title: 'Where it comes from', tip: 'The levels in your scope, broad to narrow. The last guideline wins, unless a level above locks it.' },
+    h('ol', { className: 'cv-stack' }, x.steps.map((s, i) => h('li', { key: s.c.id, className: 'cv-st cv-st-' + s.st },
+      h('span', { className: 'cv-n' }, i + 1),
+      h('span', { className: 'cv-stt' }, h('b', null, s.c.label), h('span', { className: 'pt-meta' }, { win: x.locked ? 'Locked here. Applies to everything below' : 'This guideline applies', over: 'Has one, replaced by a narrower level', none: 'No guideline for ' + t.label.toLowerCase(), blocked: 'Can\u2019t change it: locked above' }[s.st]))))),
+    x.locked || x.st === 'own' ? null : h('div', { style: { marginTop: 16 } }, h(A.Button, { size: 'small', variant: 'secondary', iconLeft: 'pencil', onClick: () => set({ cDraft: Object.assign({}, cv(S, 'cDraft'), { [x.here.id + '|' + t.id]: true }) }) }, 'Customise for ' + x.here.label)));
+  const guide = h('div', { className: 'cv-dgrid' },
+    h('div', { className: 'cv-dcol' },
+      h(Card, { title: 'Guideline' },
+        h('p', { className: 'cv-lead' }, x.win.g.sum),
+        h('div', { className: 'cv-refs' }, x.win.g.imgs.map((n, i) => h('figure', { key: i }, pics[i] ? h('img', { src: IMG(pics[i]), alt: n, onClick: () => openLb(IMG(pics[i]), n, pics.map((k, j) => ({ src: IMG(k), cap: x.win.g.imgs[j] || '' }))) }) : h(Ph, { size: 24 }), h('figcaption', null, n))))),
+      h(Card, { title: 'What it covers' }, h('ul', { className: 'cv-cov' }, covers.map(c => h('li', { key: c }, c.charAt(0).toUpperCase() + c.slice(1)))))),
+    h('div', { className: 'cv-dcol' }, stack,
+      h(Card, { title: 'Details' }, h('dl', { className: 'cv-kv' }, [['Type', { cg: 'Creative guideline', dc: 'Decision', va: 'Validation' }[t.grp]], ['Subject', t.subj], ['Status', x.draft ? 'Draft' : 'Published'], ['Owner', x.win.c.kind === 'root' ? 'Brand e-com team' : x.win.c.label + ' digital owner']].map(([k, v]) => h(F, { key: k }, h('dt', null, k), h('dd', null, v)))))));
+  /* Compare: the default and every variation that exists for this topic, side by side. */
+  const dims = [['sl', 'Sales line', 'biz:', ['Predator', 'F50', 'Copa', 'Tiro']], ['pt', 'Product type', 'prod:', ['Firm-ground', 'Jersey']], ['tech', 'Technology', 'tech:', CV.TECH], ['age', 'Age group', 'con:', ['Kids']]];
+  const dim = dims.find(d => d[0] === (S.cdim || 'sl'));
+  const base = x.steps.filter(s => s.st !== 'none').slice(-1)[0];
+  const vrows = dim[3].map(v => [v, CV.G[dim[2] + v] && CV.G[dim[2] + v][t.id]]);
+  const cmp = h(Card, { title: 'Compare variations', right: h('div', { className: 'cv-dimsel' }, h(A.Select, { size: 'small', 'aria-label': 'Compare by', value: dim[0], onChange: v => set({ cdim: v }), options: dims.map(d => ({ value: d[0], label: 'By ' + d[1].toLowerCase() })) })) },
+    x.locked ? h(A.InlineMessage, { type: 'info' }, 'Locked at ' + x.win.c.label + '. No variations are allowed.') :
+    h('div', { className: 'cv-cmp', role: 'table' },
+      h('div', { className: 'cv-cr cv-ch', role: 'row' }, h('span', { role: 'columnheader' }, dim[1]), h('span', { role: 'columnheader' }, 'Guideline'), h('span', { role: 'columnheader' }, 'Images')),
+      h('div', { className: 'cv-cr cv-def', role: 'row' }, h('span', { role: 'rowheader' }, h('b', null, 'Default'), h('span', { className: 'pt-meta' }, 'from ' + base.c.label)), h('span', null, x.win.g.sum), h('span', { className: 'cv-mini' }, pics.slice(0, 3).map(k => h('img', { key: k, src: IMG(k), alt: '' })))),
+      vrows.map(([v, gg]) => h('div', { key: v, className: 'cv-cr' + (gg ? '' : ' cv-cr-none'), role: 'row' }, h('span', { role: 'rowheader' }, h('b', null, v), gg ? h('span', { className: 'vx-tag' }, 'Replaces default') : null),
+        h('span', null, gg ? gg.sum : 'Uses the default'), h('span', { className: 'cv-mini' }, gg ? gg.imgs.slice(0, 3).map((n, i) => h('span', { key: i, className: 'cv-mph', title: n }, h(A.Icon, { name: 'image', size: 16 }))) : null)))));
+  return h(F, null,
+    h('div', { className: 'cv-dhead' }, h(TIcon, { t }), h('div', { className: 'vf-tt' }, h('span', { className: 'pt-meta' }, t.subj + ' · ' + { cg: 'Creative guideline', dc: 'Decision', va: 'Validation' }[t.grp]), h('span', { className: 'cv-dsc' }, h(SrcPill, { x }), h('span', { className: 'pt-meta' }, cvSrc(x)[2])))),
+    h(A.Tabs, { size: 'small', tabs: [{ label: 'Guideline', value: 'guide' }, { label: 'Compare variations', value: 'cmp' }], value: tab, onChange: v => set({ ctab: v }) }),
+    tab === 'cmp' ? cmp : guide);
+}
+const CV_CSS = '.vf-fs{padding:8px 0 16px;border-bottom:1px solid var(--gray-200);margin-bottom:8px}.vf-fs .vf-srch{width:100%}.vf-fsr{display:flex;flex-direction:column;margin-top:8px}.vf-fsr .vf-op{width:100%}.cv-h .vf-tt{display:flex;flex-direction:column;gap:2px;min-width:0}.cv-h .vf-tt b{font-size:15px;line-height:20px;font-weight:600}.cv-gb{display:flex!important;align-items:center;gap:12px}.cv-gb .vf-n{margin-left:0}.vf-ti.cv-d0,.vf-ti.cv-d1,.vf-ti.cv-d2,.vf-ti.cv-d3{width:100%;box-sizing:border-box}.cv-dimsel{width:200px}.cv-dimsel .aui-field,.cv-dimsel .aui-select-trigger{width:100%;min-width:0;box-sizing:border-box}.cv-dhead .vf-tt{display:flex;flex-direction:column}' + '.cv-panel{padding-top:8px}.cv-gh{display:flex;align-items:center;gap:8px;padding:16px 0 8px;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-900)}.cv-gh .vf-clr1{margin-left:auto}.cv-gh2{margin-top:16px;border-top:1px solid var(--gray-200);padding-top:24px}'
+ + '.cv-ctl{border-bottom:1px solid var(--gray-100)}.cv-row{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 4px;cursor:pointer}.cv-row:hover{background:var(--gray-bg)}.cv-row:focus-visible{box-shadow:var(--focus-ring)}'
+ + '.cv-rl{flex:1;font-size:15px;font-weight:600;color:var(--black)}.cv-rv{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--gray-600)}.cv-rv.cv-set{color:var(--blue-700);font-weight:600}'
+ + '.cv-body{padding:0 0 16px}.cv-sch{padding:4px 0 8px}.cv-clr{display:block;margin-top:8px}.cv-none{padding:8px 12px;font-size:14px;color:var(--gray-600)}'
+ + '.vf-ti.cv-d0{padding-left:4px}.vf-ti.cv-d1{padding-left:24px}.vf-ti.cv-d2{padding-left:44px}.vf-ti.cv-d3{padding-left:64px}.cv-sp{width:16px;flex:none}.vf-ti.cv-path{color:var(--black);font-weight:600}.vf-ti.cv-sel{background:var(--blue-100);color:var(--blue-900);font-weight:600;box-shadow:inset 2px 0 0 var(--blue-500)}.vf-ti.cv-hit{width:100%;padding-left:8px}.cv-hp{color:var(--gray-600)}'
+ + '.cv-ic{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--black)}.cv-ic.cv-cg,.cv-dot.cv-cg{background:var(--blue-100)}.cv-ic.cv-dc,.cv-dot.cv-dc{background:var(--yellow-100)}.cv-ic.cv-va,.cv-dot.cv-va{background:var(--green-100)}'
+ + '.cv-dot{width:12px;height:12px;border-radius:50%;display:inline-block}.cv-dot.cv-cg{box-shadow:inset 0 0 0 1px var(--blue-300)}.cv-dot.cv-dc{box-shadow:inset 0 0 0 1px var(--yellow-700)}.cv-dot.cv-va{box-shadow:inset 0 0 0 1px var(--green-700)}'
+ + '.cv-scope{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--gray-700);margin-top:-8px}.cv-here{color:var(--black);font-weight:700}.cv-sep{color:var(--gray-400)}.cv-k{font-size:13px;color:var(--gray-600);margin-right:4px}'
+ + '.cv-leg{display:flex;flex-wrap:wrap;gap:8px 32px;margin:16px 0 8px;font-size:13px;color:var(--gray-700)}.cv-lg{display:flex;align-items:center;flex-wrap:wrap;gap:16px}.cv-li{display:inline-flex;align-items:center;gap:6px}.cv-sw{width:20px;height:12px;border-radius:12px;display:inline-block}'
+ + '.cv-ban{margin:8px 0}.cv-colh{display:grid;grid-template-columns:40px minmax(0,1fr) 220px 24px;gap:16px;padding:24px 8px 8px;font-size:12px;line-height:16px;color:var(--gray-600)}'
+ + '.v2t-h.cv-h{grid-template-columns:40px minmax(0,1fr) 220px 24px!important}.cv-item-open{background:var(--gray-bg)}.cv-item-open .v2t-h{border-bottom:0}'
+ + '.cv-src{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}.cv-sub{font-size:12px;line-height:16px;color:var(--gray-600)}'
+ + '.cv-pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:24px;font-size:13px;font-weight:600;white-space:nowrap;max-width:100%;cursor:default}.cv-pill:focus-visible{box-shadow:var(--focus-ring);outline:0}.cv-pill i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}'
+ + '.cv-p-own{background:var(--blue-100);color:var(--blue-900)}.cv-p-inh{background:#fff;color:var(--gray-700);box-shadow:inset 0 0 0 1px var(--gray-300)}.cv-p-lock{background:var(--black);color:#fff}.cv-p-mkt{background:var(--green-100);color:var(--green-900)}.cv-p-draft{background:var(--yellow-100);color:var(--yellow-900)}'
+ + '.cv-sw.cv-p-own{background:var(--blue-200)}.cv-sw.cv-p-lock{background:var(--black)}'
+ + '.cv-b{padding:0 48px 24px 64px;border-bottom:1px solid var(--gray-100);display:flex;flex-direction:column;gap:16px}.cv-sum{margin:0;font-size:15px;line-height:22px;color:var(--gray-900)}'
+ + '.cv-thumbs{display:flex;gap:12px;flex-wrap:wrap}.cv-thumbs figure,.cv-refs figure{margin:0;display:flex;flex-direction:column;gap:6px}.cv-thumbs img,.cv-thumbs .pt-ph{width:120px;height:120px;object-fit:cover;background:var(--gray-100);cursor:zoom-in}.cv-thumbs figcaption,.cv-refs figcaption{font-size:12px;color:var(--gray-600)}'
+ + '.cv-note{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gray-700)}.cv-acts{display:flex;gap:8px;flex-wrap:wrap}'
+ + '.cv-gb{all:unset;box-sizing:border-box;width:100%;cursor:pointer;margin-top:32px}.cv-gb:focus-visible{box-shadow:var(--focus-ring)}.cv-gch{margin-left:auto;display:flex;color:var(--gray-700)}.cv-gch .vf-chv{transform:rotate(-90deg)}.cv-gch .vf-chv.vf-dn{transform:rotate(90deg)}'
+ + '.cv-dhead{display:flex;align-items:center;gap:16px}.cv-dsc{display:flex;align-items:center;gap:12px;margin-top:6px}.cv-dsc .cv-src{flex-direction:row;align-items:center}.cv-dsc .cv-sub{display:none}'
+ + '.cv-dgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start}.cv-dcol{display:flex;flex-direction:column;gap:32px;min-width:0}.cv-lead{margin:0 0 24px;font-size:16px;line-height:24px}'
+ + '.cv-refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}.cv-refs img,.cv-refs .pt-ph{width:100%;aspect-ratio:1;object-fit:cover;background:var(--gray-100);cursor:zoom-in}.cv-cov{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:22px}'
+ + '.cv-kv{display:grid;grid-template-columns:96px 1fr;gap:12px 16px;margin:0;font-size:14px}.cv-kv dt{color:var(--gray-600)}.cv-kv dd{margin:0}'
+ + '.cv-stack{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.cv-st{position:relative;display:flex;gap:12px;padding-bottom:20px}.cv-st:not(:last-child)::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--gray-200)}'
+ + '.cv-n{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:var(--gray-100);color:var(--gray-600)}.cv-st-win .cv-n{background:var(--black);color:#fff}.cv-st-over .cv-n{background:#fff;box-shadow:inset 0 0 0 1px var(--gray-400);color:var(--gray-700)}'
+ + '.cv-stt{display:flex;flex-direction:column;gap:2px;padding-top:4px}.cv-st-none b,.cv-st-blocked b{color:var(--gray-600);font-weight:500}'
+ + '.cv-cmp{display:flex;flex-direction:column}.cv-cr{display:grid;grid-template-columns:200px minmax(0,1fr) 220px;gap:16px;padding:16px 8px;border-bottom:1px solid var(--gray-100);align-items:start;font-size:14px;line-height:20px}.cv-cr>span:first-child{display:flex;flex-direction:column;gap:4px;align-items:flex-start}'
+ + '.cv-ch{font-size:12px;color:var(--gray-600);padding-top:0}.cv-def{background:var(--gray-bg)}.cv-cr-none{color:var(--gray-600)}.cv-mini{display:flex;gap:8px}.cv-mini img,.cv-mph{width:64px;height:64px;object-fit:cover;background:var(--gray-100);display:flex;align-items:center;justify-content:center;color:var(--gray-500)}'
+ + '@media (max-width:1250px){.cv-dgrid{grid-template-columns:1fr}.v2t-h.cv-h,.cv-colh{grid-template-columns:40px minmax(0,1fr) 180px 24px!important}}';
+
+(() => { const st = document.createElement('style'); st.textContent = CV_CSS; document.head.appendChild(st); })();
+
 function App() {
   const hash = location.hash.slice(1);
   const FIXED = +window.PT_VARIANT || 0;
@@ -308,14 +606,14 @@ function App() {
   const go = p => { hist.current.push(S); setS(clean(Object.assign({}, S, p, { note: null }), null)); window.scrollTo(0, 0); };
   const set = p => setS(clean(Object.assign({}, S, p), S));
   const back = () => { const p = hist.current.pop(); if (p) setS(p); };
-  const onG = ['guides', 'level', 'shot', 'detail', 'shotov'].includes(S.scr);
+  const onG = ['guides', 'level', 'shot', 'detail', 'shotov', 'cdetail'].includes(S.scr);
   /* Each screen gets its own URL so Maze can track click paths. Only on the hosted build (window.PT_URLS). */
   React.useEffect(() => {
     if (!window.PT_URLS) return;
     const slug = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const key = [S.scr, S.scr === 'detail' ? S.g : '', slug(S.pt), slug(S.cat), S.ct || '', S.scr === 'shot' ? S.view : ''].filter(Boolean).join('/');
+    const key = [S.scr, S.scr === 'detail' ? S.g : S.scr === 'cdetail' ? S.cg : '', slug(S.pt), slug(S.cat), S.ct || '', S.scr === 'shot' ? S.view : ''].filter(Boolean).join('/');
     try { history.replaceState(null, '', location.pathname + '?s=' + key); } catch (e) {}
-  }, [S.scr, S.pt, S.cat, S.ct, S.view, S.g]);
+  }, [S.scr, S.pt, S.cat, S.ct, S.view, S.g, S.cg]);
 
   const nav = MODE === 'test'
     ? [{ title: 'Library', items: [{ label: 'Guidelines', value: 'guides', icon: 'list' }] }]
@@ -324,7 +622,7 @@ function App() {
   const r = R.find(x => x.id === S.g);
   const ct = S.ct && CTYPES.find(t => t.id === S.ct);
   const v = S.view && VIEWS.find(x => x.id === S.view);
-  const title = { home: 'Home', guides: S.pt || 'Guidelines', level: (S.cat || '') + (ct ? ' · ' + ctl(ct) : ''), shot: (S.cat || '') + ' · ' + (v ? v.n : ''), detail: r ? r.t : '', search: 'Search', add: 'Add guidelines', health: 'Library health', test: 'Test a request', versions: 'Versions' }[S.scr];
+  const title = { home: 'Home', guides: S.v === 5 ? 'Guidelines' : S.pt || 'Guidelines', level: (S.cat || '') + (ct ? ' · ' + ctl(ct) : ''), shot: (S.cat || '') + ' · ' + (v ? v.n : ''), detail: r ? r.t : '', cdetail: (CV.TOPICS.find(x => x.id === S.cg) || {}).label || '', search: 'Search', add: 'Add guidelines', health: 'Library health', test: 'Test a request', versions: 'Versions' }[S.scr];
   const badge = S.scr === 'detail' && r ? h(F, null, h(A.Badge, { size: 'small', type: 'neutral' }, TYPE[r.type]), isLk(r) ? h(LkTag) : null) : null;
   const canBack = hist.current.length > 0 && !['home', 'health', 'test', 'versions'].includes(S.scr);
 
@@ -339,6 +637,7 @@ function App() {
       h('div', { className: 'pt-row' },
         onG && S.v === 1 ? h(TreePanel, { S, go, set }) : null,
         onG && S.v === 4 ? h(NestPanel, { S, go, set }) : null,
+        onG && S.v === 5 && S.scr !== 'cdetail' ? h(CPanel, { S, go, set }) : null,
         h('main', { className: 'pt-body' }, h(Screen, { S, go, set, openBrief: () => setBrief(true) })))),
     test ? null : h('div', { className: 'pt-proto' },
       proto ? h('div', { className: 'pt-proto-panel', role: 'dialog', 'aria-label': 'Prototype settings' }, h('h3', null, 'Prototype settings'),
@@ -482,6 +781,31 @@ function GSearch({ S, go, set }) {
       f.length || g.length || rl.length ? h('button', { type: 'button', className: 'vf-op vf-all', onClick: () => go(Object.assign({ q: S.gq, scr: 'search' }, close)) }, 'See all results for "' + S.gq + '"')
         : h('div', { className: 'vf-gh', style: { textTransform: 'none', letterSpacing: 0 } }, 'Nothing found for "' + S.gq + '". Try laces, Japan or Kids.')) : null);
 }
+/* V1: one search box at the top of the filter panel. Finds any filter value and applies it. */
+function FSearch({ S, go, set }) {
+  const q = (S.fq || '').trim().toLowerCase();
+  const mk = S.mkts || [];
+  const IDX = [].concat(
+    PTYPES.map(x => [x.v, 'Product division', ['go', { pt: x.v, cat: null, ct: null, med: 'Image', scr: 'guides' }]]),
+    BUS.map(([b]) => b).filter(b => BUS.find(x => x[0] === b)[1].length > 1).map(b => [b, 'Business unit', ['set', { buShut: Object.assign({}, S.buShut, { [b]: false }) }]]),
+    SPORTS.map(c => [c, 'Business unit · ' + (BUS.find(x => x[1].includes(c)) || [''])[0], ['go', { cat: c, ct: null, med: 'Image', scr: 'level' }]]),
+    Object.keys(PILLARS).flatMap(c => PILLARS[c].map(v => [v, 'Pillar · ' + c, ['go', { cat: c, pil: v, more: true, scr: 'level' }]])),
+    Object.keys(SLINES).flatMap(c => SLINES[c].map(v => [v, 'Sales line · ' + c, ['go', { cat: c, sl: v, more: true, scr: 'level' }]])),
+    Object.keys(REG_OF).map(c => [c, 'Market' + (REG_OF[c] !== c ? ' · ' + REG_OF[c] : ''), ['set', { mkts: mk.includes(c) ? mk : mk.filter(x => x !== 'Global').concat([c]) }]]),
+    ['SS27', 'FW26', 'Evergreen'].map(v => [v, 'Season', ['set', { season: v }]]),
+    ['Women', 'Men', 'Unisex'].map(v => [v, 'Consumer · Gender', ['set', { gen: v }]]),
+    ['Adult', 'Teen', 'Junior', 'Kids', 'Infant'].map(v => [v, 'Consumer · Age group', ['set', { aud: v }]]),
+    ['Inclusive sizing', 'Maternity', 'Modesty', 'Adaptive'].map(v => [v, 'Consumer · Fit and wearer', ['set', { wear: v }]]),
+    ['eCom', 'Wholesale'].map(v => [v, 'Content · Channel', ['set', { chan: v, tier: null }]]),
+    ['Tier 1', 'Tier 2', 'Tier 3'].map(v => [v, 'Content · Tier', ['set', { chan: 'eCom', tier: v }]]),
+    TECH.filter(v => !DEP('feat', v, S)).map(v => [v, 'Technology and feature', ['set', { feat: v }]]),
+    ['Studio shoot', 'GenAI', 'CGI/3D'].map(v => [v, 'Production method', ['set', { made: v }]]));
+  const st = x => x[0].toLowerCase().startsWith(q) ? 0 : x[0].toLowerCase().includes(q) ? 1 : 2;
+  const hits = q ? IDX.filter(x => x[0].toLowerCase().includes(q) || (q.length > 2 && x[1].toLowerCase().includes(q))).sort((a, b) => st(a) - st(b)).slice(0, 12) : [];
+  return h('div', { className: 'vf-fs' }, SRCH(S.fq || '', 'Search filters', v => set({ fq: v }), 'Search filters'),
+    q ? h('div', { className: 'vf-fsr', role: 'list', 'aria-label': 'Matching filters' }, hits.length ? hits.map(x => h('button', { key: x[1] + x[0], type: 'button', className: 'vf-op', role: 'listitem', onClick: () => (x[2][0] === 'go' ? go : set)(Object.assign({}, x[2][1], { fq: '' })) }, h('span', { className: 'vf-ot' }, x[0]), h('span', { className: 'vf-os' }, x[1])))
+      : h('div', { className: 'vf-hint' }, 'No filter called "' + S.fq + '". Try Kids, Japan or Tier 2.')) : null);
+}
 function TreePanel({ S, go, set }) {
   const cts = ctFor(S.pt), hasVid = cts.some(t => t.med === 'Video');
   const med = hasVid ? (S.med || 'Image') : 'Image';
@@ -497,6 +821,8 @@ function TreePanel({ S, go, set }) {
   };
   const om = isOM(S);
   return h('aside', { className: 'pt-panel vf-panel', 'aria-label': 'Browse and refine' },
+    h(FSearch, { S, go, set }),
+    (S.fq || '').trim() ? null : h(F, null,
     h(Sec, { S, set, k: 'pdiv', title: 'Product division', value: S.pt || 'All', onClear: S.pt ? () => go({ pt: null, scr: S.cat ? 'level' : 'guides' }) : null },
     h(VChips, { items: PTYPES.map(x => x.v), cur: S.pt, onPick: x => { const keep = S.cat && (x === S.pt || CATS[x].includes(S.cat)); go(x === S.pt ? { pt: null, scr: S.cat ? 'level' : 'guides' } : { pt: x, cat: keep ? S.cat : null, ct: keep ? S.ct : null, med: 'Image', scr: keep ? 'level' : 'guides' }); } })),
     h(Sec, { S, set, k: 'bunit', title: 'Business unit', value: S.cat ? S.cat + (S.ct ? ' · ' + ((cts.find(t => t.id === S.ct) || {}).n || '') : '') : 'All', onClear: S.cat ? () => go({ cat: null, ct: null, scr: 'guides' }) : null },
@@ -544,7 +870,7 @@ function TreePanel({ S, go, set }) {
       return h(F, null, h('button', { type: 'button', className: 'vf-more', 'aria-expanded': !!S.more, onClick: () => set({ more: !S.more }) }, h('span', null, 'More filters'), h('span', { className: 'vf-cnt' }, mf.length), CHV(S.more)),
         S.more ? h('div', { className: 'vf-morebody' }, mf) : null,
         h('button', { type: 'button', className: 'vf-clr vf-reset1', onClick: () => go(Object.assign({}, RESET, { closed: S.closed, addOpen: false, pt: null, cat: null, ct: null, chan: null, gen: null, wear: null, scr: 'guides' })) }, 'Reset filters'));
-    })());
+    })()));
 }
 
 /* V4 (Christopher's taxonomy, Confluence "Guidelines Library | Taxonomy" §5): 8 scope dimensions, each a nested list.
@@ -810,6 +1136,8 @@ try { if (!document.getElementById('cx-css')) { const st = document.createElemen
 '.cx-leg{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--gray-700)}.cx-key{width:14px;height:14px;background:var(--blue-100)}.cx-ovl{all:unset;cursor:pointer;font-size:13px;color:var(--gray-900);text-decoration:underline;text-underline-offset:3px;text-transform:none;letter-spacing:0;font-weight:400;margin-left:12px}.cx-ovl:hover{text-decoration:underline}'].join(''); document.head.appendChild(st); } } catch (e) {}
 
 function Screen(p) {
+  if (p.S.v === 5 && p.S.scr === 'cdetail') return h(CDetail, p);
+  if (p.S.v === 5 && ['guides', 'level'].includes(p.S.scr)) return h(CList, p);
   const f = { home: Home, guides: Guides, level: Level, shot: Shot, detail: Detail, shotov: ShotOv, search: SearchRes, add: Add, health: Health, test: TestReq, versions: Versions }[p.S.scr];
   return h(f || Guides, p);
 }
