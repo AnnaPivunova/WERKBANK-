@@ -832,7 +832,7 @@ function MarketF({ S, set }) {
   const hits = q ? Object.keys(REG_OF).filter(c => c.toLowerCase().includes(q)).slice(0, 10) : [];
   return h(Sec, { S, set, k: 'mkt', title: 'Market', tip: 'Global: what every market gets. A market adds its own guidelines on top. No market selected: you see global and every market.', value: mkLabel(mk), onClear: mk.length ? () => set({ mkts: [] }) : null },
     h('button', { type: 'button', className: 'vf-field' + (S.addOpen ? ' vf-act' : ''), 'aria-expanded': !!S.addOpen, 'aria-haspopup': 'dialog', onClick: () => set({ addOpen: !S.addOpen, aq: '' }) },
-      h('span', { className: 'vf-ot' + (mk.length ? '' : ' vf-ph') }, mkLabel(mk)), h('span', { className: 'vf-n' }, nIn(S, {})), h(A.Icon, { name: S.addOpen ? 'chevron-up' : 'chevron-down', size: 16 })),
+      h('span', { className: 'vf-ot' + (mk.length ? '' : ' vf-ph') }, mkLabel(mk)), h(A.Icon, { name: S.addOpen ? 'chevron-up' : 'chevron-down', size: 16 })),
     mk.length ? (() => {
       const parts = mkParts(mk), showAll = (S.exp || {}).mkt, vis = showAll || parts.length <= 3 ? parts : parts.slice(0, 2);
       const rm = x => { const rg = REGIONS.find(r => r[0] === x && r[1].length > 1); set({ mkts: rg ? mk.filter(c => !rg[1].includes(c)) : mk.filter(c => c !== x) }); };
@@ -1301,8 +1301,10 @@ function Applies({ S, set, go, lvls, title }) {
   const inMk = x => x.local && (anyMk || (mkA && mkA.some(m => x.local.includes(m) || (x.local.includes('Latin America') && LAT.includes(m)))));
   const locM = mk ? loc.filter(inMk) : loc;
 
+  const tpOk = x => { const [sj, tp] = stOf(x), t = (S.tpcBy || {})[sj], g = (S.grpBy || {})[sj]; return !t || t === 'all' || (tp === t && (!g || TG_ID[x.id] === g)); };
+  const allL = S.mkts ? all.filter(x => (!x.local || inMk(x)) && tpOk(x)) : all; /* one pool: the type counts match the list */
   const tabs = h('div', { style: { marginTop: 16 } }, h(A.Tabs, { size: 'small', tabs: [{ label: 'Global · ' + glob.length, value: 'global' }, { label: 'Local · ' + loc.length, value: 'local' }], value: gl, onChange: x => set({ gl: x }) }));
-  const showSel = h('div', { className: 'pt-sel', style: { width: 200 } }, h(A.Select, { label: S.mkts ? undefined : 'Show', 'aria-label': 'Show', size: 'small', value: S.show, onChange: x => set({ show: x }), options: [{ value: 'all', label: optL(QUIET || S.v === 5 ? 'All types' : 'All', all.length) }, { value: 'guide', label: optL('Creative guidelines', all.filter(x => x.type !== 'sel').length) }, { value: 'sel', label: optL('Rules', all.filter(x => x.type === 'sel').length) }] }));
+  const showSel = h('div', { className: 'pt-sel', style: { width: 200 } }, h(A.Select, { label: S.mkts ? undefined : 'Show', 'aria-label': 'Show', size: 'small', value: S.show, onChange: x => set({ show: x }), options: [{ value: 'all', label: optL(QUIET || S.v === 5 ? 'All types' : 'All', allL.length) }, { value: 'guide', label: optL('Creative guidelines', allL.filter(x => x.type !== 'sel').length) }, { value: 'sel', label: optL('Rules', allL.filter(x => x.type === 'sel').length) }] }));
   const nC = mkA ? mkA.length : 0;
   const where = anyMk ? 'in all markets' : !mkA ? 'globally' : nC === 1 ? 'in ' + mkA[0] : 'in ' + nC + ' markets';
   const whereTip = nC > 1 ? mkParts(mkA).join(', ') + '. ' : '';
@@ -1324,7 +1326,7 @@ function Applies({ S, set, go, lvls, title }) {
           : EmptyNote('No guidelines for these filters.'));
     }
     const SPL = !!window.PT_SPLIT || QUIET, tbS = S.tpcBy || {}, tpS = S.subj && tbS[S.subj] && tbS[S.subj] !== 'all' ? tbS[S.subj] : null;
-    const totAll = SPL ? R.filter(x => lvls.includes(x.lvl) && inScope(x, S) && fits(x, Object.assign({}, S, { subj: null })) && (!x.local || inMk(x))).filter(x => S.show === 'sel' ? x.type === 'sel' : S.show === 'guide' ? x.type !== 'sel' : true).length : rows.length;
+    const rowsAS = SPL ? R.filter(x => lvls.includes(x.lvl) && inScope(x, S) && fits(x, Object.assign({}, S, { subj: null })) && (!x.local || inMk(x))).filter(x => S.show === 'sel' ? x.type === 'sel' : S.show === 'guide' ? x.type !== 'sel' : true) : rows, totAll = rowsAS.length, nSj = sj => rowsAS.filter(x => stOf(x)[0] === sj).length;
     const shownN = rows.filter(x => !tpS || stOf(x)[1] === tpS).length;
     if (S.v === 4 || S.v === 5) {
       const V5 = S.v === 5, RM = V5 ? (new URLSearchParams(location.search).get('row') || 'a') : 'a';
@@ -1342,13 +1344,13 @@ function Applies({ S, set, go, lvls, title }) {
             h('span', { className: 'vf-from' }, 'from ' + LV[deep.lvl]), (V5 ? null : varCell(vr)), h('span', { className: 'v2t-cv' + (RM === 'c' ? ' c5-cvr' : '') }, CHV(RM === 'c' ? false : open))),
           open && RM !== 'c' ? h('div', { className: 'v2t-b' + (RM === 'b' ? ' c5-titles' : '') },
             rs.map(x => h(Row, { key: x.id, r: x, go }))) : null); };
-      const nT = grpsT.reduce((a, g) => a + g[2].length, 0);
+      const nT = grpsT.reduce((a, g) => a + g[2].length, 0), nG = g => g[2].reduce((a, t) => a + t[1].length, 0), nList = grpsT.reduce((a, g) => a + nG(g), 0);
       const subjSelT = h('div', { className: 'pt-sel vf-tsel', style: { width: 170 } }, h(A.Select, { 'aria-label': 'Subject', size: 'small', value: S.subj || '', onChange: x => set({ subj: x || null, tpcBy: {} }), options: [{ value: '', label: optL('All subjects', null) }].concat(SUBJ.map(x => x[0]).filter(x => S.subj === x || rows.some(y => stOf(y)[0] === x) || nIn(S, { subj: x }) > 0).map(x => ({ value: x, label: optL(x, null) }))) }));
       const path = [['All e-com', true], [S.pt], [S.pgrp], [S.pcat], [S.cat], [S.pil], [S.sl]].filter(x => x[0] && x[0] !== true ? true : x[1]).map(x => x[0]);
       const SPEC = { aud: r => r.aud, season: r => r.season, feat: r => r.feat };
       const gen5 = [['gen', S.gen], ['aud', S.aud], ['wear', S.wear], ['season', S.season], ['made', S.made], ['feat', S.feat]].filter(x => x[1] && !(SPEC[x[0]] && rows.some(SPEC[x[0]]))).map(x => x[1]);
       const drT = RM === 'c' && S.c5dr ? grpsT.flatMap(g => g[2]).find(x => x[0] === S.c5dr) : null;
-      return h(Card, { title: (V5 ? 'Guidelines' : 'Applies ' + where) + ' · ' + totAll, tip: whereTip + 'One row per topic. Open a topic to see its guidelines.' + (V5 ? ' “From” says which level a guideline comes from: All e-com is the broadest, then division, business unit and sport. A narrower one wins.' : ''), right: h('div', { className: 'v2-ctl' }, subjSelT, showSel) },
+      return h(Card, { title: (V5 ? 'Guidelines' : 'Applies ' + where) + ' · ' + nList, tip: whereTip + 'One row per topic. Open a topic to see its guidelines.' + (V5 ? ' “From” says which level a guideline comes from: All e-com is the broadest, then division, business unit and sport. A narrower one wins.' : ''), right: h('div', { className: 'v2-ctl' }, subjSelT, showSel) },
         V5 && gen5.length ? h('p', { className: 'c5-note' }, 'No guidelines just for ' + gen5.join(', ') + ' yet. The general ones apply.') : null,
         drT ? h('div', { className: 'c5-dr', role: 'dialog', 'aria-label': drT[0] }, h('div', { className: 'c5-drh' }, h('div', null, h('div', { className: 'pt-meta' }, stOf(drT[1][0])[0]), h('h3', null, drT[0])), h(A.IconButton, { icon: 'close', label: 'Close', size: 'small', onClick: () => set({ c5dr: null }) })),
           h('p', { className: 'pt-meta' }, (TINC[drT[0]] || '') + ' · ' + drT[1].length + (drT[1].length === 1 ? ' guideline' : ' guidelines')), drT[1].map(x => h(Row, { key: x.id, r: x, go }))) : null,
@@ -1356,10 +1358,10 @@ function Applies({ S, set, go, lvls, title }) {
         mk && !hasLoc ? h('div', { className: 'vf-banner' }, h(A.InlineMessage, { type: 'info' }, (nC === 1 ? 'No local guidelines for ' + mkA[0] : 'No local guidelines for these ' + nC + ' markets') + '. Global guidelines apply.')) : null,
         V5 ? null : h('div', { className: 'v2-leg', 'aria-label': 'Colour key' }, h('span', null, h('i', { style: { background: 'var(--blue-500)' } }), 'Creative guideline'), h('span', null, h('i', { style: { background: 'var(--yellow-700)' } }), 'Rule')),
 
-        grpsT.length ? h('div', { className: 'v2-list' }, grpsT.map(([sj, ic, tps]) => h('section', { key: sj, className: 'vf-sj v2-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, tps.length)), tps.map(topicRow))))
+        grpsT.length ? h('div', { className: 'v2-list' }, grpsT.map(([sj, ic, tps]) => h('section', { key: sj, className: 'vf-sj v2-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, nG([sj, ic, tps]))), tps.map(topicRow))))
           : EmptyNote('No guidelines for these filters.'));
     }
-    const subjSel = QUIET ? h('div', { className: 'pt-sel vf-tsel', style: { width: 170 } }, h(A.Select, { 'aria-label': 'Subject', size: 'small', value: S.subj || '', onChange: x => set({ subj: x || null, tpcBy: {}, grpBy: {} }), options: [{ value: '', label: optL('All subjects', totAll) }].concat(SUBJ.map(x => x[0]).filter(x => S.subj === x || nIn(S, { subj: x, tpc: null }) > 0).map(x => ({ value: x, label: optL(x, nIn(S, { subj: x, tpc: null })) }))) })) : null;
+    const subjSel = QUIET ? h('div', { className: 'pt-sel vf-tsel', style: { width: 170 } }, h(A.Select, { 'aria-label': 'Subject', size: 'small', value: S.subj || '', onChange: x => set({ subj: x || null, tpcBy: {}, grpBy: {} }), options: [{ value: '', label: optL('All subjects', totAll) }].concat(SUBJ.map(x => x[0]).filter(x => S.subj === x || nSj(x) > 0).map(x => ({ value: x, label: optL(x, nSj(x)) }))) })) : null;
     /* Topic depends on Subject: it shows next to it once a subject is picked, with that subject's topics only */
     /* Topic: always there. With no subject it lists every topic under its subject; picking a topic also picks its subject. */
     const tpcSel = QUIET ? (() => { const tb = S.tpcBy || {}, gb = S.grpBy || {};
@@ -1371,15 +1373,19 @@ function Applies({ S, set, go, lvls, title }) {
         onChange: v => { if (v === 'all') return set({ tpcBy: Object.assign({}, tb, cs ? { [cs]: 'all' } : {}), grpBy: Object.assign({}, gb, cs ? { [cs]: null } : {}) });
           const [sj, rest] = String(v).split('|'); if (sj === 'subj') return set({ subj: rest });
           const [t, g] = rest.split('::'); set({ subj: sj, tpcBy: Object.assign({}, tb, { [sj]: t }), grpBy: Object.assign({}, gb, { [sj]: g || null }) }); } })); })() : null;
-    return h(Card, { title: 'Applies ' + where + ' · ' + totAll, right: showSel, tip: whereTip + (SPL ? 'Applies to sets which guidelines apply. Show only hides some of them; the rules stay. ' : '') + 'Grouped by subject. Pick a topic in each subject header. Each row says where it comes from. A market version replaces one global guideline in that market.' },
-      SPL && !QUIET && S.subj ? h('p', { className: 'vf-showing' }, h('span', null, 'Showing ' + shownN + ' of ' + totAll + ' · only ' + S.subj + (tpS ? ' › ' + tpS : '')), h('button', { type: 'button', className: 'vf-clr', onClick: () => set({ subj: null }) }, 'Show all')) : null,
+    const shownIn = rs => { const tb = S.tpcBy || {}, gb = S.grpBy || {}, sj = stOf(rs[0])[0], tps = (STOPICS[sj].concat(['Tech specs'])).map(t => [t, rs.filter(x => stOf(x)[1] === t)]).filter(x => x[1].length);
+      const cur = tps.some(x => x[0] === tb[sj]) ? tb[sj] : 'all', gcur = TV !== 'flat' && cur !== 'all' && TGRP[cur] && TGRP[cur].includes(gb[sj]) ? gb[sj] : null;
+      return cur === 'all' ? tps.flatMap(x => x[1]) : rs.filter(x => stOf(x)[1] === cur && (!gcur || TG_ID[x.id] === gcur)); };
+    const nShown = bySubj.reduce((a, g) => a + shownIn(g[2]).length, 0);
+    return h(Card, { title: 'Applies ' + where + ' · ' + nShown, right: showSel, tip: whereTip + (SPL ? 'Applies to sets which guidelines apply. Show only hides some of them; the rules stay. ' : '') + 'Grouped by subject. Pick a topic in each subject header. Each row says where it comes from. A market version replaces one global guideline in that market.' },
+      SPL && !QUIET && S.subj ? h('p', { className: 'vf-showing' }, h('span', null, 'Showing ' + nShown + ' of ' + totAll + ' · only ' + S.subj + (tpS ? ' › ' + tpS : '')), h('button', { type: 'button', className: 'vf-clr', onClick: () => set({ subj: null }) }, 'Show all')) : null,
       mk && !hasLoc ? h('div', { className: 'vf-banner' }, h(A.InlineMessage, { type: 'info' }, h('b', null, (nC === 1 ? 'No local guidelines for ' + mkA[0] : 'No local guidelines for these ' + nC + ' markets') + '.'), ' Global guidelines apply.')) : null,
       QUIET ? h('div', { className: 'vf-strow', role: 'group', 'aria-label': 'Subject and topic' }, subjSel, tpcSel) : null,
       bySubj.length ? bySubj.map(([sj, ic, rs]) => {
         const tps = (STOPICS[sj].concat(['Tech specs'])).map(t => [t, rs.filter(x => stOf(x)[1] === t)]).filter(x => x[1].length);
         const tb = S.tpcBy || {}, cur = tps.some(x => x[0] === tb[sj]) ? tb[sj] : 'all';
         const gb = S.grpBy || {}, gcur = TV !== 'flat' && cur !== 'all' && TGRP[cur] && TGRP[cur].includes(gb[sj]) ? gb[sj] : null;
-        const shown = cur === 'all' ? tps.flatMap(x => x[1]) : rs.filter(x => stOf(x)[1] === cur && (!gcur || TG_ID[x.id] === gcur));
+        const shown = shownIn(rs);
         const gopts = (t, xs) => { if (TV === 'flat' || !TGRP[t]) return []; const gs = TGRP[t].map(g => [g, xs.filter(x => TG_ID[x.id] === g).length]).filter(x => x[1]); /* only groups with guidelines, and only when there are 2+ to choose from */ return gs.length > 1 ? gs.map(([g, n]) => ({ value: t + '::' + g, label: grpL(t, g, n) })) : []; };
         const pick = tps.length > 1 ? h('div', { className: 'pt-sel vf-tsel' }, h(A.Select, { 'aria-label': sj + ' topic', size: 'small', value: gcur ? cur + '::' + gcur : cur,
           onChange: v => { const [t, g] = String(v).split('::'); set({ tpcBy: Object.assign({}, tb, { [sj]: t }), grpBy: Object.assign({}, gb, { [sj]: g || null }) }); },
@@ -1389,7 +1395,7 @@ function Applies({ S, set, go, lvls, title }) {
         const tabsRow = TV === 'tabs' && tps.length > 1 ? h('div', { className: 'vf-ttabs' }, h(A.Tabs, { size: 'small', tabs: [{ label: 'All', value: 'all', count: rs.length }].concat(tps.map(([t, xs]) => ({ label: t, value: t, count: xs.length }))), value: cur, onChange: t => setT(t) }),
           curG.length ? h('div', { className: 'vf-gtabs', role: 'group', 'aria-label': cur + ' groups' }, [['', 'All', rs.filter(x => stOf(x)[1] === cur).length]].concat(curG.map(o => { const g = o.value.split('::')[1]; return [g, g, rs.filter(x => stOf(x)[1] === cur && TG_ID[x.id] === g).length]; })).map(([g, l, n]) =>
             h('button', { key: l, type: 'button', className: 'vf-gt' + ((gcur || '') === g ? ' on' : ''), 'aria-pressed': (gcur || '') === g, onClick: () => setT(cur, g) }, l, h('span', null, n)))) : null) : null;
-        return h('section', { key: sj, className: 'vf-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, shown.length === rs.length ? rs.length : shown.length + ' of ' + rs.length), TV === 'tabs' || window.PT_SPLIT || QUIET ? null : pick), tabsRow,
+        return h('section', { key: sj, className: 'vf-sj' }, h('div', { className: 'vf-sjh' }, h(A.Icon, { name: ic, size: 20 }), h('span', null, sj), h('span', { className: 'vf-n' }, shown.length), TV === 'tabs' || window.PT_SPLIT || QUIET ? null : pick), tabsRow,
           shown.map(x => h(CmpRow, { key: x.id, r: x, go })));
       }) : EmptyNote('No guidelines for these filters.'));
   }
