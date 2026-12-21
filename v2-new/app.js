@@ -1407,7 +1407,7 @@ function Level({ S, set, go }) {
   const views = !ct ? [] : ct.id === 'vid' ? VIEWS.filter(x => x.video) : ct.id === 'om' && S.pt === 'Footwear' ? VIEWS.filter(x => x.id === 'onmodel') : ct.id === 'pow' ? VIEWS.filter(x => !x.video && x.id !== 'onmodel') : [];
   const own = S.cat === 'Football' && (!S.pt || S.pt === 'Footwear');
   return h(F, null,
-    h(Top, { crumbs, meta: scopeLine(S) }),
+    h(Top, { crumbs, meta: S.v === 5 ? null : scopeLine(S) }),
     own ? null : h(A.InlineMessage, { type: 'info' }, 'No ' + S.cat + ' guidelines yet. ' + (S.pt === 'Footwear' ? 'Footwear and All e-com guidelines apply.' : 'All e-com guidelines apply.')),
     !ct && !S.mkts ? h(Card, { title: 'Set-up', tip: 'Pick imagery or video, then the set-up' },
       MEDIA.filter(m => ctFor(S.pt).some(t => t.med === m)).map(m => h(F, { key: m }, h('div', { className: 'pt-grp', style: { marginTop: m === 'Imagery' ? 16 : 32 } }, m), h('div', { className: 'pt-cts', style: { marginTop: 0 } }, ctFor(S.pt).filter(t => t.med === m).map(t => h('button', { key: t.id, className: 'pt-ct', onClick: () => go({ ct: t.id }) }, h('span', { className: 'pt-ic' }, h(A.Icon, { name: t.icon, size: 20 })), h('span', null, h('b', null, t.n)))))))) : null,
