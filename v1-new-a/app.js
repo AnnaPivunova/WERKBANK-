@@ -450,7 +450,7 @@ function MarketF({ S, set }) {
       h('div', { className: 'vf-pin' }, SRCH(S.aq || '', 'Find a market', x => set({ aq: x }), 'Find a market')),
       h('div', { className: 'vf-plist' }, q ? (hits.length ? hits.map(c => box(c, REG_OF[c])) : h('div', { className: 'vf-gh vf-plain' }, 'No market called "' + S.aq + '"'))
         : h(F, null, h('div', { className: 'vf-gh' }, 'Recent'), recent.map(c => box(c, REG_OF[c] === c ? null : REG_OF[c])), h('div', { className: 'vf-gh' }, 'By region'),
-          h('div', { className: 'vf-rh' }, h('label', { className: 'vf-rl' }, h('input', { type: 'checkbox', checked: mk.includes('Global'), onChange: () => set({ mkts: mk.includes('Global') ? [] : ['Global'] }) }), h('span', { className: 'vf-ot' }, 'Global'), h('span', { className: 'vf-rc' }, 'only what every market gets'))),
+          h('div', { className: 'vf-rh' }, h('label', { className: 'vf-rl' }, h('input', { type: 'checkbox', checked: mk.includes('Global'), onChange: () => set({ mkts: mk.includes('Global') ? [] : ['Global'] }) }), h('span', { className: 'vf-ot' }, 'Global'))),
           REGIONS.filter(r => r[1].length > 1).map(region), REGIONS.filter(r => r[1].length === 1).map(region))),
       h('div', { className: 'vf-pf' }, h('span', { className: 'vf-os' }, mk.includes('Global') ? 'Global only' : mk.length ? mk.length + ' selected' : 'No market selected'), mk.length ? h('button', { type: 'button', className: 'vf-clr', onClick: () => set({ mkts: [] }) }, 'Clear all') : null,
         h(A.Button, { size: 'small', onClick: () => set({ addOpen: false, aq: '' }) }, 'Done'))) : null);
