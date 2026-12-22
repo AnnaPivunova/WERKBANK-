@@ -121,7 +121,7 @@ const DEP = (k, v, S) =>
   : k === 'feat' && S.pt === 'Apparel' ? 'Not for apparel'
   : k === 'feat' && S.pt === 'Accessories' && v !== 'Reflective / glow' ? 'Accessories: reflective only'
   : k === 'div' && SPORTDIV[S.cat] && !SPORTDIV[S.cat].includes(v) ? S.cat + ' is ' + SPORTDIV[S.cat].join(', ') + ' only'
-  : k === 'sl' && S.cat !== 'Football' ? 'Football only'
+  : k === 'sl' && !(SLINES[S.cat] || []).includes(v) ? (S.cat ? 'Not a ' + S.cat + ' sales line' : 'Pick a business unit first')
   : k === 'dtype' && !(S.view === 'd1' || S.view === 'd2') ? 'Only for Detail 1 and Detail 2'
   : null;
 const QUIET = (() => { try { return new URLSearchParams(location.search).has('quiet') || !!window.PT_QUIET || (window.PT_VARIANT || 1) === 1 || window.PT_VARIANT === 4; } catch (e) { return false; } })();
@@ -194,7 +194,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-more{display:flex;align-items:center;gap:8px;width:100%;margin-top:16px;border:0;background:none;padding:0;font:inherit;font-size:15px;font-weight:600;cursor:pointer;min-height:28px}.vf-more .vf-chv{margin-left:4px}',
 '.vf-morebody{margin-top:8px}',
 '.vf-gs{position:relative;width:440px}.vf-gs .vf-srch{margin:0;height:36px}.vf-gpop{position:absolute;top:40px;left:0;right:0;z-index:30;margin:0;max-height:480px;overflow:auto}',
-'.sb-steps{list-style:none;margin:16px 0 0;padding:0;position:relative}.sb-steps:before{content:"";position:absolute;left:11px;top:12px;bottom:12px;width:1px;background:var(--gray-400);z-index:0}.sb-steps li{position:relative;display:flex;align-items:center;gap:16px;padding:8px 0;font-size:14px}.sb-steps .pt-step{flex:none;position:relative;z-index:1}.sb-steps .sb-det span:last-child{font-weight:600}.ap-sec{margin-top:24px}.ap-sec:first-child{margin-top:8px}.ap-sec>.pt-grp{margin:0;padding:0 0 12px;min-height:24px;border-bottom:1px solid var(--gray-200)}.ap-sec>.vf-empty{padding:12px 0;margin:0}.ap-sec>.pt-r{margin-top:0!important;border-top:0!important;border-bottom:1px solid var(--gray-100)!important}.ap-sec>.pt-r:last-child{border-bottom:0!important}.vf-field .vf-ot{flex:1;text-align:left}.vf-field.vf-act{border-color:var(--black)!important;box-shadow:none!important}.vf-ot{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:12px}.vf-os{flex:none}.vf-all{color:var(--blue-500);border-top:1px solid var(--gray-100);margin-top:4px}',
+'.vx-r{grid-template-columns:120px minmax(0,1fr) auto 56px!important;align-items:center}.vx-h{padding:0 0 12px!important;border-bottom:1px solid var(--gray-200)!important;font-size:12px!important;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600)}.vx-from{font-size:13px;color:var(--gray-600)}.vx-me{font-size:12px!important;color:var(--black)!important;font-weight:600}.vx-r .vx-g span{white-space:nowrap}.vx-r.me{background:#F8FAFC!important;box-shadow:-12px 0 0 #F8FAFC,12px 0 0 #F8FAFC!important;padding-left:0!important}.vx-r .cx-im img{width:56px;height:56px;object-fit:contain}.br-ctx{font-size:13px;color:var(--gray-600);margin-bottom:8px}.br-l{list-style:none;margin:0;padding:0}.br-i{display:grid;grid-template-columns:minmax(0,1fr) 140px 72px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--gray-100)}.br-i:last-child{border-bottom:0}.br-i>div{display:flex;flex-direction:column;gap:2px;min-width:0}.br-i b{font-size:14px;font-weight:600}.br-i b .pt-lk{display:inline-flex;vertical-align:-2px;margin-left:6px}.br-i>div>span,.br-m{font-size:13px;color:var(--gray-600)}.br-m{text-align:right}.sb-steps{list-style:none;margin:16px 0 0;padding:0;position:relative}.sb-steps:before{content:"";position:absolute;left:11px;top:12px;bottom:12px;width:1px;background:var(--gray-400);z-index:0}.sb-steps li{position:relative;display:flex;align-items:center;gap:16px;padding:8px 0;font-size:14px}.sb-steps .pt-step{flex:none;position:relative;z-index:1}.sb-steps .sb-det span:last-child{font-weight:600}.ap-sec{margin-top:24px}.ap-sec:first-child{margin-top:8px}.ap-sec>.pt-grp{margin:0;padding:0 0 12px;min-height:24px;border-bottom:1px solid var(--gray-200)}.ap-sec>.vf-empty{padding:12px 0;margin:0}.ap-sec>.pt-r{margin-top:0!important;border-top:0!important;border-bottom:1px solid var(--gray-100)!important}.ap-sec>.pt-r:last-child{border-bottom:0!important}.vf-field .vf-ot{flex:1;text-align:left}.vf-field.vf-act{border-color:var(--black)!important;box-shadow:none!important}.vf-ot{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:12px}.vf-os{flex:none}.vf-all{color:var(--blue-500);border-top:1px solid var(--gray-100);margin-top:4px}',
 '.vf-sh .vf-st{border:0;background:none;padding:0;font:inherit;font-size:15px;font-weight:600;color:var(--black);cursor:pointer;text-align:left}',
 '.vf-sp2{margin-left:auto}.vf-val{margin-left:auto}.vf-clr1{border:0;background:none;padding:0 4px;font:inherit;font-size:13px;color:var(--blue-500);cursor:pointer}',
 '.vf-tg{border:0;background:none;padding:4px;margin-right:-4px;display:inline-flex;cursor:pointer;color:var(--gray-700)}',
@@ -249,7 +249,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-tpm .aui-select-value{flex:1!important;justify-content:flex-start!important;text-align:left!important}.vf-tpm .aui-menu{width:360px!important;min-width:360px!important;max-height:440px!important;left:auto!important;right:0!important;padding:0 0 8px!important}.vf-strow .pt-sel .aui-menu{left:auto!important;right:0!important;margin-top:4px}.vf-tpm .aui-menu-item{padding:0 16px 0 12px!important;gap:8px!important;min-height:36px!important;border:0!important;color:var(--black)!important;font-size:14px!important;font-weight:400!important}.vf-tpm .aui-menu-item{justify-content:flex-start!important}.vf-tpm .aui-menu-label{flex:1!important;min-width:0;text-align:left!important}.vf-tpm .vf-ol{white-space:normal!important}.vf-tpm .vf-ol{display:flex!important;align-items:center;width:100%;min-width:0;gap:12px;font-size:14px!important;box-shadow:none!important;margin:0!important}.vf-tpm .vf-optn{margin-left:auto;font-size:12px!important;font-weight:400!important;color:var(--gray-500)!important;letter-spacing:0!important;text-transform:none!important}.vf-tpm .aui-menu-item:first-child{border-bottom:1px solid var(--gray-200)!important}.vf-tpm .aui-menu-item:has(.vf-osj){min-height:44px!important;padding-top:8px!important;border-top:1px solid var(--gray-200)!important;cursor:pointer}.vf-tpm .aui-menu-item:has(.vf-osj)::before{display:block!important}.vf-tpm .aui-menu-item:first-child+.aui-menu-item:has(.vf-osj){border-top:0!important}.vf-tpm .vf-osj{font-size:14px!important;line-height:20px;font-weight:700!important;letter-spacing:.04em;text-transform:uppercase;color:var(--black)!important}.vf-tpm .vf-tp{padding-left:16px!important;font-weight:400!important;color:var(--black)!important}.vf-tpm .aui-menu-item:has(.vf-og){min-height:32px!important;padding-top:0!important;padding-bottom:0!important}.vf-tpm .vf-og{padding-left:32px!important;color:var(--gray-600)!important;font-weight:400!important}.vf-tpm .aui-menu-item:hover{background:var(--gray-100)!important}.vf-tpm .aui-menu:not(:has(.vf-osj)) .vf-tp{padding-left:0!important}.vf-tpm .aui-menu:not(:has(.vf-osj)) .vf-og{padding-left:16px!important}.vf-strow .pt-sel .aui-menu{background:var(--white)!important;padding:0 0 8px!important}.vf-strow .pt-sel .aui-menu-item{border:0!important;background:var(--white);min-height:36px!important;padding:0 16px 0 12px!important;font-size:14px!important}.vf-strow .pt-sel .aui-menu-item:first-child{border-bottom:1px solid var(--gray-200)!important}.vf-strow .pt-sel .aui-menu-item:hover{background:var(--gray-100)!important}.vf-strow .pt-sel .aui-menu-item[aria-selected=true]{background:var(--blue-100)!important}.vf-tpm .aui-menu-item[aria-selected=true]{background:var(--blue-100)!important}.vf-tpm .aui-menu-item[aria-selected=true] .vf-og{color:var(--black)!important}.vf-tpm .aui-select-value .vf-og,.vf-tpm .aui-select-value .vf-ol,.vf-tpm .aui-select-value .vf-tp{padding-left:0!important;gap:4px!important;color:var(--black)!important;display:inline!important}.vf-tpm .aui-select-value .vf-optn{display:none!important}.vf-tpm .aui-select-value .vf-ogp{display:inline!important;color:var(--gray-600)}.v2-leg{display:flex;gap:20px;margin:-8px 0 8px;font-size:13px;color:var(--gray-700)}.v2-leg span{display:inline-flex;align-items:center;gap:6px}.v2-leg i{width:10px;height:10px;border-radius:50%;display:inline-block}.v2-list .pt-ic{background:var(--blue-100)!important;color:var(--blue-700)!important}.v2-list .pt-ic.sel{background:var(--yellow-100)!important;color:var(--yellow-700)!important}.v2t-h{grid-template-columns:40px minmax(0,1fr) 120px 170px 24px!important}.v2t-var{font-size:13px;color:var(--gray-700);display:flex;gap:6px;align-items:center;white-space:nowrap}.v2t-var.none{color:var(--gray-500)}.v2t-var .cx-lnk{all:unset;cursor:pointer;color:var(--black);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gray-400)}.v2t-var .cx-lnk:hover{text-decoration-color:currentColor}.v2t-var .cx-lnk:focus-visible{box-shadow:var(--focus-ring)}',
 '.c5-gh{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-900)}.c5-gh .vf-clr1{margin-left:auto}.c5-gh2{margin-top:24px;padding-top:24px;border-top:1px solid var(--gray-200)}.c5-sec .vf-val{margin-left:auto;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c5-sp{width:16px;flex:none}.vf-ti.c5-ti{width:100%;box-sizing:border-box}.vf-ti.c5-ti[aria-current=true]{color:var(--black);font-weight:600;background:var(--gray-100)}.vf-ti.vf-d3{padding-left:84px}.c5-lv{padding-top:8px}.c5-hits{display:flex;flex-direction:column;margin-top:8px}.c5-panel .vf-srch{margin-bottom:8px}.c5-path{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-8px 0 16px;font-size:14px;color:var(--gray-700)}.c5-k{font-size:13px;color:var(--gray-600);margin-right:4px}.c5-here{color:var(--black);font-weight:700}.c5-sep{color:var(--gray-400)}.c5-o{padding-left:12px;border-left:1px solid var(--gray-300);color:var(--black)}.c5-colh{display:grid;grid-template-columns:40px minmax(0,1fr) 120px 170px 24px;gap:16px;padding:24px 8px 0;font-size:12px;line-height:16px;color:var(--gray-600)}.c5-titles .pt-r .pt-rt>span,.c5-titles .pt-r .pt-th{display:none!important}.c5-titles .pt-r{min-height:48px!important;padding-top:8px!important;padding-bottom:8px!important}.c5-titles .pt-rt b{font-weight:500}.c5-cvr .vf-chv{transform:none!important}.c5-dr{position:fixed;top:64px;right:0;bottom:0;width:520px;max-width:100vw;background:#fff;box-shadow:-8px 0 24px rgba(10,13,18,.12);z-index:7;overflow:auto;padding:24px 32px 48px;box-sizing:border-box}.c5-drh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.c5-drh h3{margin:4px 0 0;font-size:20px;line-height:26px}.c5-dr .pt-r{grid-template-columns:minmax(0,1fr) auto 64px!important;gap:16px!important}.c5-dr .pt-r>.pt-ic{display:none}',
 '.vf-srch:focus-within{border-color:var(--black)!important;box-shadow:none!important}.vf-panel .vf-sec{border-bottom:0!important;padding:16px 0 8px!important}.vf-panel .c5-gh2{border-top:0}',
-'.c5-sh{cursor:pointer}.c5-sh .vf-tg{display:flex;color:var(--gray-700)}',
+'.c5-sh .vf-st{margin-right:auto}.c5-sh{cursor:pointer}.c5-sh .vf-tg{display:flex;color:var(--gray-700)}',
 '.c5-t .v2t-h{grid-template-columns:40px minmax(0,1fr) 160px 88px!important}.c5-colh{grid-template-columns:40px minmax(0,1fr) 160px 88px!important}.c5-t .v2t-b{padding-right:24px!important}.c5-colh{padding-right:32px!important}.c5-t .v2t-b .pt-r{grid-template-columns:minmax(0,1fr) 160px 72px!important}',
 '.sg-rules{display:flex;flex-wrap:wrap;gap:8px 24px;margin:-8px 0 24px;padding:0;list-style:none;font-size:14px;color:var(--gray-700)}.sg-rules li{display:flex;align-items:center;gap:8px}.sg-rules li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gray-500)}',
 '.c5-note{margin:-12px 0 8px;font-size:14px;line-height:20px;color:var(--gray-600)}',
@@ -300,7 +300,14 @@ const Tiles = ({ items }) => h('section', { className: 'pt-tiles' }, items.map((
   h('div', null, h('div', { className: 'pt-tl-l' }, l, tip ? h(Info, { tip }) : null), h('div', { className: 'pt-tl-v' }, v)))));
 const Card = ({ title, tip, right, children }) => h('section', { className: 'pt-card' },
   h('div', { className: 'pt-head' }, h('h2', { className: 'pt-h2' }, title, tip ? h(Info, { tip }) : null), right || null), children);
-const Top = ({ crumbs, meta }) => h('div', { className: 'pt-top' }, h(A.Breadcrumb, { items: crumbs, maxItems: 8 }), meta ? h('div', { className: 'pt-meta' }, meta) : null);
+/* One breadcrumb path for every page: All e-com › division › sport › pillar/partner › sales line › Image/Video › type › page. */
+const pathCrumbs = (S, go, tail) => { const ct = S.ct && CTYPES.find(t => t.id === S.ct);
+  return [{ label: 'All e-com', onClick: () => go({ scr: 'guides', pt: null, cat: null, ct: null, sl: null, pil: null, partner: null }) },
+    S.pt && { label: S.pt, onClick: () => go({ scr: 'guides', cat: null, ct: null, sl: null, pil: null, partner: null }) },
+    S.cat && { label: S.cat, onClick: () => go({ scr: 'level', ct: null, sl: null, pil: null, partner: null }) },
+    S.partner && { label: S.partner }, S.pil && { label: S.pil }, S.sl && { label: S.sl },
+    ct && { label: ct.med === 'Imagery' ? 'Image' : ct.med }, ct && { label: ct.n, onClick: tail ? () => go({ scr: S.cat ? 'level' : 'guides' }) : undefined }].concat(tail ? [{ label: tail }] : []).filter(Boolean); };
+const Top = ({ crumbs, meta }) => h('div', { className: 'pt-top' }, h(A.Breadcrumb, { items: crumbs.filter(c => c && c.label), maxItems: 99 }), meta ? h('div', { className: 'pt-meta' }, meta) : null);
 
 /* ---------- app ---------- */
 /* ---------- V5 · Christopher's side panel (Werkbank dashboard ideas, board N1 "Variant A") in the clean look ----------
@@ -610,7 +617,7 @@ function CSec({ S, set, k, title, value, onClear, children }) {
   return h('section', { className: 'vf-sec c5-sec' },
     h('div', { className: 'vf-sh c5-sh', onClick: tog },
       h('button', { type: 'button', className: 'vf-st', 'aria-expanded': open, onClick: e => { e.stopPropagation(); tog(); } }, title),
-      h('span', { className: 'vf-val' }, value || 'All'),
+      open && onClear ? null : h('span', { className: 'vf-val' }, value || 'All'),
       onClear ? h('button', { type: 'button', className: 'vf-clr1', onClick: e => { e.stopPropagation(); onClear(); } }, 'Clear') : null,
       h('span', { className: 'vf-tg', 'aria-hidden': true }, CHV(open))),
     open ? h('div', { className: 'vf-body' }, children) : null);
@@ -738,7 +745,7 @@ function App() {
         h('div', { className: 'pt-meta' }, 'Navigation variant'),
         h(Chips, { items: ['V1 Tree + chips', 'V2 Filter bar', 'V3 Tabs'], cur: ['V1 Tree + chips', 'V2 Filter bar', 'V3 Tabs'][S.v - 1], onPick: x => set({ v: +x[1] }) })) : null,
       h('button', { type: 'button', 'aria-label': 'Prototype settings', 'aria-expanded': proto, onClick: () => setProto(!proto) }, h(A.Icon, { name: proto ? 'close' : 'filter', size: 20 }))),
-    h(A.Modal, { open: brief, onClose: () => setBrief(false), title: 'Brief for Luma', size: 'medium' }, brief ? h(Brief, { q: S.scr === 'test' ? S.rq : S }) : null));
+    h(A.Modal, { open: brief, onClose: () => setBrief(false), title: 'Brief for Luma', size: 'large' }, brief ? h(Brief, { q: S.scr === 'test' ? S.rq : S }) : null));
 }
 
 /* ---------- the 3 navigation variants: the only part that changes ---------- */
@@ -1138,7 +1145,7 @@ function TabsBar({ S, go, set }) {
 /* ---------- screens ---------- */
 /* ---------- Compare (only in the compare prototype: window.PT_CMP) ----------
    Facts: FTW guide p.66-67 (adult boots crop, infant / kids / junior PLP sizes). Shot Overview Guide p.5 (Football T3 vs T2). */
-const CMPX = { cropad: { by: 'Age group', rows: [['Default', 'Adult and groups without their own', 'cropad', 'cropad', ''], ['Infant', '', 'plpinf', 'plpinf', 'Replaces default'], ['Kids', '', 'plpkid', 'plpkid', 'Replaces default'], ['Junior', '', 'plpjr', 'plpjr', 'Replaces default'], ['Teen', '', null, null, '']] },
+const CMPX = { cropad: { by: 'Age group', rows: [['Default', 'Adult and all others', 'cropad', 'cropad', ''], ['Infant', '', 'plpinf', 'plpinf', 'Replaces default'], ['Kids', '', 'plpkid', 'plpkid', 'Replaces default'], ['Junior', '', 'plpjr', 'plpjr', 'Replaces default'], ['Teen', '', null, null, '']] },
   t2om: { by: 'Tier', shotov: true } };
 const CmpRow = ({ r, go }) => {
   const [open, setOpen] = useState(false); const c = CMPX[r.id];
@@ -1164,12 +1171,14 @@ const VTag = ({ t }) => t ? h('span', { className: 'vx-tag' }, t) : null;
 const VHead = ({ axes, ax, set }) => h('div', { className: 'vx-hd' }, h('span', { className: 'vx-l' }, 'Compare by'),
   axes.length > 1 ? h('div', { className: 'pt-sel vf-tsel cx-ax' }, h(A.Select, { 'aria-label': 'Compare by', size: 'small', value: ax, onChange: v => set({ vax: v }), options: axes.map(k => ({ value: k, label: k })) })) : h('span', { className: 'vx-one' }, ax));
 const OtherGroups = ({ r, c, go }) => h(Card, { title: 'Variations', right: h(VHead, { axes: [c.by], ax: c.by }) },
-  h('div', { className: 'vx-list' }, c.rows.map(([g, note, img, rid, tag]) => {
-    const x = rid && R.find(y => y.id === rid); const me = rid === r.id;
-    return h('div', { key: g, className: 'vx-r' + (x ? '' : ' mut') + (me ? ' me' : '') },
-      h('div', { className: 'vx-g' }, h('b', null, g), note ? h('span', null, note) : null),
-      h('div', { className: 'vx-t' }, x ? h(F, null, me ? h('b', null, x.t) : h('button', { type: 'button', className: 'cx-lnk', onClick: () => go({ scr: 'detail', g: rid, tab: 'others' }) }, x.t), h('span', null, x.s)) : h('span', null, 'Uses default')),
-      h('div', null, h(VTag, { t: me ? 'This guideline' : tag })),
+  h('div', { className: 'vx-list', role: 'table', 'aria-label': 'Variations by ' + c.by.toLowerCase() },
+    h('div', { className: 'vx-r vx-h', role: 'row' }, h('span', null, c.by), h('span', null, 'Guideline'), h('span', null), h('span', null)),
+    c.rows.map(([g, note, img, rid, tag]) => {
+    const x = rid && R.find(y => y.id === rid); const me = rid === r.id; const rel = x ? (g === 'Default' ? 'Default' : tag || 'Replaces default') : 'Uses default';
+    return h('div', { key: g, role: 'row', className: 'vx-r' + (x ? '' : ' mut') + (me ? ' me' : '') },
+      h('div', { className: 'vx-g' }, h('b', null, g), note ? h('span', null, note) : null, me ? h('span', { className: 'vx-me' }, 'You are here') : null),
+      h('div', { className: 'vx-t' }, x ? h(F, null, me ? h('b', null, x.t) : h('button', { type: 'button', className: 'cx-lnk', onClick: () => go({ scr: 'detail', g: rid, tab: 'others' }) }, x.t), h('span', null, x.s), h('span', { className: 'vx-from' }, 'from ' + (LV[x.lvl] || ''))) : h('span', null, '–')),
+      h('div', null, h(VTag, { t: rel })),
       img ? h('button', { type: 'button', className: 'cx-im', 'aria-label': 'Open ' + g + ' image full size', onClick: () => openLb(IMG(img), g + ' · ' + x.t) }, h('img', { src: IMG(img), alt: '' })) : h('span', null));
   })));
 /* Variations tab (compare prototype only). Facts: Shot Overview Guide p.4-5: Tier 2 adds on-model still + video; Reflective / glow adds lateral reflective + detail 4. */
@@ -1281,7 +1290,7 @@ function SportDiff({ S, go }) {
 function Guides({ S, go, set }) {
   if (!S.pt) return h(F, null, h(Top, { crumbs: [{ label: 'All e-com' }] }), h(Applies, { S, set, go, lvls: lvlsFor(Object.assign({}, S, { cat: null })), title: 'Applies to all of e-com' }));
   return h(F, null,
-    h(Top, { crumbs: [{ label: 'All e-com' }, { label: S.pt }].concat(S.ct ? [{ label: (CTYPES.find(t => t.id === S.ct) || {}).n }] : []).filter(c => c.label) }),
+    h(Top, { crumbs: pathCrumbs(S, go) }),
     h(ShotGrid, { S, set, go }),
     h(Applies, { S, set, go, lvls: lvlsFor(Object.assign({}, S, { cat: null })), title: 'Applies to all of ' + S.pt }));
 }
@@ -1341,14 +1350,14 @@ function Applies({ S, set, go, lvls, title }) {
         return h('div', { key: t, className: 'v2t' + (open ? ' v2t-on' : '') + (V5 ? ' c5-t' : '') },
           h('div', { role: 'button', tabIndex: 0, className: 'v2t-h', 'aria-expanded': open, onClick: () => RM === 'c' ? set({ c5dr: open ? null : t }) : set({ tOpen: Object.assign({}, S.tOpen, { [t]: !open }) }), onKeyDown: e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); RM === 'c' ? set({ c5dr: open ? null : t }) : set({ tOpen: Object.assign({}, S.tOpen, { [t]: !open }) }); } } },
             h(Ic, { r: rs.every(x => x.type === 'sel') ? rs[0] : (rs.find(x => x.type !== 'sel') || rs[0]) }), h('span', { className: 'pt-rt' }, h('b', null, t, lk ? h(LkTag) : null), h('span', null, (TINC[t] ? TINC[t] + ' · ' : '') + rs.length + (rs.length === 1 ? ' guideline' : ' guidelines'))),
-            h('span', { className: 'vf-from' }, 'from ' + LV[deep.lvl]), (V5 ? null : varCell(vr)), h('span', { className: 'v2t-cv' + (RM === 'c' ? ' c5-cvr' : '') }, CHV(RM === 'c' ? false : open))),
+            h('span', { className: 'vf-from' }, 'from ' + [...new Set(rs.map(x => LV[x.lvl]))].join(', ')), (V5 ? null : varCell(vr)), h('span', { className: 'v2t-cv' + (RM === 'c' ? ' c5-cvr' : '') }, CHV(RM === 'c' ? false : open))),
           open && RM !== 'c' ? h('div', { className: 'v2t-b' + (RM === 'b' ? ' c5-titles' : '') },
             rs.map(x => h(Row, { key: x.id, r: x, go }))) : null); };
       const nT = grpsT.reduce((a, g) => a + g[2].length, 0), nG = g => g[2].reduce((a, t) => a + t[1].length, 0), nList = grpsT.reduce((a, g) => a + nG(g), 0);
       const subjSelT = h('div', { className: 'pt-sel vf-tsel', style: { width: 170 } }, h(A.Select, { 'aria-label': 'Subject', size: 'small', value: S.subj || '', onChange: x => set({ subj: x || null, tpcBy: {} }), options: [{ value: '', label: optL('All subjects', null) }].concat(SUBJ.map(x => x[0]).filter(x => S.subj === x || rows.some(y => stOf(y)[0] === x) || nIn(S, { subj: x }) > 0).map(x => ({ value: x, label: optL(x, null) }))) }));
       const path = [['All e-com', true], [S.pt], [S.pgrp], [S.pcat], [S.cat], [S.pil], [S.sl]].filter(x => x[0] && x[0] !== true ? true : x[1]).map(x => x[0]);
       const SPEC = { aud: r => r.aud, season: r => r.season, feat: r => r.feat };
-      const gen5 = [['gen', S.gen], ['aud', S.aud], ['wear', S.wear], ['season', S.season], ['made', S.made], ['feat', S.feat]].filter(x => x[1] && !(SPEC[x[0]] && rows.some(SPEC[x[0]]))).map(x => x[1]);
+      const gen5 = [['partner', S.partner], ['pil', S.pil], ['sl', S.sl], ['gen', S.gen], ['aud', S.aud], ['wear', S.wear], ['season', S.season], ['made', S.made], ['feat', S.feat]].filter(x => x[1] && !(SPEC[x[0]] && rows.some(SPEC[x[0]]))).map(x => x[1]);
       const drT = RM === 'c' && S.c5dr ? grpsT.flatMap(g => g[2]).find(x => x[0] === S.c5dr) : null;
       return h(Card, { title: (V5 ? 'Guidelines' : 'Applies ' + where) + ' · ' + nList, tip: whereTip + 'One row per topic. Open a topic to see its guidelines.' + (V5 ? ' “From” says which level a guideline comes from: All e-com is the broadest, then division, business unit and sport. A narrower one wins.' : ''), right: h('div', { className: 'v2-ctl' }, subjSelT, showSel) },
         V5 && gen5.length ? h('p', { className: 'c5-note' }, 'No guidelines just for ' + gen5.join(', ') + ' yet. The general ones apply.') : null,
@@ -1377,7 +1386,8 @@ function Applies({ S, set, go, lvls, title }) {
       const cur = tps.some(x => x[0] === tb[sj]) ? tb[sj] : 'all', gcur = TV !== 'flat' && cur !== 'all' && TGRP[cur] && TGRP[cur].includes(gb[sj]) ? gb[sj] : null;
       return cur === 'all' ? tps.flatMap(x => x[1]) : rs.filter(x => stOf(x)[1] === cur && (!gcur || TG_ID[x.id] === gcur)); };
     const nShown = bySubj.reduce((a, g) => a + shownIn(g[2]).length, 0);
-    return h(Card, { title: 'Applies ' + where + ' · ' + nShown, right: showSel, tip: whereTip + (SPL ? 'Applies to sets which guidelines apply. Show only hides some of them; the rules stay. ' : '') + 'Grouped by subject. Pick a topic in each subject header. Each row says where it comes from. A market version replaces one global guideline in that market.' },
+    return h(Card, { title: 'Applies ' + where + ' · ' + nShown, right: showSel, tip: whereTip + 'Every guideline that applies here. Each row says the level it comes from: All e-com, the division or the sport. A market version replaces the global one in that market.' },
+      (() => { const own = [S.partner, S.pil, S.sl].filter(Boolean); return own.length ? h('p', { className: 'c5-note' }, 'No guidelines just for ' + own.join(' › ') + ' yet. ' + S.cat + ' and broader guidelines apply.') : null; })(),
       SPL && !QUIET && S.subj ? h('p', { className: 'vf-showing' }, h('span', null, 'Showing ' + nShown + ' of ' + totAll + ' · only ' + S.subj + (tpS ? ' › ' + tpS : '')), h('button', { type: 'button', className: 'vf-clr', onClick: () => set({ subj: null }) }, 'Show all')) : null,
       mk && !hasLoc ? h('div', { className: 'vf-banner' }, h(A.InlineMessage, { type: 'info' }, h('b', null, (nC === 1 ? 'No local guidelines for ' + mkA[0] : 'No local guidelines for these ' + nC + ' markets') + '.'), ' Global guidelines apply.')) : null,
       QUIET ? h('div', { className: 'vf-strow', role: 'group', 'aria-label': 'Subject and topic' }, subjSel, tpcSel) : null,
@@ -1437,7 +1447,7 @@ function Storyboard({ S }) {
 }
 function Level({ S, set, go }) {
   const ct = S.ct && CTYPES.find(t => t.id === S.ct);
-  const crumbs = [{ label: 'All e-com', onClick: () => go({ scr: 'guides', cat: null, ct: null }) }, { label: S.pt, onClick: () => go({ scr: 'guides', cat: null, ct: null }) }, { label: S.cat, onClick: ct ? () => go({ ct: null }) : undefined }].concat(ct ? [{ label: ct.med === 'Imagery' ? 'Image' : ct.med }, { label: ct.n }] : []).filter(c => c.label);
+  const crumbs = pathCrumbs(S, go);
   const own = S.cat === 'Football' && (!S.pt || S.pt === 'Footwear');
   return h(F, null,
     h(Top, { crumbs, meta: S.v === 5 ? null : scopeLine(S) }),
@@ -1487,7 +1497,7 @@ function Shot({ S, go, openBrief }) {
   const ct = CTYPES.find(t => t.id === S.ct) || CTYPES[0];
   const v = VIEWS.find(x => x.id === S.view);
   return h(F, null,
-    h(Top, { crumbs: [{ label: S.pt, onClick: () => go({ scr: 'guides' }) }, { label: S.cat, onClick: () => go({ scr: 'level', ct: null }) }, { label: ct.med }, { label: ct.n, onClick: () => go({ scr: 'level' }) }, { label: v.n }], meta: scopeLine(S) }),
+    h(Top, { crumbs: pathCrumbs(S, go, v.n), meta: scopeLine(S) }),
     h('div', { className: 'pt-cols' },
       h(Card, { title: 'What applies, in order', tip: 'Locked guidelines always win. Otherwise a narrower guideline replaces a wider one on the same topic.' }, h(Applied, { q: S, go })),
       h('aside', { className: 'pt-aside' }, h(LumaCard, { q: S, openBrief }))));
@@ -1499,7 +1509,7 @@ function Detail({ S, set, go }) {
   const H = hist(r);
   const cg = cmpOf(r.id);
   return h(F, null,
-    h(Top, { crumbs: (r.lvl === 'app' ? [{ label: 'Apparel', onClick: () => go({ scr: 'guides', pt: 'Apparel' }) }].concat(r.sport ? [{ label: r.sport, onClick: () => go({ scr: 'level', pt: 'Apparel', cat: r.sport, ct: null }) }] : []) : r.lvl === 'ecom' ? [{ label: 'All e-com', onClick: () => go({ scr: 'guides' }) }] : r.lvl === 'ftw' ? [{ label: 'Footwear', onClick: () => go({ scr: 'guides', pt: 'Footwear' }) }] : [{ label: 'Footwear', onClick: () => go({ scr: 'guides', pt: 'Footwear' }) }, { label: 'Football', onClick: () => go({ scr: 'level', pt: 'Footwear', cat: 'Football', ct: null }) }]).concat([{ label: r.t }]), meta: 'Topic: ' + r.topic + (MODE === 'main' ? ' · Digital · ' + r.ver + ' · ' + r.date : '') }),
+    h(Top, { crumbs: (r.lvl === 'ecom' ? [] : [{ label: 'All e-com', onClick: () => go({ scr: 'guides', pt: null, cat: null }) }]).concat(r.lvl === 'app' ? [{ label: 'Apparel', onClick: () => go({ scr: 'guides', pt: 'Apparel' }) }].concat(r.sport ? [{ label: r.sport, onClick: () => go({ scr: 'level', pt: 'Apparel', cat: r.sport, ct: null }) }] : []) : r.lvl === 'ecom' ? [{ label: 'All e-com', onClick: () => go({ scr: 'guides' }) }] : r.lvl === 'ftw' ? [{ label: 'Footwear', onClick: () => go({ scr: 'guides', pt: 'Footwear' }) }] : [{ label: 'Footwear', onClick: () => go({ scr: 'guides', pt: 'Footwear' }) }, { label: 'Football', onClick: () => go({ scr: 'level', pt: 'Footwear', cat: 'Football', ct: null }) }]).concat([{ label: r.t }]), meta: 'Topic: ' + r.topic + (MODE === 'main' ? ' · Digital · ' + r.ver + ' · ' + r.date : '') }),
     MODE === 'main' ? h(A.Tabs, { tabs: [{ label: 'Overview', value: 'overview' }].concat(r.id === 'shotsel' ? [{ label: 'Variations', value: 'vars', count: 2 }] : []).concat(cg && !cg.shotov ? [{ label: 'Variations', value: 'others', count: cg.rows.filter(x => x[3]).length - 1 }] : []).concat([{ label: 'History', value: 'history', count: H.length }]), value: S.tab, onChange: x => set({ tab: x }) }) : null,
     S.tab === 'vars' && r.id === 'shotsel' ? h(Variations, { S, set }) :
     S.tab === 'others' && cg && !cg.shotov ? h(OtherGroups, { r, c: cg, go }) :
@@ -1565,8 +1575,13 @@ function Add() {
 
 function Brief({ q }) {
   const { v, hard, local, shared } = applyShot(q);
-  return h('div', null, h('div', { className: 'pt-meta', style: { marginBottom: 16 } }, q.cat + ' · ' + v.n + ' · ' + [q.tier, q.mkt].join(' · ')),
-    h('ol', { style: { paddingLeft: 20, margin: 0 } }, hard.concat(local, shared).map(r => h('li', { key: r.id, style: { marginBottom: 12 } }, h('b', null, (r.type === 'hard' ? 'Locked: ' : '') + r.t), h('div', { className: 'pt-meta' }, r.s + ' · ' + r.imgs.filter(i => i[0]).length + ' images · ' + LV[r.lvl] + ' ' + r.ver)))));
+  const n = r => r.imgs.filter(i => i[0]).length;
+  const item = r => h('li', { key: r.id, className: 'br-i' },
+    h('div', null, h('b', null, r.t, r.type === 'hard' ? h(LkTag) : null), h('span', null, r.s)),
+    h('span', { className: 'br-m' }, 'from ' + LV[r.lvl] + ' · ' + r.ver), h('span', { className: 'br-m' }, n(r) ? n(r) + (n(r) === 1 ? ' image' : ' images') : 'Text only'));
+  const sec = (k, t, rs) => rs.length ? h('section', { key: k, className: 'ap-sec' }, h('div', { className: 'pt-grp' }, h('span', { className: 'pt-step' }, k), t + ' · ' + rs.length), h('ol', { className: 'br-l' }, rs.map(item))) : null;
+  return h('div', { className: 'br' }, h('div', { className: 'br-ctx' }, [q.cat, v.n, q.tier || 'All tiers', q.mkt].filter(Boolean).join(' · ')),
+    sec(1, 'Locked · always sent', hard), sec(2, 'This view only', local), sec(3, 'All views · shared', shared));
 }
 
 /* ---------- main prototype only ---------- */
