@@ -18,34 +18,34 @@ const VIEWS = [
 const LACED = ['plp', 'pdp', 'medial', 'top', 'flt', 'blt', 'd1', 'd2', 'mp'];
 const R = [
   { id: 'specs', type: 'guide', lvl: 'ecom', t: 'Tech specs: size and format', s: 'From the FTW guide, specs page', views: 'all', imgs: [], topic: 'Specs', ver: 'v1', date: '14 Oct 2026' },
-  { id: 'post', type: 'guide', lvl: 'ftw', t: 'Post-production and crops', s: 'Background, layering, shadow, retouching', views: 'all', imgs: [['shadow', 'Do']], topic: 'Post-production', ver: 'v2', date: '3 Nov 2026' },
-  { id: 'light', type: 'guide', lvl: 'ftw', t: 'Lighting', s: 'Main light for standard views, detail light (FTW guide p.53)', views: 'all', imgs: [['setup', 'Set-up'], ['light', 'Do']], topic: 'Lighting', ver: 'v1', date: '14 Oct 2026' },
+  { id: 'post', ct: ['pow'], type: 'guide', lvl: 'ftw', t: 'Post-production and crops', s: 'Background, layering, shadow, retouching', views: 'all', imgs: [['shadow', 'Do']], topic: 'Post-production', ver: 'v2', date: '3 Nov 2026' },
+  { id: 'light', ct: ['pow'], type: 'guide', lvl: 'ftw', t: 'Lighting', s: 'Main light for standard views, detail light (FTW guide p.53)', views: 'all', imgs: [['setup', 'Set-up'], ['light', 'Do']], topic: 'Lighting', ver: 'v1', date: '14 Oct 2026' },
   { id: 'tucked', type: 'hard', lvl: 'ftw', t: 'Lace ends tucked in, no knot visible', s: 'Every view that shows laces', views: LACED, imgs: [['laces', 'Do'], ['', "Don't"]], topic: 'Styling', ver: 'v3', date: '28 Nov 2026' },
   { id: 'cross', type: 'guide', lvl: 'ftw', t: 'Laces cross in an X', s: 'Footwear with laces', views: LACED, imgs: [['top', 'Do'], ['', "Don't"]], topic: 'Styling', not: 'Slides and laceless boots: no laces', ver: 'v2', date: '21 Nov 2026' },
-  { id: 'details', type: 'guide', lvl: 'ftw', t: 'Details: features, technology, branding, material', s: '2 detail shots for Tier 2 and 3, a 3rd if needed', views: ['d1', 'd2'], imgs: [['d1', 'Do'], ['d2', 'Do']], topic: 'Details', ver: 'v1', date: '14 Oct 2026' },
-  { id: 'refl', type: 'guide', lvl: 'ftw', t: 'Reflective and glow: black molleton', s: 'A black molleton replaces the standard background', views: ['refl'], imgs: [['refl', 'Do'], ['refl2', 'Standard']], topic: 'Lighting', onlyIf: 'Only for reflective or glow products', feat: 'Reflective / glow', ver: 'v1', date: '14 Oct 2026' },
-  { id: 'wp', type: 'guide', lvl: 'ftw', t: 'Waterproof: water drops on the toe', s: 'Only for waterproof, not water-resistant', views: ['d1', 'd2', 'wpd'], imgs: [['wp', 'Do']], topic: 'Details', onlyIf: 'Only for waterproof products', feat: 'Waterproof', ver: 'v1', date: '14 Oct 2026' },
+  { id: 'details', ct: ['pow'], type: 'guide', lvl: 'ftw', t: 'Details: features, technology, branding, material', s: '2 detail shots for Tier 2 and 3, a 3rd if needed', views: ['d1', 'd2'], imgs: [['d1', 'Do'], ['d2', 'Do']], topic: 'Details', ver: 'v1', date: '14 Oct 2026' },
+  { id: 'refl', ct: ['pow'], type: 'guide', lvl: 'ftw', t: 'Reflective and glow: black molleton', s: 'A black molleton replaces the standard background', views: ['refl'], imgs: [['refl', 'Do'], ['refl2', 'Standard']], topic: 'Lighting', onlyIf: 'Only for reflective or glow products', feat: 'Reflective / glow', ver: 'v1', date: '14 Oct 2026' },
+  { id: 'wp', ct: ['pow'], type: 'guide', lvl: 'ftw', t: 'Waterproof: water drops on the toe', s: 'Only for waterproof, not water-resistant', views: ['d1', 'd2', 'wpd'], imgs: [['wp', 'Do']], topic: 'Details', onlyIf: 'Only for waterproof products', feat: 'Waterproof', ver: 'v1', date: '14 Oct 2026' },
   { id: 'right', type: 'hard', lvl: 'fb', t: 'Right shoe only', s: 'Football views, every tier', views: 'all', imgs: [['pdp', 'Do']], topic: 'Carousels', ver: 'v2', date: '30 Nov 2026' },
-  { id: 'combo', type: 'guide', lvl: 'fb', t: 'PLP lateral is a combined view', s: 'Lateral and bottom in one image', views: ['plp'], imgs: [['combo', 'Do']], topic: 'Carousels', ver: 'v1', date: '2 Nov 2026' },
-  { id: 't2om', type: 'guide', lvl: 'fb', t: 'On-model still and video: Tier 2 only', s: 'Tier 3 has no on-model content', views: ['onmodel', 'video'], imgs: [['onmodel', 'Do']], topic: 'Carousels', ver: 'v1', date: '2 Nov 2026' },
+  { id: 'combo', ct: ['pow'], type: 'guide', lvl: 'fb', t: 'PLP lateral is a combined view', s: 'Lateral and bottom in one image', views: ['plp'], imgs: [['combo', 'Do']], topic: 'Carousels', ver: 'v1', date: '2 Nov 2026' },
+  { id: 't2om', ct: ['om', 'vid'], type: 'guide', lvl: 'fb', t: 'On-model still and video: Tier 2 only', s: 'Tier 3 has no on-model content', views: ['onmodel', 'video'], imgs: [['onmodel', 'Do']], topic: 'Carousels', ver: 'v1', date: '2 Nov 2026' },
   { id: 'ball', type: 'sel', lvl: 'fb', t: 'Ball only for on-pitch articles', s: 'Article pairing', views: 'all', imgs: [], topic: 'Selection', ver: 'v1', date: '2 Nov 2026' },
-  { id: 'rival', type: 'sel', lvl: 'fb', t: 'Rival clubs never share talent', s: 'Model selection, e.g. Manchester and Liverpool', views: ['onmodel', 'video'], imgs: [], topic: 'Selection', ver: 'v1', date: '2 Nov 2026', src: 'APP on-model guide p.186' },
+  { id: 'rival', ct: ['om', 'vid'], type: 'sel', lvl: 'fb', t: 'Rival clubs never share talent', s: 'Model selection, e.g. Manchester and Liverpool', views: ['onmodel', 'video'], imgs: [], topic: 'Selection', ver: 'v1', date: '2 Nov 2026', src: 'APP on-model guide p.186' },
   /* Audience · FTW guide p.66–68 */
-  { id: 'cropad', type: 'guide', lvl: 'ftw', t: 'Boots PLP crop: not centred, shadow never cut', s: '3 units whitespace from the right. Adult footwear only', views: ['plp'], imgs: [['cropad', 'Do']], topic: 'Crops', aud: ['Adult'], ver: 'v1', date: '14 Oct 2026', src: 'FTW guide p.66' },
-  { id: 'plpinf', type: 'guide', lvl: 'ftw', t: 'PLP size for infants: 12 units', s: '6 units whitespace left and right, centred', views: ['plp'], imgs: [['plpinf', 'Do']], topic: 'Crops', aud: ['Infant'], ver: 'v1', date: '14 Oct 2026', src: 'FTW guide p.67' },
-  { id: 'plpkid', type: 'guide', lvl: 'ftw', t: 'PLP size for kids: 14 units', s: '5 units whitespace left and right, centred', views: ['plp'], imgs: [['plpkid', 'Do']], topic: 'Crops', aud: ['Kids'], ver: 'v1', date: '14 Oct 2026', src: 'FTW guide p.67' },
-  { id: 'plpjr', type: 'guide', lvl: 'ftw', t: 'PLP size for juniors: 16 units', s: '4 units whitespace left and right, centred', views: ['plp'], imgs: [['plpjr', 'Do']], topic: 'Crops', aud: ['Junior'], ver: 'v1', date: '14 Oct 2026', src: 'FTW guide p.67' },
-  { id: 'bootkid', type: 'guide', lvl: 'ftw', t: 'Boots PLP for young audiences: smaller sizes', s: 'Infant boots 10 units, kids 12, juniors 14', views: ['plp'], imgs: [['bootkid', 'Do']], topic: 'Crops', aud: ['Infant', 'Kids', 'Junior'], ver: 'v1', date: '14 Oct 2026', src: 'FTW guide p.68' },
+  { id: 'cropad', ct: ['pow'], notAud: ['Infant', 'Kids', 'Junior'], type: 'guide', lvl: 'ftw', t: 'Boots PLP crop: not centred, shadow never cut', s: '3 units whitespace from the right. Adult footwear only', views: ['plp'], imgs: [['cropad', 'Do']], topic: 'Crops', aud: ['Adult'], ver: 'v1', date: '14 Oct 2026', src: 'FTW guide p.66' },
+  { id: 'plpinf', ct: ['pow'], type: 'guide', lvl: 'ftw', t: 'PLP size for infants: 12 units', s: '6 units whitespace left and right, centred', views: ['plp'], imgs: [['plpinf', 'Do']], topic: 'Crops', aud: ['Infant'], ver: 'v1', date: '14 Oct 2026', src: 'FTW guide p.67' },
+  { id: 'plpkid', ct: ['pow'], type: 'guide', lvl: 'ftw', t: 'PLP size for kids: 14 units', s: '5 units whitespace left and right, centred', views: ['plp'], imgs: [['plpkid', 'Do']], topic: 'Crops', aud: ['Kids'], ver: 'v1', date: '14 Oct 2026', src: 'FTW guide p.67' },
+  { id: 'plpjr', ct: ['pow'], type: 'guide', lvl: 'ftw', t: 'PLP size for juniors: 16 units', s: '4 units whitespace left and right, centred', views: ['plp'], imgs: [['plpjr', 'Do']], topic: 'Crops', aud: ['Junior'], ver: 'v1', date: '14 Oct 2026', src: 'FTW guide p.67' },
+  { id: 'bootkid', ct: ['pow'], type: 'guide', lvl: 'ftw', t: 'Boots PLP for young audiences: smaller sizes', s: 'Infant boots 10 units, kids 12, juniors 14', views: ['plp'], imgs: [['bootkid', 'Do']], topic: 'Crops', aud: ['Infant', 'Kids', 'Junior'], ver: 'v1', date: '14 Oct 2026', src: 'FTW guide p.68' },
   /* Season · FTW guide p.5 and p.37 */
-  { id: 'fw26om', type: 'guide', lvl: 'ftw', t: 'FW26: Tier 2 on-model only for selected kids and infants', s: 'Adult footwear gets stills only this season', views: ['onmodel', 'video'], imgs: [['kidom', 'Do']], topic: 'Carousels', season: 'FW26', ver: 'v1', date: '14 Oct 2026', src: 'FTW guide p.5' },
+  { id: 'fw26om', ct: ['om', 'vid'], type: 'guide', lvl: 'ftw', t: 'FW26: Tier 2 on-model only for selected kids and infants', s: 'Adult footwear gets stills only this season', views: ['onmodel', 'video'], imgs: [['kidom', 'Do']], topic: 'Carousels', season: 'FW26', ver: 'v1', date: '14 Oct 2026', src: 'FTW guide p.5' },
   { id: 'ss27led', type: 'guide', lvl: 'ftw', t: 'SS27: LED lights get a special PLP video', s: 'Selected Tier 2 infants, kids and juniors articles', views: ['plp'], imgs: [['led', 'Do']], topic: 'Carousels', season: 'SS27', aud: ['Infant', 'Kids', 'Junior'], feat: 'LED lights', onlyIf: 'Only for products with LED lights', ver: 'v1', date: '14 Oct 2026', src: 'FTW guide p.5, p.37' },
   /* Brand / division · FTW on-model guide p.6, 9–11 · FTW guide p.48 */
-  { id: 'stysp', type: 'guide', lvl: 'ftw', t: 'Style with adidas Sport products only', s: 'Same category, e.g. running shoes with running pants', views: ['onmodel', 'video'], imgs: [['stysp', 'Do']], topic: 'Styling', div: ['Football', 'Running', 'Specialty sports', 'Outdoor (Terrex)'], ver: 'v1', date: '14 Oct 2026', src: 'FTW on-model guide p.9' },
-  { id: 'stysw', type: 'guide', lvl: 'ftw', t: 'Style with Sportswear apparel stock', s: 'Up to 30% can be paired with jeans. Socks match the shoes', views: ['onmodel', 'video'], imgs: [['stysw', 'Do']], topic: 'Styling', div: ['Sportswear'], ver: 'v1', date: '14 Oct 2026', src: 'FTW on-model guide p.10' },
-  { id: 'styor', type: 'guide', lvl: 'ftw', t: 'Style with Originals products only', s: 'Rolled or cuffed pants. High tops never with cropped pants', views: ['onmodel', 'video'], imgs: [['styor', 'Do']], topic: 'Styling', div: ['Originals'], ver: 'v1', date: '14 Oct 2026', src: 'FTW on-model guide p.11' },
-  { id: 'castor', type: 'guide', lvl: 'ftw', t: 'Include talents with a disability or leg prosthesis', s: 'Originals on-model stills, no video', views: ['onmodel'], imgs: [], topic: 'Casting', div: ['Originals'], ver: 'v1', date: '14 Oct 2026', src: 'FTW on-model guide p.6' },
+  { id: 'stysp', ct: ['om', 'vid'], type: 'guide', lvl: 'ftw', t: 'Style with adidas Sport products only', s: 'Same category, e.g. running shoes with running pants', views: ['onmodel', 'video'], imgs: [['stysp', 'Do']], topic: 'Styling', div: ['Football', 'Running', 'Specialty sports', 'Outdoor (Terrex)'], ver: 'v1', date: '14 Oct 2026', src: 'FTW on-model guide p.9' },
+  { id: 'stysw', ct: ['om', 'vid'], type: 'guide', lvl: 'ftw', t: 'Style with Sportswear apparel stock', s: 'Up to 30% can be paired with jeans. Socks match the shoes', views: ['onmodel', 'video'], imgs: [['stysw', 'Do']], topic: 'Styling', div: ['Sportswear'], ver: 'v1', date: '14 Oct 2026', src: 'FTW on-model guide p.10' },
+  { id: 'styor', ct: ['om', 'vid'], type: 'guide', lvl: 'ftw', t: 'Style with Originals products only', s: 'Rolled or cuffed pants. High tops never with cropped pants', views: ['onmodel', 'video'], imgs: [['styor', 'Do']], topic: 'Styling', div: ['Originals'], ver: 'v1', date: '14 Oct 2026', src: 'FTW on-model guide p.11' },
+  { id: 'castor', ct: ['om'], type: 'guide', lvl: 'ftw', t: 'Include talents with a disability or leg prosthesis', s: 'Originals on-model stills, no video', views: ['onmodel'], imgs: [], topic: 'Casting', div: ['Originals'], ver: 'v1', date: '14 Oct 2026', src: 'FTW on-model guide p.6' },
   { id: 'skate', type: 'guide', lvl: 'ftw', t: 'Skateboarding lacing: looser, top loop open', s: 'Tongue not cinched. Exceptions: Nora and Glenburn styles', views: LACED, imgs: [['skdo', 'Do'], ['skdont', "Don't"]], topic: 'Styling', div: ['Originals'], sport: 'Skateboarding', ver: 'v1', date: '14 Oct 2026', src: 'FTW guide p.48' },
-  { id: 'castfb', type: 'guide', lvl: 'fb', t: 'Football models: strong calves', s: 'Fit, toned musculature. Leg hair trimmed, ankles shaved', views: ['onmodel', 'video'], imgs: [['castfb', 'Do']], topic: 'Casting', ver: 'v1', date: '14 Oct 2026', src: 'FTW on-model guide p.6' },
+  { id: 'castfb', ct: ['om', 'vid'], type: 'guide', lvl: 'fb', t: 'Football models: strong calves', s: 'Fit, toned musculature. Leg hair trimmed, ankles shaved', views: ['onmodel', 'video'], imgs: [['castfb', 'Do']], topic: 'Casting', ver: 'v1', date: '14 Oct 2026', src: 'FTW on-model guide p.6' },
   /* Global / local · APP on-model guide p.186 */
   { id: 'clubjp', type: 'guide', lvl: 'app', pts: ['Apparel'], sport: 'Football', t: 'Japanese clubs: cast talent who looks local', s: 'Applies to all ages, genders and brands', views: 'all', imgs: [], topic: 'Casting', local: ['Japan'], repl: 'Football talent selection',  ver: 'v1', date: '14 Oct 2026', src: 'APP on-model guide p.186' },
   { id: 'clublam', type: 'guide', lvl: 'app', pts: ['Apparel'], sport: 'Football', t: 'LAM A-clubs: cast talent who looks local or regional', s: 'Applies to all ages, genders and brands', views: 'all', imgs: [], topic: 'Casting', local: ['Latin America'], repl: 'Football talent selection',  ver: 'v1', date: '14 Oct 2026', src: 'APP on-model guide p.186' }];
@@ -56,7 +56,8 @@ const HIST = {
   cross: [['v2', '21 Nov 2026', 'Footwear digital owner', 'Added "not for slides and laceless boots"'], ['v1', '14 Oct 2026', 'Footwear digital owner', 'Created from the FTW guide']],
   post: [['v2', '3 Nov 2026', 'Footwear digital owner', 'Added shadow and retouching'], ['v1', '14 Oct 2026', 'Footwear digital owner', 'Created from the FTW guide']]};
 const hist = r => HIST[r.id] || [[r.ver, r.date, r.lvl === 'fb' ? 'Football digital owner' : 'Footwear digital owner', r.lvl === 'fb' ? 'Created' : 'Created from the FTW guide']];
-const LV = { ecom: 'All e-com', ftw: 'Footwear', fb: 'Football', app: 'Apparel' };
+const LV = { ecom: 'All e-com', ftw: 'Footwear', fb: 'Football', app: 'Apparel', acc: 'Accessories' };
+const lvN = r => r.lvl === 'sp' ? r.sport : r.lvl === 'sl' ? r.sl : r.lvl === 'partner' ? r.partner : r.lvl === 'pil' ? r.pil : LV[r.lvl];
 /* Core groups: canvas board "What repeats in the PDFs". Every guideline and rule sits in exactly one. */
 const GRP = ['Views and carousel', 'Framing and crops', 'Lighting', 'Product treatment', 'Styling', 'Talent', 'Post-production', 'Tech specs'];
 const GRP_T = { Specs: 'Tech specs', 'Post-production': 'Post-production', Lighting: 'Lighting', Styling: 'Styling', Details: 'Views and carousel', Carousels: 'Views and carousel', Crops: 'Framing and crops', Casting: 'Talent' };
@@ -71,6 +72,55 @@ const DEC_T = ['Shot selection', 'Set rules', 'Article pairing', 'Multi-person p
 const ST_T = { Crops: ['Shot', 'Composition'], Carousels: ['Shot', 'Composition'], Details: ['Shot', 'Shot selection'], Lighting: ['Shot', 'Lighting'], 'Post-production': ['Shot', 'Post-production'], Specs: ['Shot', 'Tech specs'], Styling: ['Outfit', 'Styling'], Casting: ['Talent', 'Talent selection'] };
 const ST_ID = { tucked: ['Product', 'Product treatment'], cross: ['Product', 'Product treatment'], skate: ['Product', 'Product treatment'], ball: ['Outfit', 'Article pairing'], rival: ['Talent', 'Talent selection'], wp: ['Product', 'Feature demonstration'], ss27led: ['Product', 'Feature demonstration'] };
 const stOf = r => ST_ID[r.id] || ST_T[r.topic] || ['Outfit', 'Styling'];
+/* ---------- More guidelines from the PDFs, so every filter changes the list. Source on every entry: guide + page. ----------
+   lvl: app = Apparel, acc = Accessories, sp = one sport (r.sport), sl = one sales line (r.sl), partner = one partner (r.partner).
+   ct = content types it is for (pow on white, om on-model, man mannequin, lay lay-down, table on-table, vid video). st = [subject, topic]. */
+const APPG = 'APP on-model guide', ACCG = 'ACC guide', FMLG = 'Flat, mannequin, lay-down guide', VIDG = 'APP video guide', FOMG = 'FTW on-model guide';
+const R2 = [
+  /* Apparel · all sports */
+  { id: 'a_cast', type: 'guide', lvl: 'app', pts: ['Apparel'], ct: ['om', 'vid'], st: ['Talent', 'Talent selection'], t: 'Sport talent: athletic, never bodybuilder', s: 'Appears 18–24, fit and toned, real sport ability', src: APPG + ' p.6' },
+  { id: 'a_hair', type: 'guide', lvl: 'app', pts: ['Apparel'], ct: ['om', 'vid'], st: ['Talent', 'Hair and make-up'], t: 'Hair styled as if mid-sport', s: 'Functional, never in the way of the move', src: APPG + ' p.11' },
+  { id: 'a_expr', type: 'guide', lvl: 'app', pts: ['Apparel'], ct: ['om', 'vid'], st: ['Talent', 'Expression and gaze'], t: 'Candid confidence', s: 'Proud and focused, never arrogant', src: APPG + ' p.16' },
+  { id: 'a_tattoo', type: 'hard', lvl: 'app', pts: ['Apparel'], ct: ['om', 'vid'], st: ['Talent', 'Grooming and jewellery'], t: 'No visible tattoos', s: 'Cover with make-up or retouch', src: APPG + ' p.8' },
+  { id: 'a_cat', type: 'guide', lvl: 'app', pts: ['Apparel'], ct: ['om', 'vid'], st: ['Outfit', 'Styling'], t: 'Style with Sport products of the same category', s: 'Training top with training bottom. No tuck unless the style needs it', src: APPG + ' p.22' },
+  { id: 'a_socks', type: 'guide', lvl: 'app', pts: ['Apparel'], ct: ['om'], st: ['Outfit', 'Styling'], t: 'Socks match the category', s: 'Not visible with long pants', src: APPG + ' p.33' },
+  { id: 'a_shoes', type: 'sel', lvl: 'app', pts: ['Apparel'], ct: ['om'], st: ['Outfit', 'Article pairing'], t: 'Shoes from the same category', s: 'e.g. tennis shoes with tennis bottoms', src: APPG + ' p.32' },
+  { id: 'a_views', type: 'sel', lvl: 'app', pts: ['Apparel'], ct: ['om'], st: ['Shot', 'Shot selection'], t: 'Front, back and walking view', s: 'Tier 2 and 3. Walking view is always full body', src: APPG + ' p.39' },
+  { id: 'a_incl', type: 'guide', lvl: 'app', pts: ['Apparel'], ct: ['om', 'vid'], aud: ['Inclusive sizing'], st: ['Talent', 'Talent selection'], t: 'Inclusive sizing: an attitude, not a body type', s: 'Cast women who show positive energy', src: APPG + ' p.7' },
+  /* Apparel · per sport */
+  { id: 'a_run_sty', type: 'guide', lvl: 'sp', sport: 'Running', pts: ['Apparel'], ct: ['om'], st: ['Outfit', 'Styling'], t: 'Running: style in this order', s: 'Current range, season, category, then pillar', src: APPG + ' p.140' },
+  { id: 'a_run_pose', type: 'guide', lvl: 'sp', sport: 'Running', pts: ['Apparel'], ct: ['om'], st: ['Talent', 'Pose'], t: 'Running poses: running moves, not running', s: 'Exuberant, not too serious', src: APPG + ' p.103' },
+  { id: 'a_pt_polo', type: 'guide', lvl: 'sp', sport: 'Padel & Tennis', pts: ['Apparel'], ct: ['om'], st: ['Outfit', 'Styling'], t: 'Polos untucked, collar down', s: 'Top button undone. Prints with neutral solids', src: APPG + ' p.49' },
+  { id: 'a_pt_only', type: 'sel', lvl: 'sp', sport: 'Padel & Tennis', pts: ['Apparel'], ct: ['om'], st: ['Outfit', 'Article pairing'], t: 'Only Padel and Tennis apparel', s: 'Never mixed with other categories', src: APPG + ' p.49' },
+  { id: 'a_pt_jew', type: 'guide', lvl: 'sp', sport: 'Padel & Tennis', pts: ['Apparel'], ct: ['om'], st: ['Talent', 'Grooming and jewellery'], t: 'No jewellery', s: 'Padel and Tennis talent', src: APPG + ' p.49' },
+  { id: 'a_trn_knot', type: 'guide', lvl: 'sp', sport: 'Training & Yoga', pts: ['Apparel'], ct: ['om'], st: ['Outfit', 'Styling'], t: 'Tops can be knotted', s: 'For a dynamic look. Never cover key features', src: APPG + ' p.87' },
+  { id: 'a_fb_kids', type: 'guide', lvl: 'sp', sport: 'Football', pts: ['Apparel'], ct: ['om'], aud: ['Kids', 'Junior'], st: ['Outfit', 'Styling'], t: 'Kids football: fan look', s: 'Replica jersey with lifestyle bottoms', src: APPG + ' p.718' },
+  { id: 'a_fb_walk', type: 'guide', lvl: 'sp', sport: 'Football', pts: ['Apparel'], ct: ['om'], st: ['Talent', 'Pose'], t: 'Football walking view: full body', s: 'Shows the performance side', src: APPG + ' p.728' },
+  { id: 'a_fb_gk', type: 'sel', lvl: 'sp', sport: 'Football', pts: ['Apparel'], ct: ['om'], st: ['Outfit', 'Article pairing'], t: 'Goalkeeper gloves only with goalkeeper jerseys', s: 'Then allowed in all views', src: APPG + ' p.183' },
+  { id: 'a_mot_cast', type: 'guide', lvl: 'sp', sport: 'Motorsport', pts: ['Apparel'], ct: ['om'], st: ['Talent', 'Talent selection'], t: 'Teamwear: cast the F1 driver persona', s: 'Control, precision, hunger for speed', src: APPG + ' p.309' },
+  { id: 'a_mot_merc', type: 'guide', lvl: 'partner', partner: 'Mercedes', sport: 'Motorsport', pts: ['Apparel'], ct: ['om'], st: ['Product', 'Branding visibility'], t: 'Mercedes: bold pattern, modern performance', s: 'Teamwear is technical F1 wear', src: APPG + ' p.302' },
+  /* Apparel · mannequin and lay-down */
+  { id: 'm_fit', type: 'guide', lvl: 'app', pts: ['Apparel'], ct: ['man'], st: ['Product', 'Fit and drape'], t: 'Men’s tops straight, women’s slightly tailored', s: 'Oversized fits can be looser', src: FMLG + ' p.12' },
+  { id: 'm_over', type: 'guide', lvl: 'app', pts: ['Apparel'], ct: ['man', 'lay'], st: ['Product', 'Fit and drape'], t: 'Oversized must look oversized', s: 'Never pulled or tightened at the waist', src: FMLG + ' p.36' },
+  { id: 'm_approved', type: 'hard', lvl: 'app', pts: ['Apparel'], ct: ['man'], st: ['Scene', 'Background and set'], t: 'Only adidas-approved mannequins', s: 'Male, female and junior forms', src: FMLG + ' p.10' },
+  { id: 'm_fb_back', type: 'sel', lvl: 'sp', sport: 'Football', pts: ['Apparel'], ct: ['man'], st: ['Shot', 'Shot selection'], t: 'Football tops: add a back view', s: 'Needed for name and number personalisation', src: FMLG + ' p.12' },
+  /* Apparel · video */
+  { id: 'v_len', type: 'guide', lvl: 'app', pts: ['Apparel'], ct: ['vid'], st: ['Shot', 'Motion and edit'], t: 'Video: 13–16 seconds, mobile first', s: 'Length depends on details and sport moves', src: VIDG + ' p.4' },
+  /* Accessories */
+  { id: 'c_bag', type: 'guide', lvl: 'acc', pts: ['Accessories'], ct: ['pow', 'table'], st: ['Product', 'Product treatment'], t: 'Bags filled as if in use', s: 'Symmetric, three-dimensional, never bulging', src: ACCG + ' p.13' },
+  { id: 'c_props', type: 'guide', lvl: 'acc', pts: ['Accessories'], ct: ['pow', 'table'], st: ['Scene', 'Props'], t: 'Props show pockets and size', s: 'Use products of the same sub-brand and sport', src: ACCG + ' p.19' },
+  { id: 'c_beanie', type: 'sel', lvl: 'acc', pts: ['Accessories'], ct: ['table'], st: ['Shot', 'Shot selection'], t: 'Beanies on table: 4 views', s: 'Front, back and 2 details', src: ACCG + ' p.41' },
+  /* Footwear · per sport, sales line and video */
+  { id: 'f_run_vid', type: 'guide', lvl: 'sp', sport: 'Running', pts: ['Footwear'], ct: ['vid'], st: ['Shot', 'Motion and edit'], t: 'Running video: show the sole cushioning', s: 'Detail 1 in slow motion while running', src: FOMG + ' p.26' },
+  { id: 'f_ten_vid', type: 'guide', lvl: 'sp', sport: 'Padel & Tennis', pts: ['Footwear'], ct: ['vid'], st: ['Shot', 'Motion and edit'], t: 'Tennis video: show the sole on the serve', s: 'Detail 2 in slow motion', src: FOMG + ' p.32' },
+  { id: 'f_fb_vid', type: 'guide', lvl: 'fb', pts: ['Footwear'], ct: ['vid'], st: ['Shot', 'Motion and edit'], t: 'Football video: toe-cap hits the ground', s: 'Detail 2 in slow motion, sole close up', src: FOMG + ' p.29' },
+  { id: 'f_gaz', type: 'guide', lvl: 'sl', sl: 'Gazelle', sport: 'Skateboarding', pts: ['Footwear'], ct: ['om'], st: ['Outfit', 'Styling'], t: 'Gazelle: always with Originals socks', s: 'Terrace styles, like Hamburg', src: FOMG + ' p.11' },
+  { id: 'f_ham', type: 'guide', lvl: 'sl', sl: 'Hamburg', sport: 'Skateboarding', pts: ['Footwear'], ct: ['om'], st: ['Outfit', 'Styling'], t: 'Hamburg: always with Originals socks', s: 'Terrace styles, like Gazelle', src: FOMG + ' p.11' },
+  { id: 'f_sk_socks', type: 'guide', lvl: 'sp', sport: 'Skateboarding', pts: ['Footwear'], ct: ['om'], st: ['Outfit', 'Styling'], t: 'Skate shoes with white crew Originals socks', s: 'Laces in a natural loop', src: FOMG + ' p.11' },
+  { id: 'f_kids_vid', type: 'guide', lvl: 'ftw', pts: ['Footwear'], ct: ['vid'], aud: ['Kids', 'Infant'], st: ['Talent', 'Pose'], t: 'Kids video: a parent helps put the shoe on', s: 'Kid sits on the cube, parent closes the velcro', src: FOMG + ' p.49' }
+];
+R2.forEach(r => { r.views = r.views || 'all'; r.imgs = r.imgs || []; r.topic = r.st[1]; r.ver = r.ver || 'v1'; r.date = r.date || '12 Dec 2026'; ST_ID[r.id] = r.st; });
+R.push(...R2);
 const SIC = Object.fromEntries(SUBJ);
 const optL = (t, n) => h('span', { className: 'vf-ol' }, t, n != null ? h('span', { className: 'vf-optn' }, n) : null);
 const EmptyNote = (t, key) => h('div', { key, className: 'vf-empty' }, h(A.Icon, { name: 'info', size: 16 }), h('span', null, t));
@@ -125,8 +175,8 @@ const DEP = (k, v, S) =>
   : k === 'dtype' && !(S.view === 'd1' || S.view === 'd2') ? 'Only for Detail 1 and Detail 2'
   : null;
 const QUIET = (() => { try { return new URLSearchParams(location.search).has('quiet') || !!window.PT_QUIET || (window.PT_VARIANT || 1) === 1 || window.PT_VARIANT === 4; } catch (e) { return false; } })();
-const lvlsFor = S => !S.pt ? (S.cat === 'Football' ? ['ecom', 'ftw', 'app', 'fb'] : ['ecom', 'ftw', 'app']) : S.pt === 'Apparel' ? ['ecom', 'app'] : S.pt !== 'Footwear' ? ['ecom'] : S.cat === 'Football' ? ['ecom', 'ftw', 'fb'] : ['ecom', 'ftw'];
-const inScope = (r, S) => lvlsFor(S).includes(r.lvl) && (!r.pts || !S.pt || r.pts.includes(S.pt)) && (!r.sport || r.sport === S.cat)
+const lvlsFor = S => (!S.pt ? (S.cat === 'Football' ? ['ecom', 'ftw', 'app', 'acc', 'fb'] : ['ecom', 'ftw', 'app', 'acc']) : S.pt === 'Apparel' ? ['ecom', 'app'] : S.pt === 'Accessories' ? ['ecom', 'acc'] : S.cat === 'Football' ? ['ecom', 'ftw', 'fb'] : ['ecom', 'ftw']).concat(['sp', 'pil', 'sl', 'partner']);
+const inScope = (r, S) => lvlsFor(S).includes(r.lvl) && (!r.pts || !S.pt || r.pts.includes(S.pt)) && (!r.sport || r.sport === S.cat) && (r.lvl !== 'sl' || r.sl === S.sl) && (r.lvl !== 'partner' || r.partner === S.partner) && (r.lvl !== 'pil' || r.pil === S.pil)
   && (!r.div || !SPORTDIV[S.cat] || r.div.some(d => SPORTDIV[S.cat].includes(d)));
 const scopeRules = S => R.filter(r => inScope(r, S));
 const countFor = (k, v, S) => scopeRules(S).filter(r => fits(r, Object.assign({}, S, { [k]: v }))).length;
@@ -141,7 +191,8 @@ function clean(n, prev) {
   return n;
 }
 const RESET = { mkts: [], grp: null, gen: null, fit: null, wear: null, who: null, tier: null, aud: null, mkt: 'All markets', topic: null, scope: null, div: null, season: null, made: null, feat: null, pcat: null, sl: null, dtype: null, subj: null, tpcBy: null };
-const fits = (r, S) => (!S.subj || stOf(r)[0] === S.subj) &&  (!S.conf || S.conf === 'No') && (!S.stat || S.stat === 'Published') && (!S.grp || grpOf(r) === S.grp) && (!S.own || ownerOf(r) === S.own) && (!S.srcf || srcOf(r) === S.srcf) && (!S.topic || r.topic === S.topic) && (!S.feat || !r.feat || r.feat === (TECH_MAP[S.feat] || S.feat)) && (!S.scope || (S.scope === 'Local') === !!r.local)
+const medOf = id => { const t = CTYPES.find(x => x.id === id); return t ? (t.med === 'Imagery' ? 'Image' : t.med) : null; };
+const fits = (r, S) => (!S.ct || !r.ct || r.ct.includes(S.ct)) && (!S.fmt || !r.ct || r.ct.some(c => medOf(c) === S.fmt)) && (!S.aud || !r.aud || r.aud.includes(S.aud)) && (!S.aud || !r.notAud || !r.notAud.includes(S.aud)) && (!S.subj || stOf(r)[0] === S.subj) &&  (!S.conf || S.conf === 'No') && (!S.stat || S.stat === 'Published') && (!S.grp || grpOf(r) === S.grp) && (!S.own || ownerOf(r) === S.own) && (!S.srcf || srcOf(r) === S.srcf) && (!S.topic || r.topic === S.topic) && (!S.feat || !r.feat || r.feat === (TECH_MAP[S.feat] || S.feat)) && (!S.scope || (S.scope === 'Local') === !!r.local)
   && (!r.aud || !S.aud || r.aud.includes(S.aud)) && (S.season === 'Evergreen' ? !r.season : (!r.season || !S.season || r.season === S.season)) && (!r.div || !S.div || r.div.includes(S.div))
   && (!r.local || (S.mkts && !S.mkts.length) || (S.mkts ? S.mkts.some(m => r.local.includes(m) || (r.local.includes('Latin America') && LAT.includes(m))) : (!['Japan', 'South Korea', 'Latin America'].includes(S.mkt) || r.local.includes(S.mkt))));
 const scopeLine = S => [S.tier || 'All tiers', S.aud || 'All consumers', S.mkt].concat(['scope', 'div', 'season', 'made', 'topic', 'feat', 'pcat', 'sl', 'dtype'].map(k => S[k]).filter(Boolean)).join(' · ');
@@ -194,7 +245,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-more{display:flex;align-items:center;gap:8px;width:100%;margin-top:16px;border:0;background:none;padding:0;font:inherit;font-size:15px;font-weight:600;cursor:pointer;min-height:28px}.vf-more .vf-chv{margin-left:4px}',
 '.vf-morebody{margin-top:8px}',
 '.vf-gs{position:relative;width:440px}.vf-gs .vf-srch{margin:0;height:36px}.vf-gpop{position:absolute;top:40px;left:0;right:0;z-index:30;margin:0;max-height:480px;overflow:auto}',
-'.vx-r{grid-template-columns:120px minmax(0,1fr) auto 56px!important;align-items:center}.vx-h{padding:0 0 12px!important;border-bottom:1px solid var(--gray-200)!important;font-size:12px!important;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600)}.vx-from{font-size:13px;color:var(--gray-600)}.vx-me{font-size:12px!important;color:var(--black)!important;font-weight:600}.vx-r .vx-g span{white-space:nowrap}.vx-r.me{background:#F8FAFC!important;box-shadow:-12px 0 0 #F8FAFC,12px 0 0 #F8FAFC!important;padding-left:0!important}.vx-r .cx-im img{width:56px;height:56px;object-fit:contain}.br-ctx{font-size:13px;color:var(--gray-600);margin-bottom:8px}.br-l{list-style:none;margin:0;padding:0}.br-i{display:grid;grid-template-columns:minmax(0,1fr) 140px 72px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--gray-100)}.br-i:last-child{border-bottom:0}.br-i>div{display:flex;flex-direction:column;gap:2px;min-width:0}.br-i b{font-size:14px;font-weight:600}.br-i b .pt-lk{display:inline-flex;vertical-align:-2px;margin-left:6px}.br-i>div>span,.br-m{font-size:13px;color:var(--gray-600)}.br-m{text-align:right}.sb-steps{list-style:none;margin:16px 0 0;padding:0;position:relative}.sb-steps:before{content:"";position:absolute;left:11px;top:12px;bottom:12px;width:1px;background:var(--gray-400);z-index:0}.sb-steps li{position:relative;display:flex;align-items:center;gap:16px;padding:8px 0;font-size:14px}.sb-steps .pt-step{flex:none;position:relative;z-index:1}.sb-steps .sb-det span:last-child{font-weight:600}.ap-sec{margin-top:24px}.ap-sec:first-child{margin-top:8px}.ap-sec>.pt-grp{margin:0;padding:0 0 12px;min-height:24px;border-bottom:1px solid var(--gray-200)}.ap-sec>.vf-empty{padding:12px 0;margin:0}.ap-sec>.pt-r{margin-top:0!important;border-top:0!important;border-bottom:1px solid var(--gray-100)!important}.ap-sec>.pt-r:last-child{border-bottom:0!important}.vf-field .vf-ot{flex:1;text-align:left}.vf-field.vf-act{border-color:var(--black)!important;box-shadow:none!important}.vf-ot{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:12px}.vf-os{flex:none}.vf-all{color:var(--blue-500);border-top:1px solid var(--gray-100);margin-top:4px}',
+'.dt-tabs .aui-tabs{background:transparent!important;box-shadow:none!important;border-bottom:1px solid var(--gray-200)!important}.dt-tabs .aui-tab{background:transparent!important}.dt-tabs .aui-numbadge{background:var(--gray-200)!important;color:var(--gray-700)!important}.dt-tabs+*{margin-top:24px}.c5-more{display:block;font-size:12px;color:var(--gray-500);margin-top:2px}.vx-r{grid-template-columns:120px minmax(0,1fr) auto 56px!important;align-items:center}.vx-h{padding:0 0 12px!important;border-bottom:1px solid var(--gray-200)!important;font-size:12px!important;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600)}.vx-from{font-size:13px;color:var(--gray-600)}.vx-me{font-size:12px!important;color:var(--black)!important;font-weight:600}.vx-r .vx-g span{white-space:nowrap}.vx-r.me{background:#F8FAFC!important;box-shadow:-12px 0 0 #F8FAFC,12px 0 0 #F8FAFC!important;padding-left:0!important}.vx-r .cx-im img{width:56px;height:56px;object-fit:contain}.br-ctx{font-size:13px;color:var(--gray-600);margin-bottom:8px}.br-l{list-style:none;margin:0;padding:0}.br-i{display:grid;grid-template-columns:minmax(0,1fr) 140px 72px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--gray-100)}.br-i:last-child{border-bottom:0}.br-i>div{display:flex;flex-direction:column;gap:2px;min-width:0}.br-i b{font-size:14px;font-weight:600}.br-i b .pt-lk{display:inline-flex;vertical-align:-2px;margin-left:6px}.br-i>div>span,.br-m{font-size:13px;color:var(--gray-600)}.br-m{text-align:right}.sb-steps{list-style:none;margin:16px 0 0;padding:0;position:relative}.sb-steps:before{content:"";position:absolute;left:11px;top:12px;bottom:12px;width:1px;background:var(--gray-400);z-index:0}.sb-steps li{position:relative;display:flex;align-items:center;gap:16px;padding:8px 0;font-size:14px}.sb-steps .pt-step{flex:none;position:relative;z-index:1}.sb-steps .sb-det span:last-child{font-weight:600}.ap-sec{margin-top:24px}.ap-sec:first-child{margin-top:8px}.ap-sec>.pt-grp{margin:0;padding:0 0 12px;min-height:24px;border-bottom:1px solid var(--gray-200)}.ap-sec>.vf-empty{padding:12px 0;margin:0}.ap-sec>.pt-r{margin-top:0!important;border-top:0!important;border-bottom:1px solid var(--gray-100)!important}.ap-sec>.pt-r:last-child{border-bottom:0!important}.vf-field .vf-ot{flex:1;text-align:left}.vf-field.vf-act{border-color:var(--black)!important;box-shadow:none!important}.vf-ot{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:12px}.vf-os{flex:none}.vf-all{color:var(--blue-500);border-top:1px solid var(--gray-100);margin-top:4px}',
 '.vf-sh .vf-st{border:0;background:none;padding:0;font:inherit;font-size:15px;font-weight:600;color:var(--black);cursor:pointer;text-align:left}',
 '.vf-sp2{margin-left:auto}.vf-val{margin-left:auto}.vf-clr1{border:0;background:none;padding:0 4px;font:inherit;font-size:13px;color:var(--blue-500);cursor:pointer}',
 '.vf-tg{border:0;background:none;padding:4px;margin-right:-4px;display:inline-flex;cursor:pointer;color:var(--gray-700)}',
@@ -285,10 +336,14 @@ const Ic = ({ r }) => r.type === 'sel' ? h('span', { className: 'pt-ic sel', tit
   : h('span', { className: 'pt-ic', title: 'Creative guideline · ' + stOf(r).join(' › ') }, h(A.Icon, { name: stOf(r)[1] === 'Lighting' ? 'light' : SIC[stOf(r)[0]], size: 20 }));
 const roleCls = r => r === 'Do' ? 'pt-role pt-do' : r === "Don't" ? 'pt-role pt-dont' : 'pt-role';
 const Ph = ({ size = 20 }) => h('div', { className: 'pt-ph' }, h(A.Icon, { name: 'image', size, label: 'Image to add' }));
-const Thumbs = ({ r }) => h('div', { className: 'pt-th' }, r.imgs.map(([k, role], i) => h('figure', { key: i }, k ? h('img', { src: IMG(k), alt: role, className: 'pt-thimg' }) : h(Ph), h('span', { className: roleCls(role) }, role))));
+let CUR = {};
+const FBIMG = ['plp', 'pdp', 'medial', 'top', 'bottom', 'flt', 'blt', 'd1', 'd2', 'combo', 'shadow', 'onmodel', 'refl', 'refl2', 'laces', 'light', 'castfb'];
+/* The FTW guide's examples are football boots. For another sport they would mislead, so show a placeholder instead. */
+const imgsFor = r => r.imgs.map(([k, role]) => [k && FBIMG.includes(k) && CUR.cat && CUR.cat !== 'Football' && r.lvl !== 'fb' ? '' : k, role]);
+const Thumbs = ({ r }) => h('div', { className: 'pt-th' }, imgsFor(r).map(([k, role], i) => h('figure', { key: i }, k ? h('img', { src: IMG(k), alt: role, className: 'pt-thimg' }) : h(Ph), h('span', { className: roleCls(role) }, role))));
 const Row = ({ r, extra, go }) => h('button', { className: 'pt-r', onClick: () => go({ g: r.id, scr: 'detail', tab: 'overview' }) },
   h(Ic, { r }), h('span', { className: 'pt-rt' }, h('b', null, r.t, isLk(r) ? h(LkTag) : null), h('span', null, r.s, extra ? ' · ' : '', extra ? h('strong', null, extra) : null), r.repl && r.local ? h('span', { className: 'vf-repl' }, r.local.join(', ') + ' version · replaces "' + r.repl + '"') : null),
-  h('span', { className: 'vf-from' }, 'from ' + LV[r.lvl]), h(Thumbs, { r }));
+  h('span', { className: 'vf-from' }, 'from ' + lvN(r)), h(Thumbs, { r }));
 const Chips = ({ items, cur, onPick, multi, stat }) => h('div', { className: 'pt-chips' }, items.map(it => {
   const v = it.v || it, on = multi ? (cur || []).includes(v) : cur === v, st = stat ? stat(v) : null, off = st && st.off && !on;
   if (off) return null; /* options you can't pick are removed, not greyed */
@@ -307,6 +362,10 @@ const pathCrumbs = (S, go, tail) => { const ct = S.ct && CTYPES.find(t => t.id =
     S.cat && { label: S.cat, onClick: () => go({ scr: 'level', ct: null, sl: null, pil: null, partner: null }) },
     S.partner && { label: S.partner }, S.pil && { label: S.pil }, S.sl && { label: S.sl },
     ct && { label: ct.med === 'Imagery' ? 'Image' : ct.med }, ct && { label: ct.n, onClick: tail ? () => go({ scr: S.cat ? 'level' : 'guides' }) : undefined }].concat(tail ? [{ label: tail }] : []).filter(Boolean); };
+const detailCrumbs = (r, go) => { const pt = r.lvl === 'ftw' || r.lvl === 'fb' ? 'Footwear' : r.lvl === 'app' ? 'Apparel' : r.lvl === 'acc' ? 'Accessories' : (r.pts || [])[0];
+  const sp = r.lvl === 'fb' ? 'Football' : ['sp', 'sl', 'partner', 'pil'].includes(r.lvl) ? r.sport : null;
+  return [{ label: 'All e-com', onClick: () => go({ scr: 'guides', pt: null, cat: null, ct: null }) }, r.lvl !== 'ecom' && pt && { label: pt, onClick: () => go({ scr: 'guides', pt, cat: null, ct: null }) },
+    sp && { label: sp, onClick: () => go({ scr: 'level', pt: pt || null, cat: sp, ct: null }) }, r.lvl === 'sl' && { label: r.sl }, r.lvl === 'partner' && { label: r.partner }, r.lvl === 'pil' && { label: r.pil }, { label: r.t }].filter(Boolean); };
 const Top = ({ crumbs, meta }) => h('div', { className: 'pt-top' }, h(A.Breadcrumb, { items: crumbs.filter(c => c && c.label), maxItems: 99 }), meta ? h('div', { className: 'pt-meta' }, meta) : null);
 
 /* ---------- app ---------- */
@@ -701,10 +760,12 @@ function App() {
   const init = { v: FIXED || (/v[123]$/.test(hash) ? +hash.slice(-1) : 1), scr: MODE === 'test' ? 'guides' : 'home', pt: null, cat: null, ct: null, view: null, g: null, q: '', show: 'all', more: false, mkts: [], grp: null, gen: null, fit: null, wear: null, who: null, med: 'Image', closed: {}, sq: '', addOpen: false, aq: '', tier: null, aud: null, mkt: 'All markets', topic: null, div: null, season: null, made: null, feat: null, pcat: null, sl: null, dtype: null, tab: 'overview', rq: { pt: 'Footwear', cat: 'Football', ct: 'pow', view: 'pdp', tier: 'Tier 3', mkt: 'All markets' } };
   if (FIXED === 5) init.closed = { mkt: true };
   const [S, setS] = useState(init);
+  CUR = S;
   const hist = useRef([]);
   const [brief, setBrief] = useState(false);
   const [proto, setProto] = useState(false);
   const go = p => { hist.current.push(S); setS(clean(Object.assign({}, S, p, { note: null }), null)); window.scrollTo(0, 0); };
+  window.__ptGo = go; /* test hook */
   const set = p => setS(clean(Object.assign({}, S, p), S));
   const back = () => { const p = hist.current.pop(); if (p) setS(p); };
   const onG = ['guides', 'level', 'shot', 'detail', 'shotov', 'cdetail'].includes(S.scr);
@@ -877,8 +938,8 @@ function GSearch({ S, go, set }) {
   return h('div', { className: 'vf-gs' }, SRCH(S.gq || '', 'Search guidelines, rules and filters', v => set({ gq: v, gOpen: true }), 'Search guidelines, rules and filters'),
     q && S.gOpen ? h('div', { className: 'vf-pop vf-gpop', role: 'listbox' },
       f.length ? h(F, null, h('div', { className: 'vf-gh' }, 'Filters'), f.map(x => opt(x[1] + x[0], x[0], x[1], () => apply(x)))) : null,
-      g.length ? h(F, null, h('div', { className: 'vf-gh' }, 'Guidelines'), g.map(r => opt(r.id, r.t, 'from ' + LV[r.lvl], () => go(Object.assign({ g: r.id, scr: 'detail', tab: 'overview' }, close))))) : null,
-      rl.length ? h(F, null, h('div', { className: 'vf-gh' }, 'Rules'), rl.map(r => opt(r.id, r.t, 'from ' + LV[r.lvl], () => go(Object.assign({ g: r.id, scr: 'detail', tab: 'overview' }, close))))) : null,
+      g.length ? h(F, null, h('div', { className: 'vf-gh' }, 'Guidelines'), g.map(r => opt(r.id, r.t, 'from ' + lvN(r), () => go(Object.assign({ g: r.id, scr: 'detail', tab: 'overview' }, close))))) : null,
+      rl.length ? h(F, null, h('div', { className: 'vf-gh' }, 'Rules'), rl.map(r => opt(r.id, r.t, 'from ' + lvN(r), () => go(Object.assign({ g: r.id, scr: 'detail', tab: 'overview' }, close))))) : null,
       f.length || g.length || rl.length ? h('button', { type: 'button', className: 'vf-op vf-all', onClick: () => go(Object.assign({ q: S.gq, scr: 'search' }, close)) }, 'See all results for "' + S.gq + '"')
         : h('div', { className: 'vf-gh', style: { textTransform: 'none', letterSpacing: 0 } }, 'Nothing found for "' + S.gq + '". Try laces, Japan or Kids.')) : null);
 }
@@ -1177,7 +1238,7 @@ const OtherGroups = ({ r, c, go }) => h(Card, { title: 'Variations', right: h(VH
     const x = rid && R.find(y => y.id === rid); const me = rid === r.id; const rel = x ? (g === 'Default' ? 'Default' : tag || 'Replaces default') : 'Uses default';
     return h('div', { key: g, role: 'row', className: 'vx-r' + (x ? '' : ' mut') + (me ? ' me' : '') },
       h('div', { className: 'vx-g' }, h('b', null, g), note ? h('span', null, note) : null, me ? h('span', { className: 'vx-me' }, 'You are here') : null),
-      h('div', { className: 'vx-t' }, x ? h(F, null, me ? h('b', null, x.t) : h('button', { type: 'button', className: 'cx-lnk', onClick: () => go({ scr: 'detail', g: rid, tab: 'others' }) }, x.t), h('span', null, x.s), h('span', { className: 'vx-from' }, 'from ' + (LV[x.lvl] || ''))) : h('span', null, '–')),
+      h('div', { className: 'vx-t' }, x ? h(F, null, me ? h('b', null, x.t) : h('button', { type: 'button', className: 'cx-lnk', onClick: () => go({ scr: 'detail', g: rid, tab: 'others' }) }, x.t), h('span', null, x.s), h('span', { className: 'vx-from' }, 'from ' + (lvN(x) || ''))) : h('span', null, '–')),
       h('div', null, h(VTag, { t: rel })),
       img ? h('button', { type: 'button', className: 'cx-im', 'aria-label': 'Open ' + g + ' image full size', onClick: () => openLb(IMG(img), g + ' · ' + x.t) }, h('img', { src: IMG(img), alt: '' })) : h('span', null));
   })));
@@ -1340,7 +1401,7 @@ function Applies({ S, set, go, lvls, title }) {
     if (S.v === 4 || S.v === 5) {
       const V5 = S.v === 5, RM = V5 ? (new URLSearchParams(location.search).get('row') || 'a') : 'a';
       /* V2 (Christopher): one row per topic, grouped by subject. A topic opens to its guidelines. */
-      const tbT = S.tpcBy || {}, ordL = l => ({ ecom: 0, ftw: 1, app: 1, fb: 2 })[l] || 0;
+      const tbT = S.tpcBy || {}, ordL = l => ({ ecom: 0, ftw: 1, app: 1, acc: 1, fb: 2, sp: 2, pil: 3, sl: 4, partner: 4 })[l] || 0;
       const grpsT = SUBJ.map(([sj, ic]) => { const rs = rows.filter(x => stOf(x)[0] === sj && (!tbT[sj] || tbT[sj] === 'all' || stOf(x)[1] === tbT[sj]));
         const tps = Array.from(new Set(rs.map(x => stOf(x)[1]))).map(t => [t, rs.filter(x => stOf(x)[1] === t)]).sort((a, b) => { const o = STOPICS[sj].concat(['Tech specs']); return o.indexOf(a[0]) - o.indexOf(b[0]); }); return [sj, ic, tps]; }).filter(g => g[2].length);
       const varCell = vr => { if (!vr) return h('span', { className: 'v2t-var none' }, 'No variations');
@@ -1349,10 +1410,10 @@ function Applies({ S, set, go, lvls, title }) {
       const topicRow = ([t, rs]) => { const open = RM === 'c' ? S.c5dr === t : !!(S.tOpen || {})[t], deep = rs.reduce((a, x) => ordL(x.lvl) > ordL(a.lvl) ? x : a, rs[0]), lk = rs.every(isLk), vr = rs.find(x => x.id === 'shotsel' || cmpOf(x.id));
         return h('div', { key: t, className: 'v2t' + (open ? ' v2t-on' : '') + (V5 ? ' c5-t' : '') },
           h('div', { role: 'button', tabIndex: 0, className: 'v2t-h', 'aria-expanded': open, onClick: () => RM === 'c' ? set({ c5dr: open ? null : t }) : set({ tOpen: Object.assign({}, S.tOpen, { [t]: !open }) }), onKeyDown: e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); RM === 'c' ? set({ c5dr: open ? null : t }) : set({ tOpen: Object.assign({}, S.tOpen, { [t]: !open }) }); } } },
-            h(Ic, { r: rs.every(x => x.type === 'sel') ? rs[0] : (rs.find(x => x.type !== 'sel') || rs[0]) }), h('span', { className: 'pt-rt' }, h('b', null, t, lk ? h(LkTag) : null), h('span', null, (TINC[t] ? TINC[t] + ' · ' : '') + rs.length + (rs.length === 1 ? ' guideline' : ' guidelines'))),
-            h('span', { className: 'vf-from' }, 'from ' + [...new Set(rs.map(x => LV[x.lvl]))].join(', ')), (V5 ? null : varCell(vr)), h('span', { className: 'v2t-cv' + (RM === 'c' ? ' c5-cvr' : '') }, CHV(RM === 'c' ? false : open))),
+            h(Ic, { r: rs.every(x => x.type === 'sel') ? rs[0] : (rs.find(x => x.type !== 'sel') || rs[0]) }), h('span', { className: 'pt-rt' }, h('b', null, t, lk ? h(LkTag) : null), h('span', null, V5 ? deep.t : (TINC[t] ? TINC[t] + ' · ' : '') + rs.length + (rs.length === 1 ? ' guideline' : ' guidelines')), V5 && rs.length > 1 ? h('span', { className: 'c5-more' }, (rs.length - 1) + ' more from ' + [...new Set(rs.filter(x => x !== deep).map(x => lvN(x)))].join(', ')) : null),
+            h('span', { className: 'vf-from' }, V5 ? 'from ' + lvN(deep) : 'from ' + [...new Set(rs.map(x => lvN(x)))].join(', ')), (V5 ? null : varCell(vr)), h('span', { className: 'v2t-cv' + (RM === 'c' ? ' c5-cvr' : '') }, CHV(RM === 'c' ? false : open))),
           open && RM !== 'c' ? h('div', { className: 'v2t-b' + (RM === 'b' ? ' c5-titles' : '') },
-            rs.map(x => h(Row, { key: x.id, r: x, go }))) : null); };
+            rs.slice().sort((a, b) => ordL(b.lvl) - ordL(a.lvl)).map(x => h(Row, { key: x.id, r: x, go }))) : null); };
       const nT = grpsT.reduce((a, g) => a + g[2].length, 0), nG = g => g[2].reduce((a, t) => a + t[1].length, 0), nList = grpsT.reduce((a, g) => a + nG(g), 0);
       const subjSelT = h('div', { className: 'pt-sel vf-tsel', style: { width: 170 } }, h(A.Select, { 'aria-label': 'Subject', size: 'small', value: S.subj || '', onChange: x => set({ subj: x || null, tpcBy: {} }), options: [{ value: '', label: optL('All subjects', null) }].concat(SUBJ.map(x => x[0]).filter(x => S.subj === x || rows.some(y => stOf(y)[0] === x) || nIn(S, { subj: x }) > 0).map(x => ({ value: x, label: optL(x, null) }))) }));
       const path = [['All e-com', true], [S.pt], [S.pgrp], [S.pcat], [S.cat], [S.pil], [S.sl]].filter(x => x[0] && x[0] !== true ? true : x[1]).map(x => x[0]);
@@ -1448,10 +1509,10 @@ function Storyboard({ S }) {
 function Level({ S, set, go }) {
   const ct = S.ct && CTYPES.find(t => t.id === S.ct);
   const crumbs = pathCrumbs(S, go);
-  const own = S.cat === 'Football' && (!S.pt || S.pt === 'Footwear');
+  const own = scopeRules(S).some(r => r.sport === S.cat || (S.cat === 'Football' && r.lvl === 'fb'));
   return h(F, null,
     h(Top, { crumbs, meta: S.v === 5 ? null : scopeLine(S) }),
-    own ? null : h(A.InlineMessage, { type: 'info' }, 'No ' + S.cat + ' guidelines yet. ' + (S.pt === 'Footwear' ? 'Footwear and All e-com guidelines apply.' : 'All e-com guidelines apply.')),
+    own ? null : h(A.InlineMessage, { type: 'info' }, 'No ' + S.cat + ' guidelines yet. ' + (S.pt ? S.pt + ' and All e-com' : 'All e-com') + ' guidelines apply.'),
     !ct && !S.mkts ? h(Card, { title: 'Set-up', tip: 'Pick imagery or video, then the set-up' },
       MEDIA.filter(m => ctFor(S.pt).some(t => t.med === m)).map(m => h(F, { key: m }, h('div', { className: 'pt-grp', style: { marginTop: m === 'Imagery' ? 16 : 32 } }, m), h('div', { className: 'pt-cts', style: { marginTop: 0 } }, ctFor(S.pt).filter(t => t.med === m).map(t => h('button', { key: t.id, className: 'pt-ct', onClick: () => go({ ct: t.id }) }, h('span', { className: 'pt-ic' }, h(A.Icon, { name: t.icon, size: 20 })), h('span', null, h('b', null, t.n)))))))) : null,
     h(ShotGrid, { S, set, go }),
@@ -1509,8 +1570,8 @@ function Detail({ S, set, go }) {
   const H = hist(r);
   const cg = cmpOf(r.id);
   return h(F, null,
-    h(Top, { crumbs: (r.lvl === 'ecom' ? [] : [{ label: 'All e-com', onClick: () => go({ scr: 'guides', pt: null, cat: null }) }]).concat(r.lvl === 'app' ? [{ label: 'Apparel', onClick: () => go({ scr: 'guides', pt: 'Apparel' }) }].concat(r.sport ? [{ label: r.sport, onClick: () => go({ scr: 'level', pt: 'Apparel', cat: r.sport, ct: null }) }] : []) : r.lvl === 'ecom' ? [{ label: 'All e-com', onClick: () => go({ scr: 'guides' }) }] : r.lvl === 'ftw' ? [{ label: 'Footwear', onClick: () => go({ scr: 'guides', pt: 'Footwear' }) }] : [{ label: 'Footwear', onClick: () => go({ scr: 'guides', pt: 'Footwear' }) }, { label: 'Football', onClick: () => go({ scr: 'level', pt: 'Footwear', cat: 'Football', ct: null }) }]).concat([{ label: r.t }]), meta: 'Topic: ' + r.topic + (MODE === 'main' ? ' · Digital · ' + r.ver + ' · ' + r.date : '') }),
-    MODE === 'main' ? h(A.Tabs, { tabs: [{ label: 'Overview', value: 'overview' }].concat(r.id === 'shotsel' ? [{ label: 'Variations', value: 'vars', count: 2 }] : []).concat(cg && !cg.shotov ? [{ label: 'Variations', value: 'others', count: cg.rows.filter(x => x[3]).length - 1 }] : []).concat([{ label: 'History', value: 'history', count: H.length }]), value: S.tab, onChange: x => set({ tab: x }) }) : null,
+    h(Top, { crumbs: detailCrumbs(r, go), meta: 'Topic: ' + r.topic + (MODE === 'main' ? ' · Digital · ' + r.ver + ' · ' + r.date : '') }),
+    MODE === 'main' ? h('div', { className: 'dt-tabs' }, h(A.Tabs, { tabs: [{ label: 'Overview', value: 'overview' }].concat(r.id === 'shotsel' ? [{ label: 'Variations', value: 'vars', count: 2 }] : []).concat(cg && !cg.shotov ? [{ label: 'Variations', value: 'others', count: cg.rows.filter(x => x[3]).length - 1 }] : []).concat([{ label: 'History', value: 'history', count: H.length }]), value: S.tab, onChange: x => set({ tab: x }) })) : null,
     S.tab === 'vars' && r.id === 'shotsel' ? h(Variations, { S, set }) :
     S.tab === 'others' && cg && !cg.shotov ? h(OtherGroups, { r, c: cg, go }) :
     S.tab === 'history' && MODE === 'main' ? h(Card, { title: 'Version history', right: h(A.Badge, { size: 'small', type: 'neutral' }, 'Simulated') },
@@ -1519,12 +1580,12 @@ function Detail({ S, set, go }) {
           h('td', { className: 'num' }, i === 0 ? h(A.Badge, { size: 'small', type: 'success' }, 'Live') : h(A.Button, { variant: 'secondary', size: 'small', iconLeft: 'undo' }, 'Restore'))))))) :
     h('div', { className: 'pt-cols' },
       h(Card, { title: 'Images', tip: 'Images are the guideline. Text supports them.' },
-        r.imgs.length ? h('div', { className: 'pt-big' }, r.imgs.map(([k, role], i) => h('figure', { key: i }, h('div', { className: 'pt-imgw' }, k ? h('button', { type: 'button', className: 'pt-zoom', 'aria-label': 'Open ' + role + ' image full size', onClick: () => openLb(IMG(k), role + ' · ' + r.t, r.imgs.filter(z => z[0]).map(z => ({ src: IMG(z[0]), cap: z[1] + ' · ' + r.t }))) }, h('img', { src: IMG(k), alt: role + ' example', className: 'pt-bigimg' })) : h(Ph, { size: 32 }), h('span', { className: roleCls(role) }, role)), k ? null : h('figcaption', null, role + ' · image to add'))))
+        r.imgs.length ? h('div', { className: 'pt-big' }, imgsFor(r).map(([k, role], i) => h('figure', { key: i }, h('div', { className: 'pt-imgw' }, k ? h('button', { type: 'button', className: 'pt-zoom', 'aria-label': 'Open ' + role + ' image full size', onClick: () => openLb(IMG(k), role + ' · ' + r.t, r.imgs.filter(z => z[0]).map(z => ({ src: IMG(z[0]), cap: z[1] + ' · ' + r.t }))) }, h('img', { src: IMG(k), alt: role + ' example', className: 'pt-bigimg' })) : h(Ph, { size: 32 }), h('span', { className: roleCls(role) }, role)), k ? null : h('figcaption', null, role + ' · image to add'))))
           : h('div', { style: { marginTop: 16 } }, h(A.InlineMessage, { type: 'default' }, 'Text only. No reference images.')),
         h('div', { className: 'pt-lbl', style: { marginTop: 32 } }, 'Description'), h('p', { style: { margin: 0, fontSize: 16, lineHeight: '22px' } }, r.s)),
       h(Card, { title: 'Applies to' },
         h('dl', { className: 'pt-kv' }, h('dt', null, 'Type'), h('dd', null, TYPE[r.type] + (r.type === 'sel' ? ', used before generation, not sent to Luma' : ', sent to the image tool')), h('dt', null, 'Locked'), h('dd', null, isLk(r) ? 'Yes, no narrower guideline can change it' : 'No, a narrower guideline can adapt it'),
-          h('dt', null, 'Level'), h('dd', null, LV[r.lvl] + (r.lvl !== 'fb' ? ' and below' : '')),
+          h('dt', null, 'Level'), h('dd', null, lvN(r) + (r.lvl !== 'fb' ? ' and below' : '')), r.ct ? h(F, null, h('dt', null, 'Content type'), h('dd', null, r.ct.map(c => { const t = CTYPES.find(x => x.id === c); return t ? medOf(c) + ' · ' + t.n : c; }).join(', '))) : null, r.src ? h(F, null, h('dt', null, 'Source'), h('dd', null, r.src)) : null,
           h('dt', null, 'Markets'), h('dd', null, r.local ? r.local.join(', ') + ' · local' : 'All markets · global'),
           h('dt', null, 'Consumer'), h('dd', null, r.aud ? r.aud.join(', ') : 'All consumers'),
           r.season ? h(F, null, h('dt', null, 'Season'), h('dd', null, r.season)) : null,
@@ -1578,7 +1639,7 @@ function Brief({ q }) {
   const n = r => r.imgs.filter(i => i[0]).length;
   const item = r => h('li', { key: r.id, className: 'br-i' },
     h('div', null, h('b', null, r.t, r.type === 'hard' ? h(LkTag) : null), h('span', null, r.s)),
-    h('span', { className: 'br-m' }, 'from ' + LV[r.lvl] + ' · ' + r.ver), h('span', { className: 'br-m' }, n(r) ? n(r) + (n(r) === 1 ? ' image' : ' images') : 'Text only'));
+    h('span', { className: 'br-m' }, 'from ' + lvN(r) + ' · ' + r.ver), h('span', { className: 'br-m' }, n(r) ? n(r) + (n(r) === 1 ? ' image' : ' images') : 'Text only'));
   const sec = (k, t, rs) => rs.length ? h('section', { key: k, className: 'ap-sec' }, h('div', { className: 'pt-grp' }, h('span', { className: 'pt-step' }, k), t + ' · ' + rs.length), h('ol', { className: 'br-l' }, rs.map(item))) : null;
   return h('div', { className: 'br' }, h('div', { className: 'br-ctx' }, [q.cat, v.n, q.tier || 'All tiers', q.mkt].filter(Boolean).join(' · ')),
     sec(1, 'Locked · always sent', hard), sec(2, 'This view only', local), sec(3, 'All views · shared', shared));
@@ -1628,7 +1689,7 @@ function Versions({ go }) {
     h(Card, { title: 'Recent changes · ' + rows.length },
       h('table', { className: 'pt-tbl' }, h('thead', null, h('tr', null, h('th', null, 'Guideline'), h('th', null, 'Version'), h('th', null, 'Change'), h('th', null, 'By'), h('th', null, 'Date'))),
         h('tbody', null, rows.map((x, i) => h('tr', { key: i, className: 'go', tabIndex: 0, onClick: () => go({ scr: 'detail', g: x.r.id, tab: 'history' }) },
-          h('td', null, h('div', { className: 'pt-cell' }, h(Ic, { r: x.r }), h('span', null, h('b', { style: { fontWeight: 500 } }, x.r.t), h('small', null, LV[x.r.lvl])))),
+          h('td', null, h('div', { className: 'pt-cell' }, h(Ic, { r: x.r }), h('span', null, h('b', { style: { fontWeight: 500 } }, x.r.t), h('small', null, lvN(x.r))))),
           h('td', null, x.ver, ' ', x.live ? h(A.Badge, { size: 'small', type: 'success' }, 'Live') : null), h('td', null, x.ch), h('td', null, x.by), h('td', null, x.d)))))));
 }
 
