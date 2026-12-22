@@ -194,7 +194,7 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 '.vf-more{display:flex;align-items:center;gap:8px;width:100%;margin-top:16px;border:0;background:none;padding:0;font:inherit;font-size:15px;font-weight:600;cursor:pointer;min-height:28px}.vf-more .vf-chv{margin-left:4px}',
 '.vf-morebody{margin-top:8px}',
 '.vf-gs{position:relative;width:440px}.vf-gs .vf-srch{margin:0;height:36px}.vf-gpop{position:absolute;top:40px;left:0;right:0;z-index:30;margin:0;max-height:480px;overflow:auto}',
-'.vf-field .vf-ot{flex:1;text-align:left}.vf-field.vf-act{border-color:var(--black)!important;box-shadow:none!important}.vf-ot{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:12px}.vf-os{flex:none}.vf-all{color:var(--blue-500);border-top:1px solid var(--gray-100);margin-top:4px}',
+'.sb-steps{list-style:none;margin:16px 0 0;padding:0;position:relative}.sb-steps:before{content:"";position:absolute;left:11px;top:12px;bottom:12px;width:1px;background:var(--gray-400);z-index:0}.sb-steps li{position:relative;display:flex;align-items:center;gap:16px;padding:8px 0;font-size:14px}.sb-steps .pt-step{flex:none;position:relative;z-index:1}.sb-steps .sb-det span:last-child{font-weight:600}.ap-sec{margin-top:24px}.ap-sec:first-child{margin-top:8px}.ap-sec>.pt-grp{margin:0;padding:0 0 12px;min-height:24px;border-bottom:1px solid var(--gray-200)}.ap-sec>.vf-empty{padding:12px 0;margin:0}.ap-sec>.pt-r{margin-top:0!important;border-top:0!important;border-bottom:1px solid var(--gray-100)!important}.ap-sec>.pt-r:last-child{border-bottom:0!important}.vf-field .vf-ot{flex:1;text-align:left}.vf-field.vf-act{border-color:var(--black)!important;box-shadow:none!important}.vf-ot{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:12px}.vf-os{flex:none}.vf-all{color:var(--blue-500);border-top:1px solid var(--gray-100);margin-top:4px}',
 '.vf-sh .vf-st{border:0;background:none;padding:0;font:inherit;font-size:15px;font-weight:600;color:var(--black);cursor:pointer;text-align:left}',
 '.vf-sp2{margin-left:auto}.vf-val{margin-left:auto}.vf-clr1{border:0;background:none;padding:0 4px;font:inherit;font-size:13px;color:var(--blue-500);cursor:pointer}',
 '.vf-tg{border:0;background:none;padding:4px;margin-right:-4px;display:inline-flex;cursor:pointer;color:var(--gray-700)}',
@@ -1413,6 +1413,7 @@ function Applies({ S, set, go, lvls, title }) {
 /* Shot grid: only where the Shot Overview guide has a shot list for this division and content type (eCom_ShotOverview_Guide_V04.pdf: Footwear on white). The list itself is the rule for the group. */
 function ShotGrid({ S, set, go }) {
   const ct = S.ct && CTYPES.find(t => t.id === S.ct);
+  if (ct && ct.id === 'vid' && S.pt === 'Footwear') return h(Storyboard, { S });
   const views = !ct ? [] : ct.id === 'vid' ? VIEWS.filter(x => x.video) : ct.id === 'om' && S.pt === 'Footwear' ? VIEWS.filter(x => x.id === 'onmodel') : ct.id === 'pow' ? VIEWS.filter(x => !x.video && x.id !== 'onmodel') : [];
   if (!ct || !views.length) return null;
   const fb = S.cat === 'Football';
@@ -1424,6 +1425,15 @@ function ShotGrid({ S, set, go }) {
       return h('button', { key: x.id, className: 'pt-tile', 'aria-disabled': no ? 'true' : undefined, onClick: () => { if (!no) go({ view: x.id, scr: 'shot' }); } },
         h('div', { className: 'pt-img' }, viewImg(x, S.ct) ? h('img', { src: IMG(viewImg(x, S.ct)), alt: '' }) : h(Ph, { size: 24 })),
         h('span', null, x.n, x.opt ? ' · if any' : '', no ? ' · Tier 2 only' : '')); })));
+}
+const SB_FB = ['Steps in to the mark', 'Stands, right foot slightly turned', 'Turns to the left', 'Detail 1 in slow motion: a step, close up', 'Wide shot: steps in from the left', 'Side pose', 'Turns back', 'Detail 2 in slow motion: toe-cap hits the ground, sole close up', 'Wide shot: walks out'];
+const SB_RUN = ['Steps in to the mark', 'Stands, right foot slightly turned', 'Turns to the left', 'Detail 1 in slow motion: runs, sole cushioning close up', 'Wide shot: steps in from the left', 'Side pose', 'Turns back', 'Detail 2 in slow motion: starts to run, sole close up', 'Wide shot: runs out'];
+function Storyboard({ S }) {
+  const fb = S.cat === 'Football', steps = fb ? SB_FB : SB_RUN;
+  return h(Card, { title: 'Video storyboard', tip: 'One video per article, not a set of shots. Source: FTW on-model photo and video guide, ' + (fb ? 'Football storyboard p.29' : 'Running storyboard p.26') + ', specs p.70.' },
+    h('ul', { className: 'sg-rules', 'aria-label': 'Rules for this video' }, ['Tier 2 only', 'Cropped at the knee, except the 2 detail close ups', 'About 13 seconds, end frame loops to the start', 'MP4, 1920 × 1080, 25 fps, no sound'].map(x => h('li', { key: x }, x))),
+    fb ? null : h('p', { className: 'c5-note' }, 'Example storyboard. The details to show depend on the sport.'),
+    h('ol', { className: 'sb-steps' }, steps.map((x, i) => h('li', { key: i, className: /^Detail/.test(x) ? 'sb-det' : '' }, h('span', { className: 'pt-step' }, i + 1), h('span', null, x)))));
 }
 function Level({ S, set, go }) {
   const ct = S.ct && CTYPES.find(t => t.id === S.ct);
@@ -1455,13 +1465,14 @@ function Applied({ q, go, withVer }) {
   const locR = q.mkts && q.mkts.length ? pool(q).filter(r => r.local && fits(r, q)) : [];
   const mkTxt = q.mkts ? (q.mkts.length ? mkLabel(q.mkts) : null) : (q.mkt === 'All markets' ? null : q.mkt);
   const row = x => h(Row, { key: x.id, r: x, go, extra: withVer ? x.ver : null });
+  const sec = (k, head, body) => h('section', { key: k, className: 'ap-sec' }, head, body);
   return h(F, null,
-    step(1, 'Locked · always sent', hard.length), hard.length ? hard.map(row) : EmptyNote('No locked guidelines for this view.'),
-    step(2, 'This view only', local.length), local.length ? local.map(row) : EmptyNote('No guidelines for this view only.'),
-    step(3, 'All views · shared', shared.length), shared.length ? shared.map(row) : EmptyNote('No shared guidelines.'),
-    step(4, 'Market version', locR.length), locR.length ? locR.map(row) : EmptyNote(mkTxt ? 'No local guidelines for ' + mkTxt + '. Global guidelines apply.' : 'Global only. Pick a market to see its local guidelines.'),
-    h('div', { className: 'pt-grp' }, h('span', { className: 'pt-step off' }, h(A.Icon, { name: 'close', size: 12 })), 'Not applied here, and why · ' + notA.length),
-    notA.length ? notA.map(x => h(Row, { key: x.id, r: x, go, extra: why(x) })) : EmptyNote('Nothing left out.'));
+    sec(1, step(1, 'Locked · always sent', hard.length), hard.length ? hard.map(row) : EmptyNote('No locked guidelines for this view.')),
+    sec(2, step(2, 'This view only', local.length), local.length ? local.map(row) : EmptyNote('No guidelines for this view only.')),
+    sec(3, step(3, 'All views · shared', shared.length), shared.length ? shared.map(row) : EmptyNote('No shared guidelines.')),
+    sec(4, step(4, 'Market version', locR.length), locR.length ? locR.map(row) : EmptyNote(mkTxt ? 'No local guidelines for ' + mkTxt + '. Global guidelines apply.' : 'Global only. Pick a market to see its local guidelines.')),
+    sec(5, h('div', { className: 'pt-grp' }, h('span', { className: 'pt-step off' }, h(A.Icon, { name: 'close', size: 12 })), 'Not applied here, and why · ' + notA.length),
+      notA.length ? notA.map(x => h(Row, { key: x.id, r: x, go, extra: why(x) })) : EmptyNote('Nothing left out.')));
 }
 function LumaCard({ q, openBrief }) {
   const { v, hard, local, shared } = applyShot(q);
