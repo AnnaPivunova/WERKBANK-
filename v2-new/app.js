@@ -308,7 +308,8 @@ try { if (!document.getElementById('vf-css')) { const st = document.createElemen
 try { if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = '.pt-lk{display:inline-flex;align-items:center;margin-left:6px;color:var(--gray-700);vertical-align:-1px}.pt-lk svg{flex:none}.pt-ic,.pt-ic.sel,.pt-ic.hard{background:var(--gray-100)!important;color:var(--gray-700)!important;box-shadow:none!important}.pt-r .pt-th{min-width:120px;justify-content:flex-end}.pt-r>.pt-th{margin-left:16px}'; document.head.appendChild(st); } } catch (e) {}
 /* Real PDF images only where they match: Product on white, football boots. Everything else is a grey placeholder. */
 const NOTFB = ['refl', 'wpd'];
-const viewImg = v => v.img || null; // real PDF images (FTW guide, Shot Overview Guide)
+const imgOk = k => k && (!CUR.cat || IMGSP[k] === 'any' || IMGSP[k] === CUR.cat) ? k : null;
+const viewImg = v => imgOk(v.img || null); // real PDF images; blank when the photo shows another sport
 /* Full-screen image viewer (adidas.com PDP pattern, ADMIN UI V3.1 controls).
    Background takes the photo's own edge colour, so the image has no visible left and right edges. */
 const edgeColor = img => { try { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 4, 4, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; } catch (e) { return '#EBEFEF'; } };
@@ -337,9 +338,12 @@ const Ic = ({ r }) => r.type === 'sel' ? h('span', { className: 'pt-ic sel', tit
 const roleCls = r => r === 'Do' ? 'pt-role pt-do' : r === "Don't" ? 'pt-role pt-dont' : 'pt-role';
 const Ph = ({ size = 20 }) => h('div', { className: 'pt-ph' }, h(A.Icon, { name: 'image', size, label: 'Image to add' }));
 let CUR = {};
-const FBIMG = ['plp', 'pdp', 'medial', 'top', 'bottom', 'flt', 'blt', 'd1', 'd2', 'combo', 'shadow', 'onmodel', 'refl', 'refl2', 'laces', 'light', 'castfb'];
-/* The FTW guide's examples are football boots. For another sport they would mislead, so show a placeholder instead. */
-const imgsFor = r => r.imgs.map(([k, role]) => [k && FBIMG.includes(k) && CUR.cat && CUR.cat !== 'Football' && r.lvl !== 'fb' ? '' : k, role]);
+/* What each example photo shows (from the PDFs). With a sport picked, a photo of another sport is left blank: no image beats a wrong one. */
+const IMGSP = { setup: 'any' };
+['blt', 'bottom', 'castfb', 'combo', 'd1', 'd2', 'flt', 'laces', 'light', 'medial', 'onmodel', 'pdp', 'plp', 'shadow', 'top', 't2pdp'].forEach(k => IMGSP[k] = 'Football');
+['refl', 'refl2'].forEach(k => IMGSP[k] = 'Running'); ['stysp'].forEach(k => IMGSP[k] = 'Basketball'); ['wp', 'cropad', 'bkinf', 'bkjr', 'bkkid', 'bootkid'].forEach(k => IMGSP[k] = 'Outdoor');
+['plpinf', 'plpjr', 'plpkid', 'skdo', 'skdont', 'led', 'styor', 'kidom'].forEach(k => IMGSP[k] = 'Skateboarding'); IMGSP.stysw = 'Sportswear';
+const imgsFor = r => r.imgs.filter(([k]) => imgOk(k));
 const Thumbs = ({ r }) => h('div', { className: 'pt-th' }, imgsFor(r).map(([k, role], i) => h('figure', { key: i }, k ? h('img', { src: IMG(k), alt: role, className: 'pt-thimg' }) : h(Ph), h('span', { className: roleCls(role) }, role))));
 const Row = ({ r, extra, go }) => h('button', { className: 'pt-r', onClick: () => go({ g: r.id, scr: 'detail', tab: 'overview' }) },
   h(Ic, { r }), h('span', { className: 'pt-rt' }, h('b', null, r.t, isLk(r) ? h(LkTag) : null), h('span', null, r.s, extra ? ' · ' : '', extra ? h('strong', null, extra) : null), r.repl && r.local ? h('span', { className: 'vf-repl' }, r.local.join(', ') + ' version · replaces "' + r.repl + '"') : null),
@@ -1220,7 +1224,7 @@ const CmpRow = ({ r, go }) => {
       return h('div', { key: g, className: 'cx-g' + (x ? '' : ' mut') }, h('span', { className: 'cx-gn' }, h('b', null, g), note ? h('i', null, note) : null),
         h('span', { className: 'cx-gt' }, x ? h(F, null, h('b', null, x.t), h('span', null, x.s)) : 'Uses default'),
         h('span', { className: 'cx-tag' }, tag ? h(A.Badge, { size: 'small', type: 'info' }, tag) : null),
-        img ? h('button', { type: 'button', className: 'cx-im', 'aria-label': 'Open ' + g + ' image full size', onClick: () => openLb(IMG(img), g + ' · ' + x.t) }, h('img', { src: IMG(img), alt: '' })) : h('span', { className: 'cx-im none' }));
+        imgOk(img) ? h('button', { type: 'button', className: 'cx-im', 'aria-label': 'Open ' + g + ' image full size', onClick: () => openLb(IMG(img), g + ' · ' + x.t) }, h('img', { src: IMG(img), alt: '' })) : h('span', { className: 'cx-im none' }));
     })) : null);
 };
 if (!R.some(x => x.id === 'shotsel')) R.push({ id: 'shotsel', type: 'sel', lvl: 'ftw', t: 'Shot selection: which shots to take', s: '9 shots by default. Tier and technology can add shots', views: 'all', imgs: [['plp', 'Do'], ['d1', 'Do']], topic: 'Shot selection', ver: 'v1', date: '14 Oct 2026', src: 'Shot Overview Guide p.4-5' });
@@ -1240,7 +1244,7 @@ const OtherGroups = ({ r, c, go }) => h(Card, { title: 'Variations', right: h(VH
       h('div', { className: 'vx-g' }, h('b', null, g), note ? h('span', null, note) : null, me ? h('span', { className: 'vx-me' }, 'You are here') : null),
       h('div', { className: 'vx-t' }, x ? h(F, null, me ? h('b', null, x.t) : h('button', { type: 'button', className: 'cx-lnk', onClick: () => go({ scr: 'detail', g: rid, tab: 'others' }) }, x.t), h('span', null, x.s), h('span', { className: 'vx-from' }, 'from ' + (lvN(x) || ''))) : h('span', null, '–')),
       h('div', null, h(VTag, { t: rel })),
-      img ? h('button', { type: 'button', className: 'cx-im', 'aria-label': 'Open ' + g + ' image full size', onClick: () => openLb(IMG(img), g + ' · ' + x.t) }, h('img', { src: IMG(img), alt: '' })) : h('span', null));
+      imgOk(img) ? h('button', { type: 'button', className: 'cx-im', 'aria-label': 'Open ' + g + ' image full size', onClick: () => openLb(IMG(img), g + ' · ' + x.t) }, h('img', { src: IMG(img), alt: '' })) : h('span', null));
   })));
 /* Variations tab (compare prototype only). Facts: Shot Overview Guide p.4-5: Tier 2 adds on-model still + video; Reflective / glow adds lateral reflective + detail 4. */
 const VCOLS = [['plp', 'PLP lateral', 'plp'], ['pdp', 'PDP lateral', 'pdp'], ['medial', 'Side medial', 'medial'], ['top', 'Top', 'top'], ['bottom', 'Bottom', 'bottom'], ['flt', 'Front lateral top', 'flt'], ['blt', 'Back lateral top', 'blt'], ['d1', 'Detail 1', 'd1'], ['d2', 'Detail 2', 'd2'], ['onmodel', 'On-model still', 'onmodel'], ['video', 'On-model video', null], ['refl', 'Lateral reflective', 'refl'], ['d4', 'Detail 4 reflective', 'refl2']];
@@ -1279,7 +1283,7 @@ function ShotOv({ S, go }) {
   const tiers = [['Tier 3', 'Tier level 180', v => v.t3 === 1], ['Tier 2', 'Tier level 1880', () => true]];
   const diff = v => tiers.map(t => t[2](v)).some((x, i, a) => x !== a[0]);
   const cell = (v, on) => h('div', { className: 'cx-sc' + (diff(v) ? ' df' : '') }, !on ? h('span', { className: 'cx-x' }, 'Not used')
-    : v.img ? h('button', { type: 'button', className: 'cx-sim', 'aria-label': 'Open ' + v.n + ' full size', onClick: () => openLb(IMG(v.img), v.n) }, h('img', { src: IMG(v.img), alt: v.n })) : h('div', { className: 'cx-sim' }, h(Ph, { size: 20 })));
+    : imgOk(v.img) ? h('button', { type: 'button', className: 'cx-sim', 'aria-label': 'Open ' + v.n + ' full size', onClick: () => openLb(IMG(v.img), v.n) }, h('img', { src: IMG(v.img), alt: v.n })) : h('div', { className: 'cx-sim' }, h(Ph, { size: 20 })));
   return h(F, null,
     h(Top, { crumbs: [{ label: 'All e-com', onClick: () => go({ scr: 'guides', cat: null, ct: null }) }, { label: 'Footwear', onClick: () => go({ scr: 'guides', cat: null, ct: null }) }, { label: 'Football', onClick: () => go({ scr: 'level', cat: 'Football', ct: null }) }, { label: 'Shot overview' }], meta: 'Shot selection · from the library' }),
     h(Card, { title: 'Shot overview · Football boots', tip: 'Which shots to take for each tier. Built from the Shot selection rules in the library. Highlighted columns differ between tiers.' },
@@ -1512,7 +1516,7 @@ function Level({ S, set, go }) {
   const own = scopeRules(S).some(r => r.sport === S.cat || (S.cat === 'Football' && r.lvl === 'fb'));
   return h(F, null,
     h(Top, { crumbs, meta: S.v === 5 ? null : scopeLine(S) }),
-    own ? null : h(A.InlineMessage, { type: 'info' }, 'No ' + S.cat + ' guidelines yet. ' + (S.pt ? S.pt + ' and All e-com' : 'All e-com') + ' guidelines apply.'),
+    own ? null : h(A.InlineMessage, { type: 'info' }, 'No ' + S.cat + ' guidelines yet. ' + (S.pt ? S.pt + ' and All e-com guidelines apply.' : 'The broader guidelines apply.')),
     !ct && !S.mkts ? h(Card, { title: 'Set-up', tip: 'Pick imagery or video, then the set-up' },
       MEDIA.filter(m => ctFor(S.pt).some(t => t.med === m)).map(m => h(F, { key: m }, h('div', { className: 'pt-grp', style: { marginTop: m === 'Imagery' ? 16 : 32 } }, m), h('div', { className: 'pt-cts', style: { marginTop: 0 } }, ctFor(S.pt).filter(t => t.med === m).map(t => h('button', { key: t.id, className: 'pt-ct', onClick: () => go({ ct: t.id }) }, h('span', { className: 'pt-ic' }, h(A.Icon, { name: t.icon, size: 20 })), h('span', null, h('b', null, t.n)))))))) : null,
     h(ShotGrid, { S, set, go }),
@@ -1580,8 +1584,8 @@ function Detail({ S, set, go }) {
           h('td', { className: 'num' }, i === 0 ? h(A.Badge, { size: 'small', type: 'success' }, 'Live') : h(A.Button, { variant: 'secondary', size: 'small', iconLeft: 'undo' }, 'Restore'))))))) :
     h('div', { className: 'pt-cols' },
       h(Card, { title: 'Images', tip: 'Images are the guideline. Text supports them.' },
-        r.imgs.length ? h('div', { className: 'pt-big' }, imgsFor(r).map(([k, role], i) => h('figure', { key: i }, h('div', { className: 'pt-imgw' }, k ? h('button', { type: 'button', className: 'pt-zoom', 'aria-label': 'Open ' + role + ' image full size', onClick: () => openLb(IMG(k), role + ' · ' + r.t, r.imgs.filter(z => z[0]).map(z => ({ src: IMG(z[0]), cap: z[1] + ' · ' + r.t }))) }, h('img', { src: IMG(k), alt: role + ' example', className: 'pt-bigimg' })) : h(Ph, { size: 32 }), h('span', { className: roleCls(role) }, role)), k ? null : h('figcaption', null, role + ' · image to add'))))
-          : h('div', { style: { marginTop: 16 } }, h(A.InlineMessage, { type: 'default' }, 'Text only. No reference images.')),
+        imgsFor(r).length ? h('div', { className: 'pt-big' }, imgsFor(r).map(([k, role], i) => h('figure', { key: i }, h('div', { className: 'pt-imgw' }, k ? h('button', { type: 'button', className: 'pt-zoom', 'aria-label': 'Open ' + role + ' image full size', onClick: () => openLb(IMG(k), role + ' · ' + r.t, r.imgs.filter(z => z[0]).map(z => ({ src: IMG(z[0]), cap: z[1] + ' · ' + r.t }))) }, h('img', { src: IMG(k), alt: role + ' example', className: 'pt-bigimg' })) : h(Ph, { size: 32 }), h('span', { className: roleCls(role) }, role)), k ? null : h('figcaption', null, role + ' · image to add'))))
+          : h('div', { style: { marginTop: 16 } }, h('p', { className: 'c5-note' }, r.imgs.length && CUR.cat ? 'No example image for ' + CUR.cat + ' in the guide.' : 'Text only. No reference images.')),
         h('div', { className: 'pt-lbl', style: { marginTop: 32 } }, 'Description'), h('p', { style: { margin: 0, fontSize: 16, lineHeight: '22px' } }, r.s)),
       h(Card, { title: 'Applies to' },
         h('dl', { className: 'pt-kv' }, h('dt', null, 'Type'), h('dd', null, TYPE[r.type] + (r.type === 'sel' ? ', used before generation, not sent to Luma' : ', sent to the image tool')), h('dt', null, 'Locked'), h('dd', null, isLk(r) ? 'Yes, no narrower guideline can change it' : 'No, a narrower guideline can adapt it'),
